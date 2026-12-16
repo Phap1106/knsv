@@ -1,0 +1,49 @@
+name: PactVault Versioned Release Pipeline
+
+on:
+  push:
+    tags:
+      - 'v*.*.*'
+
+permissions:
+  contents: write
+
+jobs:
+  release:
+    name: Build, Verify & Publish Semantic Release
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout tagged commit
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Setup Node.js 22
+        uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+
+      - name: Install dependencies & Verify Build
+        env:
+          NEXT_PUBLIC_API_URL: http://localhost:4000
+        run: |
+          npm --prefix backend ci
+          npm --prefix frontend ci
+          npm run check:quality
+          npm run check:types
+          npm run build
+          npm run test:unit
+
+      - name: Package Release Bundle
+        run: |
+          mkdir -p release-dist
+          tar -czf release-dist/pactvault-${{ github.ref_name }}-backend.tar.gz -C backend dist package.json package-lock.json .env.example database
+          tar -czf release-dist/pactvault-${{ github.ref_name }}-docs.tar.gz README.md PACTVAULT-DOCUMENTATION.md CHANGELOG.md docs
+
+      - name: Create GitHub Release
+        uses: softprops/action-gh-release@v2
+        with:
+          files: release-dist/*.tar.gz
+          generate_release_notes: true
+          draft: false
+          prerelease: false
