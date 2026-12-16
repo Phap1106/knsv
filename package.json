@@ -1,0 +1,20 @@
+{
+  "name": "pactvault-monorepo",
+  "version": "5.0.0",
+  "private": true,
+  "description": "PactVault v5.0 — Dual-Safe Deal Room, Smart Vietnamese @bot, Return-Visit Progress Concierge & Hybrid VietQR File Vault",
+  "license": "MIT",
+  "scripts": {
+    "check:quality": "node tests/run-ci-quality-gate.mjs",
+    "check:types": "npm --prefix backend run typecheck && npm --prefix frontend run typecheck",
+    "build:backend": "npm --prefix backend run build",
+    "build:frontend": "npm --prefix frontend run build",
+    "build": "npm run build:backend && npm run build:frontend",
+    "test:unit": "node tests/run-unit-checks.mjs",
+    "test:e2e:v3": "node tests/run-all-usecases.mjs",
+    "test:e2e:v4": "node tests/run-v4-bot-and-trust-usecases.mjs",
+    "test:e2e:v5": "node tests/run-v5-22jobs-realistic-suite.mjs",
+    "test:e2e": "node tests/run-all-usecases.mjs && node tests/run-v4-bot-and-trust-usecases.mjs && node tests/run-v5-22jobs-realistic-suite.mjs",
+    "ci:verify": "npm run check:quality && npm run check:types && npm run build && npm run test:unit"
+  }
+}

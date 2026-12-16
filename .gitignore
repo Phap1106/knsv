@@ -1,0 +1,26 @@
+# Dependencies
+node_modules/
+
+# Build & TypeScript outputs
+dist/
+.next/
+out/
+*.tsbuildinfo
+
+# Environment secrets (keep .env.example tracked)
+.env
+.env.local
+.env.*.local
+backend/.env
+frontend/.env
+frontend/.env.local
+
+# Runtime private vault, watermarked previews & sanitized user QR storage
+backend/storage/
+backend/*.sqlite
+
+# Temporary references, logs & OS metadata
+_opensource_refs/
+.DS_Store
+Thumbs.db
+*.log
