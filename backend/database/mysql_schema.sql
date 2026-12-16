@@ -1,0 +1,193 @@
+CREATE DATABASE IF NOT EXISTS keochuan_ai
+  CHARACTER SET utf8mb4
+  COLLATE utf8mb4_unicode_ci;
+
+USE keochuan_ai;
+
+-- 1. Bảng Tài khoản Người dùng, Chế độ QR Kép (Hybrid QR) & Điểm Uy Tín Thực Thi
+CREATE TABLE IF NOT EXISTS users (
+  id VARCHAR(36) PRIMARY KEY,
+  email VARCHAR(191) NOT NULL UNIQUE,
+  password_hash VARCHAR(255) NOT NULL,
+  full_name VARCHAR(120) NOT NULL,
+  brand_name VARCHAR(120) NULL,
+  plan_tier VARCHAR(20) NOT NULL DEFAULT 'FREE',
+  plan_expires_at DATETIME NULL,
+  free_rooms_limit INT NOT NULL DEFAULT 2,
+  rooms_created_count INT NOT NULL DEFAULT 0,
+  free_ai_limit INT NOT NULL DEFAULT 5,
+  ai_calls_used_count INT NOT NULL DEFAULT 0,
+  bank_bin VARCHAR(20) NULL,
+  bank_short_name VARCHAR(50) NULL,
+  bank_account_no VARCHAR(50) NULL,
+  bank_account_name VARCHAR(120) NULL,
+  payment_qr_mode VARCHAR(24) NOT NULL DEFAULT 'DYNAMIC_VIETQR',
+  custom_qr_file_name VARCHAR(255) NULL,
+  payment_note VARCHAR(255) NULL,
+  completed_deals_count INT NOT NULL DEFAULT 0,
+  open_disputes_count INT NOT NULL DEFAULT 0,
+  user_webhook_key VARCHAR(64) NOT NULL UNIQUE,
+  sepay_api_token VARCHAR(191) NULL,
+  created_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  updated_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP
+) ENGINE=InnoDB;
+
+-- 2. Bảng Đơn nâng cấp Gói trả phí (PRO / STUDIO) qua SePay VietQR
+CREATE TABLE IF NOT EXISTS subscription_orders (
+  id VARCHAR(36) PRIMARY KEY,
+  user_id VARCHAR(36) NOT NULL,
+  target_plan VARCHAR(20) NOT NULL,
+  upgrade_code VARCHAR(24) NOT NULL UNIQUE,
+  amount INT NOT NULL,
+  status VARCHAR(20) NOT NULL DEFAULT 'PENDING',
+  gateway_tx_id VARCHAR(120) NULL,
+  paid_at DATETIME NULL,
+  created_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  INDEX idx_sub_user (user_id, status),
+  CONSTRAINT fk_sub_user FOREIGN KEY (user_id) REFERENCES users(id) ON DELETE CASCADE
+) ENGINE=InnoDB;
+
+-- 3. Bảng Phòng Giao Dịch (Deals) có giới hạn max_participants, version SHA-256 & Cổng nghiệm thu Preview
+CREATE TABLE IF NOT EXISTS deals (
+  id VARCHAR(36) PRIMARY KEY,
+  user_id VARCHAR(36) NOT NULL,
+  room_code VARCHAR(16) NOT NULL UNIQUE,
+  room_pin_hash VARCHAR(255) NOT NULL,
+  room_pin_cipher VARCHAR(255) NOT NULL,
+  invite_token VARCHAR(64) NOT NULL UNIQUE,
+  max_participants INT NOT NULL DEFAULT 2,
+  public_slug VARCHAR(32) NOT NULL UNIQUE,
+  payment_code VARCHAR(24) NOT NULL UNIQUE,
+  title VARCHAR(255) NOT NULL,
+  client_name VARCHAR(120) NOT NULL,
+  client_contact VARCHAR(120) NULL,
+  raw_brief_text TEXT NULL,
+  deliverables_json TEXT NOT NULL,
+  out_of_scope_json TEXT NULL,
+  max_free_revisions INT NOT NULL DEFAULT 2,
+  used_revisions INT NOT NULL DEFAULT 0,
+  extra_revision_fee INT NOT NULL DEFAULT 100000,
+  base_amount INT NOT NULL,
+  extra_amount INT NOT NULL DEFAULT 0,
+  deposit_amount INT NOT NULL DEFAULT 0,
+  paid_amount INT NOT NULL DEFAULT 0,
+  deadline_days INT NOT NULL DEFAULT 3,
+  deal_status VARCHAR(32) NOT NULL DEFAULT 'WAITING_CONFIRM',
+  agreement_version INT NOT NULL DEFAULT 1,
+  agreement_hash VARCHAR(64) NULL,
+  client_confirmed_at DATETIME NULL,
+  client_confirm_ip VARCHAR(64) NULL,
+  client_confirm_ua VARCHAR(255) NULL,
+  preview_accepted_at DATETIME NULL,
+  client_transfer_notified_at DATETIME NULL,
+  created_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  updated_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
+  INDEX idx_deals_user_status (user_id, deal_status),
+  CONSTRAINT fk_deals_user FOREIGN KEY (user_id) REFERENCES users(id) ON DELETE CASCADE
+) ENGINE=InnoDB;
+
+-- 4. Bảng Người Tham Gia Phòng (Chống spam vượt quá max_participants)
+CREATE TABLE IF NOT EXISTS room_participants (
+  id VARCHAR(36) PRIMARY KEY,
+  deal_id VARCHAR(36) NOT NULL,
+  participant_key VARCHAR(64) NOT NULL,
+  display_name VARCHAR(120) NOT NULL,
+  ip_address VARCHAR(64) NULL,
+  user_agent VARCHAR(255) NULL,
+  is_blocked TINYINT(1) NOT NULL DEFAULT 0,
+  joined_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  last_seen_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  UNIQUE KEY uq_deal_participant (deal_id, participant_key),
+  INDEX idx_part_deal (deal_id),
+  CONSTRAINT fk_part_deal FOREIGN KEY (deal_id) REFERENCES deals(id) ON DELETE CASCADE
+) ENGINE=InnoDB;
+
+-- 5. Bảng Tin Nhắn Hội Thoại Trực Tiếp Trong Phòng
+CREATE TABLE IF NOT EXISTS room_messages (
+  id VARCHAR(36) PRIMARY KEY,
+  deal_id VARCHAR(36) NOT NULL,
+  sender_role VARCHAR(24) NOT NULL,
+  sender_name VARCHAR(120) NOT NULL,
+  message_type VARCHAR(24) NOT NULL DEFAULT 'TEXT',
+  content TEXT NOT NULL,
+  addon_scope_request_id VARCHAR(36) NULL,
+  created_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  INDEX idx_msg_deal_time (deal_id, created_at),
+  CONSTRAINT fk_msg_deal FOREIGN KEY (deal_id) REFERENCES deals(id) ON DELETE CASCADE
+) ENGINE=InnoDB;
+
+-- 6. Bảng Phiếu Điều Chỉnh Hai Chiều & Phụ Lục Phát Sinh (AI Bán Thủ Công + Thủ Công 100%)
+CREATE TABLE IF NOT EXISTS scope_requests (
+  id VARCHAR(36) PRIMARY KEY,
+  deal_id VARCHAR(36) NOT NULL,
+  created_by_role VARCHAR(16) NOT NULL DEFAULT 'OWNER',
+  creation_mode VARCHAR(20) NOT NULL DEFAULT 'AI_ASSISTED',
+  client_message TEXT NOT NULL,
+  ai_verdict VARCHAR(32) NOT NULL,
+  ai_reason TEXT NOT NULL,
+  requested_item_summary VARCHAR(255) NULL,
+  added_deliverable VARCHAR(300) NULL,
+  suggested_fee INT NOT NULL DEFAULT 0,
+  added_deadline_days INT NOT NULL DEFAULT 0,
+  added_free_revisions INT NOT NULL DEFAULT 0,
+  polite_reply_soft TEXT NOT NULL,
+  polite_reply_pro TEXT NOT NULL,
+  addon_token VARCHAR(32) UNIQUE NULL,
+  addon_status VARCHAR(24) NOT NULL DEFAULT 'PENDING',
+  approved_contract_version INT NULL,
+  approved_at DATETIME NULL,
+  created_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  INDEX idx_scope_deal (deal_id),
+  CONSTRAINT fk_scope_deal FOREIGN KEY (deal_id) REFERENCES deals(id) ON DELETE CASCADE
+) ENGINE=InnoDB;
+
+-- 7. Bảng Tệp Bàn Giao, Mẫu Soi Gốc 1:1 & Kiểm Định Ruột Tệp
+CREATE TABLE IF NOT EXISTS deliverable_files (
+  id VARCHAR(36) PRIMARY KEY,
+  deal_id VARCHAR(36) NOT NULL,
+  file_name VARCHAR(255) NOT NULL,
+  mime_type VARCHAR(100) NOT NULL,
+  file_size_bytes INT NOT NULL,
+  file_kind VARCHAR(24) NOT NULL,
+  preview_file_name VARCHAR(255) NOT NULL,
+  crop_sample_file_name VARCHAR(255) NULL,
+  original_vault_key VARCHAR(255) NOT NULL,
+  sha256_hash VARCHAR(64) NOT NULL,
+  technical_meta_json TEXT NULL,
+  watermark_status VARCHAR(20) NOT NULL DEFAULT 'READY',
+  auto_delete_at DATETIME NOT NULL,
+  created_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  INDEX idx_files_deal (deal_id),
+  CONSTRAINT fk_files_deal FOREIGN KEY (deal_id) REFERENCES deals(id) ON DELETE CASCADE
+) ENGINE=InnoDB;
+
+-- 8. Bảng Biên Lai Giao Dịch Thanh Toán SePay VietQR
+CREATE TABLE IF NOT EXISTS payment_transactions (
+  id VARCHAR(36) PRIMARY KEY,
+  deal_id VARCHAR(36) NOT NULL,
+  gateway VARCHAR(24) NOT NULL,
+  gateway_tx_id VARCHAR(120) NOT NULL,
+  amount INT NOT NULL,
+  transfer_content VARCHAR(255) NOT NULL,
+  bank_brand VARCHAR(50) NULL,
+  raw_webhook_json TEXT NOT NULL,
+  processed_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  UNIQUE KEY uq_gateway_tx (gateway, gateway_tx_id),
+  INDEX idx_tx_deal (deal_id),
+  CONSTRAINT fk_tx_deal FOREIGN KEY (deal_id) REFERENCES deals(id) ON DELETE CASCADE
+) ENGINE=InnoDB;
+
+-- 9. Bảng Yêu Cầu Sửa Lỗi Sai Cam Kết & Khiếu Nại Bảo Vệ Khách Hàng
+CREATE TABLE IF NOT EXISTS deal_disputes (
+  id VARCHAR(36) PRIMARY KEY,
+  deal_id VARCHAR(36) NOT NULL,
+  reporter_name VARCHAR(120) NOT NULL,
+  issue_type VARCHAR(32) NOT NULL,
+  reason_text TEXT NOT NULL,
+  status VARCHAR(24) NOT NULL DEFAULT 'OPEN',
+  resolution_note TEXT NULL,
+  resolved_at DATETIME NULL,
+  created_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  INDEX idx_dispute_deal (deal_id, status),
+  CONSTRAINT fk_dispute_deal FOREIGN KEY (deal_id) REFERENCES deals(id) ON DELETE CASCADE
+) ENGINE=InnoDB;
