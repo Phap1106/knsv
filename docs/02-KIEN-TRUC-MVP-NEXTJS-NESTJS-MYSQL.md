@@ -1,6 +1,6 @@
-# 🏗️ KIẾN TRÚC KỸ THUẬT MVP: KÈOCHUẨN AI (NEXT.JS + TAILWIND + NESTJS + MYSQL)
+# 🏗️ KIẾN TRÚC KỸ THUẬT HỆ THỐNG PACTVAULT (NEXT.JS + TAILWIND + NESTJS + MYSQL)
 
-Tài liệu này đặc tả toàn bộ thiết kế kỹ thuật để xây dựng bản MVP chạy thật, an toàn bảo mật, chịu tải tốt và phục vụ mượt màn Live Demo 3 giây mở khóa VietQR.
+Tài liệu này đặc tả thiết kế kỹ thuật tổng thể của nền tảng PactVault: kiến trúc bảo mật kho tệp hai chiều, đồng bộ thời gian thực và cơ chế đối soát thanh toán VietQR tự động trong 3 giây.
 
 ---
 
@@ -9,8 +9,8 @@ Tài liệu này đặc tả toàn bộ thiết kế kỹ thuật để xây d�
 ```mermaid
 flowchart TB
     subgraph Client["Tầng Giao Diện (Next.js App Router + React + Tailwind CSS)"]
-        UI_Free["Freelancer Dashboard<br/>(Tạo Kèo AI, Soạn Đỡ Lời, Upload File)"]
-        UI_Cust["Public Client Portal (/d/:slug)<br/>(Xác nhận Kèo, Xem Preview, Quét VietQR)"]
+        UI_Free["Freelancer Workspace<br/>(Khởi tạo HĐ AI, Quản trị Phụ lục, Tải tệp)"]
+        UI_Cust["Client Deal Room (/room/:code)<br/>(Ký thỏa thuận, Kiểm định 1:1, Quét VietQR)"]
     end
 
     subgraph Backend["Tầng Backend API & Real-time (NestJS + TypeScript)"]
@@ -50,16 +50,16 @@ flowchart TB
 
 ---
 
-## 2. Cơ Chế Chống F12 Lấy Trộm File & Mở Khóa VietQR Trong 3 Giây
+## 2. Cơ Chế Bảo Vệ Kho Tệp Gốc (Chống Truy Cập Trái Phép Qua DevTools) & Mở Khóa VietQR Trong 3 Giây
 
-### 2.1. Tuyệt đối không dùng CSS phủ Watermark (Chống F12 DevTools 100%)
-Nhiều sinh viên mắc lỗi: gửi ảnh/video gốc xuống trình duyệt rồi dùng thẻ `<div class="watermark">` đè lên bằng CSS. Khách hàng chỉ cần bấm `F12 -> Delete element` hoặc vào tab `Network` là tải được file gốc miễn phí!
+### 2.1. Kết xuất Burn-in Watermark ở tầng Máy chủ (Không sử dụng lớp phủ CSS)
+Một rủi ro phổ biến ở các ứng dụng web cơ bản là trả tệp gốc xuống trình duyệt và chỉ che phủ bằng lớp CSS `<div class="watermark">`, khiến người dùng có thể can thiệp qua công cụ `DevTools -> Network` để lấy tệp chưa thanh toán.
 
-**Kiến trúc chuẩn của `KèoChuẩn AI` xử lý triệt để ở Backend NestJS:**
-1. Khi Freelancer upload file lên NestJS:
-   - **Bản gốc (`Original File`):** Được lưu ngay vào kho kín `private-vault/` (trên ổ cứng ngoài thư mục public hoặc bucket Cloudflare R2 Private). **Không tồn tại bất kỳ URL công khai nào trỏ tới file này.**
+**Kiến trúc bảo mật của `PactVault` xử lý triệt để tại Backend NestJS:**
+1. Khi Freelancer tải tệp bàn giao lên NestJS:
+   - **Bản gốc (`Original File`):** Được lưu trữ cô lập vào kho bảo mật `private-vault/` (nằm ngoài thư mục tĩnh công khai). **Không tồn tại bất kỳ URL công khai nào trỏ tới tệp gốc.**
    - **Bản xem trước (`Watermarked Preview`):**
-     - **Nếu là Ảnh (`.jpg, .png, .webp`):** Dùng thư viện `sharp` trên NestJS nén kích thước chiều ngang tối đa `1080px` và **đốt cứng (composite burn-in)** lưới chữ chìm lặp lại chéo góc (`"BẢN XEM TRƯỚC - KÈOCHUẨN AI - CHƯA THANH TOÁN"`) trực tiếp vào từng pixel ảnh -> Lưu sang `public-previews/`.
+     - **Nếu là Ảnh (`.jpg, .png, .webp`):** Sử dụng thư viện C++ `sharp` trên NestJS chuẩn hóa kích thước hiển thị và **đốt cứng (composite burn-in)** lưới dấu bảo vệ chéo góc (`"BẢN XEM TRƯỚC - PACTVAULT - CHƯA TẤT TOÁN"`) trực tiếp vào dữ liệu điểm ảnh -> Lưu sang `public-previews/`.
      - **Nếu là Video (`.mp4, .mov`):** Dùng `fluent-ffmpeg` hạ độ phân giải xuống `480p` kèm đóng watermark chữ mờ chạy giữa khung hình -> Lưu sang `public-previews/`.
      - **Nếu là File nén / Thiết kế gốc (`.psd, .ai, .zip, .fig`):** Freelancer tải kèm 1–3 ảnh chụp màn hình kết quả để hệ thống đốt watermark cho khách nghiệm thu, còn file `.zip/.psd` nằm khóa chặt trong `private-vault/`.
 2. Chỉ khi `deals.payment_status = 'PAID'` (hoặc cột mốc tương ứng đã `PAID`), API `GET /api/public/deals/:slug/download/:fileId` mới sinh ra **One-time / Short-lived Signed Token (hết hạn sau 15 phút)** để stream file gốc từ `private-vault/` về máy khách.
@@ -75,17 +75,17 @@ sequenceDiagram
     participant DB as MySQL 8.0
     participant SePay as Ngân hàng / SePay (PayOS)
 
-    Customer->>NextJS: Mở link bàn giao /d/keo-abc123
-    NextJS->>WS: Kết nối Socket.io join room "deal:keo-abc123"
-    NextJS-->>Customer: Hiển thị File Preview (đã đốt Watermark) + Mã VietQR (Nội dung: KC88291)
-    Customer->>SePay: Mở App Ngân hàng quét VietQR chuyển đúng số tiền (VD: 500.000đ, ND: KC88291)
-    SePay->>NestAPI: Bắn Webhook POST /api/webhooks/sepay (trong 1-2 giây)
-    NestAPI->>NestAPI: Kiểm tra API Key / Signature hợp lệ
-    NestAPI->>DB: BEGIN TRANSACTION -> Check trùng reference_code -> Kiểm tra số tiền >= số tiền cần thu
-    DB-->>NestAPI: Cập nhật deals.payment_status = 'PAID', lưu payment_transactions -> COMMIT
-    NestAPI->>WS: Emit sự kiện "PAYMENT_CONFIRMED" tới room "deal:keo-abc123"
-    WS-->>NextJS: Nhận tín hiệu real-time + unlock_token
-    NextJS-->>Customer: Hiệu ứng pháo giấy mở ổ khóa -> Hiện nút "Tải File Gốc Nét Căng" ngay lập tức!
+    Customer->>NextJS: Mở đường dẫn phòng giao dịch /room/928827
+    NextJS->>WS: Kết nối Socket.io tham gia kênh phòng giao dịch
+    NextJS-->>Customer: Hiển thị Bản xem trước (Burn-in Watermark) + Mã VietQR (Nội dung: PV928827)
+    Customer->>SePay: Mở ứng dụng Ngân hàng quét VietQR thanh toán đúng giá trị hợp đồng
+    SePay->>NestAPI: Gửi Webhook POST /api/webhooks/sepay (trong 1-2 giây)
+    NestAPI->>NestAPI: Xác thực API Key / Chữ ký hợp lệ
+    NestAPI->>DB: BEGIN TRANSACTION -> Kiểm tra chống trùng reference_code -> Đối chiếu số tiền thanh toán
+    DB-->>NestAPI: Cập nhật trạng thái thanh toán 'PAID', lưu payment_transactions -> COMMIT
+    NestAPI->>WS: Phát sự kiện "PAYMENT_CONFIRMED" tới phòng giao dịch
+    WS-->>NextJS: Nhận tín hiệu thời gian thực + mã ký tải tệp
+    NextJS-->>Customer: Mở khóa két bảo mật -> Hiển thị nút "Tải Tệp Gốc Chất Lượng Cao" tức thì!
 ```
 
 ---
@@ -121,12 +121,12 @@ CREATE TABLE users (
   updated_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP
 ) ENGINE=InnoDB;
 
--- 2. Bảng Thẻ Chốt Kèo (Deals)
+-- 2. Bảng Hợp Đồng & Phòng Giao Dịch (Deals)
 CREATE TABLE deals (
   id CHAR(36) PRIMARY KEY,
   user_id CHAR(36) NOT NULL,
-  public_slug VARCHAR(32) NOT NULL UNIQUE,         -- VD: "keo-8f92a1" dùng cho URL gửi Zalo
-  payment_code VARCHAR(20) NOT NULL UNIQUE,        -- Mã nội dung CK duy nhất: VD "KC892041"
+  public_slug VARCHAR(32) NOT NULL UNIQUE,         -- Định danh đường dẫn chia sẻ phòng giao dịch
+  payment_code VARCHAR(20) NOT NULL UNIQUE,        -- Mã nội dung chuyển khoản định danh: VD "PV892041"
   title VARCHAR(255) NOT NULL,                     -- VD: "Dựng 3 video TikTok thời trang 60s"
   client_name VARCHAR(120) NOT NULL,
   client_contact VARCHAR(120) NULL,                -- Zalo / Email khách (tùy chọn)
@@ -144,7 +144,7 @@ CREATE TABLE deals (
   deal_status ENUM(
     'DRAFT',             -- Mới tạo nháp
     'WAITING_CONFIRM',   -- Đã gửi link chờ khách bấm xác nhận
-    'IN_PROGRESS',       -- Khách đã xác nhận kèo, đang làm
+    'IN_PROGRESS',       -- Khách đã ký xác nhận thỏa thuận, đang triển khai
     'DELIVERED_LOCKED',  -- Đã up file preview, chờ khách quét VietQR mở khóa
     'COMPLETED_UNLOCKED',-- Đã nhận đủ tiền & mở khóa file gốc
     'CANCELLED'
@@ -158,13 +158,13 @@ CREATE TABLE deals (
   CONSTRAINT fk_deals_user FOREIGN KEY (user_id) REFERENCES users(id) ON DELETE CASCADE
 ) ENGINE=InnoDB;
 
--- 3. Bảng Kiểm Tra Phạm Vi & Phụ Lục Làm Thêm (Bước 2: AI Đỡ Lời Chống Sửa Chùa)
+-- 3. Bảng Quản Trị Phạm Vi & Phụ Lục Phát Sinh (Giai đoạn 2: AI Đối Chiếu Phạm Vi)
 CREATE TABLE scope_requests (
   id CHAR(36) PRIMARY KEY,
   deal_id CHAR(36) NOT NULL,
-  client_message TEXT NOT NULL,                    -- Tin nhắn khách đòi sửa/thêm việc
+  client_message TEXT NOT NULL,                    -- Yêu cầu bổ sung/chỉnh sửa từ khách hàng
   ai_verdict ENUM('IN_SCOPE', 'REVISION_LIMIT_EXCEEDED', 'OUT_OF_SCOPE') NOT NULL,
-  ai_reason VARCHAR(500) NOT NULL,                 -- Giải thích ngắn gọn vì sao vượt kèo
+  ai_reason VARCHAR(500) NOT NULL,                 -- Phân tích ngắn gọn căn cứ đối chiếu phạm vi
   suggested_fee BIGINT NOT NULL DEFAULT 0,         -- Phụ phí đề xuất (VNĐ)
   polite_reply_soft TEXT NOT NULL,                 -- Câu trả lời mẫu: Mềm mỏng thân tình
   polite_reply_pro TEXT NOT NULL,                  -- Câu trả lời mẫu: Lịch sự chuyên nghiệp
@@ -213,17 +213,17 @@ CREATE TABLE payment_transactions (
 
 ## 4. Thiết Kế System Prompts Tiếng Việt Chuẩn Xác Cho 2 Động Cơ AI
 
-### 4.1. AI Engine 1 — Bóc tách đoạn chat thành Thẻ Chốt Kèo (`POST /api/ai/extract-deal`)
-- **Mục tiêu:** Trả về `JSON` nghiêm ngặt theo JSON Schema, không bịa số liệu, chỗ nào khách chưa nói rõ thì đặt giá trị mặc định hợp lý của ngành sáng tạo Việt Nam để freelancer chỉnh nhẹ 1 chạm.
+### 4.1. AI Engine 1 — Trích xuất yêu cầu trao đổi thành Hợp đồng Điện tử (`POST /api/ai/extract-brief`)
+- **Mục tiêu:** Trả về `JSON` nghiêm ngặt theo JSON Schema, không suy diễn sai lệch số liệu; các thông số chưa nêu rõ được thiết lập giá trị mặc định chuẩn của ngành dịch vụ sáng tạo để người dùng rà soát nhanh.
 - **System Prompt chuẩn:**
   ```text
-  Bạn là trợ lý nghiệp vụ chuyên tóm tắt thỏa thuận công việc cho Freelancer tại Việt Nam.
-  Nhiệm vụ: Đọc đoạn tin nhắn trao đổi thô giữa khách hàng và người làm, trích xuất thành JSON chuẩn theo schema sau:
+  Bạn là trợ lý nghiệp vụ chuyên chuẩn hóa hợp đồng dịch vụ cho Freelancer và Studio tại Việt Nam.
+  Nhiệm vụ: Phân tích nội dung trao đổi yêu cầu giữa khách hàng và đơn vị thực hiện, trích xuất thành JSON chuẩn theo schema sau:
   {
     "title": "Tiêu đề ngắn gọn chuyên nghiệp của công việc",
     "client_name": "Tên khách hàng (nếu không rõ ghi 'Anh/Chị Khách hàng')",
     "deliverables": ["Danh sách từng đầu mục sản phẩm cụ thể, rõ số lượng và định dạng"],
-    "out_of_scope": ["2-3 hạng mục dễ bị hiểu lầm KHÔNG bao gồm trong giá này (ví dụ: không giao file project gốc .PSD/.PRPROJ, không bao gồm chạy quảng cáo...)"],
+    "out_of_scope": ["2-3 hạng mục dễ phát sinh hiểu nhầm KHÔNG bao gồm trong phạm vi báo giá này"],
     "base_amount": 500000,
     "deposit_amount": 0,
     "max_free_revisions": 2,
@@ -231,12 +231,12 @@ CREATE TABLE payment_transactions (
     "deadline_days": 3
   }
   Quy tắc bắt buộc:
-  1. Quy đổi mọi cách viết tiền tiếng Việt ("500k", "1 củ rưỡi", "2tr2") ra số nguyên VNĐ chính xác (500000, 1500000, 2200000).
-  2. Văn phong lịch sự, rõ ràng, súc tích, không dùng từ ngữ pháp lý nặng nề.
+  1. Quy đổi chính xác các cách ghi giá trị tiền tệ tiếng Việt ("500k", "1tr5", "2tr2") ra số nguyên VNĐ (500000, 1500000, 2200000).
+  2. Văn phong lịch sự, rõ ràng, chuẩn mực chuyên nghiệp.
   3. Chỉ xuất JSON hợp lệ, không kèm giải thích ngoài JSON.
   ```
 
-### 4.2. AI Engine 2 — Đối chiếu Scope Creep & Soạn tin nhắn đỡ lời văn hóa Việt (`POST /api/ai/check-scope`)
+### 4.2. AI Engine 2 — Đối chiếu Phạm vi Cam kết & Khởi tạo Phụ lục (`POST /api/deals/:id/scope-check`)
 - **System Prompt chuẩn:**
   ```text
   Bạn là trợ lý giao tiếp khéo léo bảo vệ quyền lợi cho Freelancer Việt Nam.
@@ -267,17 +267,17 @@ CREATE TABLE payment_transactions (
 | :--- | :--- | :--- |
 | **Auth & Bank** | `POST /api/auth/register` / `login` | Đăng ký, đăng nhập JWT |
 | | `PATCH /api/users/me/bank-config` | Cài đặt STK Ngân hàng nhận VietQR + liên kết SePay/PayOS |
-| **Bước 1: Chốt Kèo** | `POST /api/ai/extract-deal` | Gửi tin nhắn thô -> Nhận JSON điền tự động lên Form Thẻ Chốt Kèo |
-| | `POST /api/deals` | Lưu Thẻ Chốt Kèo vào MySQL & sinh `public_slug` + `payment_code` |
-| | `GET /api/public/deals/:slug` | *(Public)* Khách mở link Zalo xem Thẻ Chốt Kèo & trạng thái bàn giao |
-| | `POST /api/public/deals/:slug/confirm` | *(Public)* Khách bấm nút "Xác nhận Thỏa thuận" (ghi nhận timestamp, IP) |
-| **Bước 2: Đỡ Lời** | `POST /api/deals/:id/scope-check` | Dán tin nhắn khách -> AI phân tích vượt rào & sinh 2 mẫu trả lời + link phụ phí |
-| | `POST /api/public/addons/:token/approve` | *(Public)* Khách bấm duyệt gói sửa thêm -> Tự động cộng `extra_amount` vào Kèo |
-| **Bước 3: Giao File & VietQR** | `POST /api/deals/:id/files` | Upload sản phẩm -> Tách lưu `Private Vault` & chạy `sharp`/`ffmpeg` tạo bản Preview có Watermark |
-| | `GET /api/public/deals/:slug/vietqr` | *(Public)* Sinh URL ảnh mã VietQR chuẩn NAPAS khớp chính xác số tiền còn thiếu & nội dung `payment_code` |
-| | `POST /api/webhooks/sepay` *(và `/payos`)* | Nhận webhook tiền vào -> Check chữ ký & chống trùng MySQL -> Mở khóa Deal -> Bắn Socket.io `PAYMENT_CONFIRMED` |
-| | `POST /api/deals/:id/simulate-payment` | *(Chế độ dự phòng an toàn khi Demo sân khấu nếu mạng ngân hàng lag)* Chủ tài khoản bấm xác nhận đã nhận tiền để kích hoạt hiệu ứng mở khóa ngay |
-| | `GET /api/public/deals/:slug/download/:fileId` | *(Public - Guarded)* Kiểm tra `paid_amount >= total_due` trong MySQL -> Trả về Pre-signed Stream tải file gốc nét căng |
+| **Giai đoạn 1: Hợp Đồng** | `POST /api/ai/extract-brief` | Gửi nội dung yêu cầu -> Nhận JSON điền tự động lên biểu mẫu Hợp đồng điện tử |
+| | `POST /api/rooms` | Lưu Phòng giao dịch vào MySQL & sinh `room_code` + `payment_code` |
+| | `GET /api/public/rooms/:code` | *(Public)* Khách hàng truy cập phòng xem Hợp đồng điện tử & trạng thái bàn giao |
+| | `POST /api/public/rooms/:code/sign` | *(Public)* Khách hàng ký xác nhận thỏa thuận (lưu vết thời gian, chuỗi băm `SHA-256`) |
+| **Giai đoạn 2: Phụ Lục** | `POST /api/rooms/:id/scope-check` | Phân tích yêu cầu phát sinh -> Đối chiếu phạm vi & khởi tạo phiếu báo giá phụ lục |
+| | `POST /api/public/addons/:token/approve` | *(Public)* Khách hàng phê duyệt phụ lục -> Tự động cộng `extra_amount` vào Hợp đồng `v2.0+` |
+| **Giai đoạn 3: Két & VietQR** | `POST /api/rooms/:id/files` | Tải tệp sản phẩm -> Cô lập `Private Vault` & chạy `sharp` tạo bản xem trước gắn Watermark |
+| | `GET /api/public/rooms/:code/vietqr` | *(Public)* Sinh mã VietQR chuẩn NAPAS khớp chính xác công nợ còn lại & mã `payment_code` |
+| | `POST /api/webhooks/sepay` | Nhận webhook ngân hàng -> Kiểm tra chữ ký & chống trùng MySQL -> Mở khóa tệp -> Phát Socket.io |
+| | `POST /api/rooms/:id/confirm-payment` | Chủ phòng xác nhận thanh toán trực tiếp trên Dashboard khi đối soát thủ công |
+| | `GET /api/public/files/:fileId/download` | *(Guarded)* Kiểm tra `paid_amount >= total_due` & chữ ký `HMAC-SHA256` -> Truyền tải tệp gốc |
 
 ---
 
@@ -285,35 +285,32 @@ CREATE TABLE payment_transactions (
 
 ```text
 d:\khoinghiepsinhvien\
-├── docs\                                   # Bộ tài liệu Kế hoạch đi thi & Kiến trúc MVP
-├── frontend\                               # Next.js 15 (App Router) + React + Tailwind CSS
+├── docs\                                   # Bộ tài liệu Kế hoạch khởi nghiệp & Đặc tả kiến trúc
+├── frontend\                               # Next.js 14 (App Router) + React + Tailwind CSS
 │   ├── src\
 │   │   ├── app\
-│   │   │   ├── (marketing)\                # Landing page giới thiệu 3 bước ăn tiền
-│   │   │   ├── (auth)\                     # Đăng nhập / Đăng ký
-│   │   │   ├── dashboard\                  # Khu vực của Freelancer
-│   │   │   │   ├── deals\new\              # Bước 1: Dán chat -> Split-screen Thẻ Chốt Kèo
-│   │   │   │   ├── deals\[id]\             # Quản lý Kèo + Bước 2 (AI Đỡ Lời) + Bước 3 (Upload File)
-│   │   │   │   └── settings\bank\          # Cấu hình Ngân hàng VietQR
-│   │   │   └── d\[slug]\                   # TRANG PUBLIC CHO KHÁCH HÀNG (Mobile-first cực đẹp!)
+│   │   │   ├── page.tsx                    # Trang chủ giới thiệu giải pháp & Demo trực quan
+│   │   │   ├── login\ & register\          # Xác thực tài khoản & W3C Passkey
+│   │   │   ├── dashboard\                  # Không gian quản trị của Freelancer / Studio
+│   │   │   │   ├── deals\new\              # Giai đoạn 1: AI trích xuất Brief -> Hợp đồng điện tử
+│   │   │   │   ├── deals\[id]\             # Quản trị Phòng + Phụ lục @bot + Kho tệp bàn giao
+│   │   │   │   └── bank\                   # Cấu hình Hybrid VietQR & SePay Webhook
+│   │   │   └── room\[code]\                # CỔNG PHÒNG GIAO DỊCH KHÁCH HÀNG (Tối ưu Mobile & Desktop)
 │   │   ├── components\
-│   │   │   ├── ui\                         # Bộ component shadcn/ui + Tailwind
-│   │   │   ├── deal-card\                  # Giao diện Thẻ Chốt Kèo (clone & tối ưu từ Invoify)
-│   │   │   ├── scope-guard\                # Giao diện AI Đỡ Lời & Copy 1 chạm gửi Zalo
-│   │   │   ├── file-vault\                 # Kéo thả upload & Khung xem trước Watermark
-│   │   │   └── vietqr-unlock\              # Khung VietQR lắng nghe Socket.io + Pháo giấy mở khóa
-│   │   └── lib\                            # API client, Socket.io hook, định dạng tiền VNĐ
+│   │   │   ├── deal\                       # Biểu mẫu Hợp đồng SHA-256, Lưới Proofing & Studio 1:1
+│   │   │   ├── chat\                       # Khung trao đổi trực tuyến & Trợ lý tự động @bot
+│   │   │   ├── auth\                       # Xác thực W3C Face ID / Windows Hello độc lập từng phòng
+│   │   │   └── landing\                    # Trình diễn song ngữ, Streaming Text & Phim Demo 1080p
+│   │   └── lib\                            # API client, Singleton Socket.io, định dạng tiền tệ VNĐ
 │   └── tailwind.config.ts
 │
-├── backend\                                # NestJS + TypeScript + MySQL
+├── backend\                                # NestJS 10 + TypeScript + MySQL 8.0
 │   ├── src\
-│   │   ├── auth\                           # JWT Auth Module
-│   │   ├── users\                          # Quản lý User & Cấu hình VietQR
-│   │   ├── deals\                          # CRUD Thẻ Chốt Kèo & Public Slug Portal
-│   │   ├── ai\                             # Kết nối LLM Structured Output (Bước 1 & Bước 2)
-│   │   ├── files\                          # Upload, Private Vault & Sharp/FFmpeg Watermark Service
-│   │   ├── payments\                       # VietQR Generator + SePay/PayOS Webhook + MySQL Transaction
-│   │   └── realtime\                       # Socket.io WebSocket Gateway mở khóa 3 giây
-│   └── docker-compose.yml                  # Khởi chạy nhanh MySQL 8.0 + Redis local chỉ bằng 1 lệnh
+│   │   ├── auth\                           # JWT Auth & W3C WebAuthn Passkey Module
+│   │   ├── deals\                          # Quản lý Phòng giao dịch, Hợp đồng SHA-256 & @bot Triage
+│   │   ├── ai\                             # Kết nối Google Gemini / Vercel AI SDK cô lập theo dealId
+│   │   ├── files\                          # Private Vault, Sharp Burn-in Watermark, Soi nét 1:1 & Quét .ZIP
+│   │   ├── payments\                       # Hybrid VietQR + Đối soát SePay ACID Transaction
+│   │   └── realtime\                       # Socket.io WebSocket Gateway đồng bộ tức thì
 └── README.md
 ```

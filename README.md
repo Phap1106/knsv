@@ -20,9 +20,9 @@
 
 ## 🌟 1. Giải Pháp & 6 Điểm Khác Biệt Cốt Lõi
 
-Tại Việt Nam, hơn **85% giao dịch dịch vụ sáng tạo & kỹ thuật số** (Thiết kế, Dựng TVC/TikTok, Lập trình, Chụp ảnh, Viết nội dung) chốt nhanh qua Zalo/Messenger mà không có hợp đồng chuẩn — dẫn tới **nạn "sửa chùa" vô tận (Scope Creep)**, rủi ro **giao file gốc trước bị khất nợ**, hoặc **khách chuyển tiền xong nhận file mờ / `.ZIP` rỗng**.
+Tại Việt Nam, hơn **85% giao dịch dịch vụ sáng tạo & kỹ thuật số** (Thiết kế, Sản xuất TVC, Lập trình, Nhiếp ảnh, Nội dung số) được xác lập qua tin nhắn nhanh mà thiếu văn bản thỏa thuận chuẩn hóa — dẫn đến **tình trạng phát sinh yêu cầu ngoài phạm vi cam kết (Scope Creep)**, rủi ro **chậm thanh toán công nợ sau khi bàn giao tệp gốc**, hoặc **người thuê thiếu cơ sở kiểm chứng chất lượng sản phẩm trước khi tất toán**.
 
-**PactVault** giải quyết triệt để mâu thuẫn niềm tin này bằng mô hình **Phòng Giao Dịch Đôi (Dual-Safe Deal Room)** — **0% phí hoa hồng, không giữ tiền trung gian**:
+**PactVault** giải quyết toàn diện bài toán niềm tin này bằng kiến trúc **Phòng Giao Dịch Đôi Bảo Vệ Hai Chiều (Dual-Safe Deal Room)** — **0% phí hoa hồng nền tảng, không giữ tiền trung gian**:
 
 <div align="center">
   <img src="./docs/assets/readme-workflow-cards.svg" alt="Luồng hoạt động 4 chặng của PactVault" width="100%" />
@@ -33,8 +33,8 @@ Tại Việt Nam, hơn **85% giao dịch dịch vụ sáng tạo & kỹ thuật 
 <table>
   <tr>
     <td width="50%" valign="top">
-      <h3>⚡ 01. AI Bóc Tách Brief Tiếng Việt Thực Tế (2 Giây)</h3>
-      <p>Hiểu chuẩn tiếng Việt không dấu, viết tắt và từ lóng tiền tệ (<code>"2tr4"</code>, <code>"8 củ rưỡi"</code>, <code>"cọc 30%"</code>, <code>"fix free 2 lần"</code>) để dựng ngay Hợp đồng số kèm Mã phòng 6 số &amp; Mã PIN 4 số.</p>
+      <h3>⚡ 01. AI Chuẩn Hóa Yêu Cầu Giao Dịch (2 Giây)</h3>
+      <p>Phân tích chính xác tiếng Việt không dấu, từ viết tắt và cách ghi giá trị giao dịch thực tế (<code>"2tr4"</code>, <code>"cọc 30%"</code>, <code>"sửa miễn phí 2 lượt"</code>) để khởi tạo Hợp đồng điện tử kèm Mã phòng 6 số &amp; Mã PIN 4 số.</p>
     </td>
     <td width="50%" valign="top">
       <h3>🤖 02. Trợ Lý <code>PactVault Bot ✓ AI</code> Kiểu Discord</h3>
@@ -44,7 +44,7 @@ Tại Việt Nam, hơn **85% giao dịch dịch vụ sáng tạo & kỹ thuật 
   <tr>
     <td width="50%" valign="top">
       <h3>🔍 03. Két Watermark C++ &amp; Kính Lúp Soi Nét 1:1</h3>
-      <p>Tự động đốt cứng dấu chéo bảo vệ bản xem trước bằng <code>Sharp</code>, trích xuất mẫu <strong>Pixel gốc 1:1 không làm mờ</strong> và quét bảng <code>Central Directory</code> của gói <code>.ZIP</code> để chặn tệp <code>0 KB</code> giả mạo.</p>
+      <p>Tự động đốt cứng dấu chéo bảo vệ bản xem trước bằng <code>Sharp</code>, trích xuất mẫu <strong>Pixel gốc 1:1 không làm mờ</strong> và quét bảng <code>Central Directory</code> của gói <code>.ZIP</code> để cảnh báo tệp rỗng <code>0 KB</code> hoặc không hợp lệ.</p>
     </td>
     <td width="50%" valign="top">
       <h3>🔐 04. Mở Nhanh W3C Face ID &amp; Cô Lập Đa Phòng</h3>
@@ -160,7 +160,7 @@ pactvault/
 ├── backend/                       # NestJS 10 + TypeORM + MySQL 8.0 + Sharp + Socket.io
 │   ├── database/mysql_schema.sql  # Lược đồ CSDL chuẩn hóa cho toàn bộ bảng giao dịch
 │   └── src/
-│       ├── ai/                    # Cấu hình Google Gemini / Vercel AI SDK, Prompts & Từ lóng Việt
+│       ├── ai/                    # Cấu hình Google Gemini / Vercel AI SDK, Prompts & Ngữ nghĩa Tiếng Việt
 │       ├── auth/                  # JWT Auth, Khóa tài khoản tạm thời & W3C Face ID Passkey (ES256)
 │       ├── deals/                 # Quản lý Phòng, Hợp đồng SHA-256, @bot Triage & Project Snapshot
 │       ├── entities/              # Định nghĩa các thực thể TypeORM (Deal, RoomMessage, ScopeRequest...)
@@ -214,7 +214,7 @@ npm run ci:verify
 # 2. Chạy riêng bộ kiểm tra giới hạn dòng code & quét rò rỉ khóa bí mật
 npm run check:quality
 
-# 3. Chạy bộ kiểm thử Unit & Mật mã học (AES-256-GCM, SHA-256, ES256 VAPID, Từ lóng Việt, .ZIP 0KB)
+# 3. Chạy bộ kiểm thử Unit & Mật mã học (AES-256-GCM, SHA-256, ES256 VAPID, Ngữ nghĩa Tiếng Việt, .ZIP 0KB)
 npm run test:unit
 
 # 4. Chạy trọn bộ E2E thực tế với MySQL 8.0 (Bao gồm ma trận 22 Jobs đa ngành nghề Việt Nam)

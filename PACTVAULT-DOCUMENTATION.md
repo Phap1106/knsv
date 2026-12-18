@@ -43,11 +43,11 @@ Tuân thủ **Luật Bảo vệ dữ liệu cá nhân** và **Nghị định 52/
 
 ---
 
-## 3. Hệ Thống 4 Lớp Bảo Vệ Khách Hàng Chống Giao Sai Sản Phẩm / Lừa Đảo
+## 3. Hệ Thống 4 Lớp Bảo Vệ Khách Hàng & Xác Thực Chất Lượng Bàn Giao
 
 1. **Lớp 1 — Kiểm định tệp thật trước thanh toán (`Zero-Fake File Proof`):**
    - **Với tệp Ảnh:** Tự động công khai độ phân giải gốc thật (`width × height px`) và cắt 1 mẫu **`Soi nét gốc 1:1` (`240×240px` không làm mờ)** bên cạnh bản xem trước đóng dấu `Burn-in Watermark` để khách kiểm chứng chất lượng nét thật.
-   - **Với tệp Nén (`.ZIP`):** `inspectZipArchiveBuffer` đọc trực tiếp bảng `Central Directory` trên RAM để liệt kê danh sách tệp bên trong và cảnh báo đỏ ngay nếu phát hiện tệp `.zip` rỗng hoặc chứa tệp `0 KB` giả mạo.
+   - **Với tệp Nén (`.ZIP`):** `inspectZipArchiveBuffer` đọc trực tiếp bảng `Central Directory` trên RAM để liệt kê danh sách tệp bên trong và cảnh báo ngay nếu phát hiện tệp `.zip` rỗng hoặc chứa tệp `0 KB` không hợp lệ.
    - **Đối chiếu số lượng cam kết:** Tự động nhắc khách kiểm tra nếu số tệp tải lên ít hơn số dòng hạng mục trong Hợp đồng hiện hành.
 2. **Lớp 2 — Cổng Nghiệm Thu Bắt Buộc & Báo Lỗi Sai Không Trừ Lượt Sửa:**
    - Khi có tệp bàn giao mới, mã QR thanh toán tất toán được giữ sau **Cổng Nghiệm Thu**:
@@ -63,7 +63,7 @@ Tuân thủ **Luật Bảo vệ dữ liệu cá nhân** và **Nghị định 52/
 ## 4. Quy Tắc Code Chuẩn Senior & Cấu Hình Vận Hành
 
 - **100% tệp mã nguồn `< 500` dòng:** Toàn bộ tệp nguồn thuộc `backend/src`, `frontend/src` và `tests/` đều được chia nhỏ theo đúng đơn trách nhiệm (Single Responsibility) và kiểm soát tự động qua `npm run check:quality` trên GitHub Actions CI/CD.
-- **Hiểu sâu tiếng Việt không dấu, viết tắt & Báo cáo tiến độ khi khách quay lại (`v5.0`):** `vietnamese-slang.util.ts` giải mã từ viết tắt Zalo/Messenger & từ lóng tiền tệ; `BotProgressBriefingService` tự động chào đón khách quay lại link dự án kèm thẻ tiến độ 4 chặng và nút duyệt báo giá 1 chạm ngay đầu phòng.
+- **Hiểu sâu tiếng Việt không dấu, viết tắt & Báo cáo tiến độ khi khách quay lại (`v5.0`):** `vietnamese-slang.util.ts` chuẩn hóa từ viết tắt giao dịch & biểu đạt giá trị tiền tệ thông dụng; `BotProgressBriefingService` tự động chào đón khách quay lại link dự án kèm thẻ tiến độ 4 chặng và nút duyệt báo giá 1 chạm ngay đầu phòng.
 - **0% Dữ liệu Mock & Cô lập AI theo đúng `dealId`:** Chạy 100% trên MySQL (`keochuan_ai`, 9 bảng InnoDB) và `Vercel AI SDK (ai@7.x)`, đã kiểm chứng qua **22 Jobs thực tế đa ngành nghề (323/323 assertions PASS)**.
 
 ```powershell

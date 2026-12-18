@@ -307,7 +307,7 @@ export class AuthService {
           durationDays: 30,
           features: [
             'Không giới hạn số Phòng giao dịch & số người tham gia tối đa 20 người/phòng',
-            'Không giới hạn số lượt gọi AI cấu trúc & đỡ lời trong khung chat',
+            'Không giới hạn số lượt gọi AI cấu trúc & đối chiếu phạm vi trong khung chat',
             'Tự động mở khóa file gốc 3 giây qua SePay VietQR cá nhân',
           ],
         },

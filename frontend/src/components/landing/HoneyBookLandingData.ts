@@ -26,7 +26,7 @@ export const BRIEF_DEMO_PRESETS: BriefDemoPreset[] = [
     rawChat:
       'Chị Hương mỹ phẩm thuê dựng 3 clip TikTok 9:16 giá 2tr4, cọc trước 30%, giao trong 3 ngày, hỗ trợ sửa free 2 lần nhé em',
     slangHint:
-      'AI hiểu chuẩn từ lóng tiền Việt (“2tr4”, “cọc trước 30%”, “sửa free 2 lần”)',
+      'AI phân tích chính xác ngữ cảnh giao dịch tiếng Việt (“2tr4”, “cọc trước 30%”, “sửa miễn phí 2 lượt”)',
     parsedTitle: 'Sản xuất 03 Video TikTok 9:16 Thương Hiệu Mỹ Phẩm',
     clientName: 'Chị Hương Cosmetics',
     baseAmount: '2.400.000 ₫',
@@ -42,9 +42,9 @@ export const BRIEF_DEMO_PRESETS: BriefDemoPreset[] = [
     id: 'web',
     badge: 'Web / UIUX Designer',
     rawChat:
-      'Anh Minh Vũ đặt làm landing page bán khoá học + UI kit Figma trọn gói 8 củ rưỡi, cọc 2tr5, hạn 7 ngày fix tối đa 3 lượt',
+      'Anh Minh Vũ đặt làm landing page bán khoá học + UI kit Figma trọn gói 8tr5, cọc 2tr5, hạn 7 ngày chỉnh sửa tối đa 3 lượt',
     slangHint:
-      'AI hiểu chuẩn từ lóng tiền Việt (“8 củ rưỡi”, “cọc 2tr5”, “fix tối đa 3 lượt”)',
+      'AI phân tích chính xác ngữ cảnh giao dịch tiếng Việt (“8tr5”, “cọc 2tr5”, “tối đa 3 lượt”)',
     parsedTitle: 'Thiết kế Landing Page Khóa Học & Hệ Thống UI Kit Figma',
     clientName: 'Anh Minh Vũ Edu',
     baseAmount: '8.500.000 ₫',
@@ -62,7 +62,7 @@ export const BRIEF_DEMO_PRESETS: BriefDemoPreset[] = [
     rawChat:
       'Shop Kafa Coffee làm bộ logo + menu + thẻ tích điểm 4tr5, giao 5 ngày, sửa miễn phí 2 lần, vượt lượt +150k',
     slangHint:
-      'AI hiểu chuẩn từ lóng tiền Việt (“4tr5”, “giao 5 ngày”, “vượt lượt +150k”)',
+      'AI phân tích chính xác ngữ cảnh giao dịch tiếng Việt (“4tr5”, “giao 5 ngày”, “vượt lượt +150k”)',
     parsedTitle: 'Thiết kế Bộ Nhận Diện Kafa Coffee (Logo, Menu, Thẻ)',
     clientName: 'Kafa Coffee Roastery',
     baseAmount: '4.500.000 ₫',

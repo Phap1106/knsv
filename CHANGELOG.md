@@ -20,8 +20,8 @@ Tài liệu theo dõi lịch sử phát hành các phiên bản nâng cấp củ
 
 ## [v5.0.0] — 2026-12-16
 ### Smart Vietnamese Colloquial `@bot`, Return-Visit Progress Concierge & CI/CD
-- **AI hiểu tiếng Việt không dấu, viết tắt & từ lóng Zalo/Messenger:**
-  - Tích hợp bộ giải nghĩa ngôn ngữ hội thoại thực tế Việt Nam (`vietnamese-slang.util.ts`) vào `Vercel AI SDK (ai@7.x)`: xử lý chính xác từ viết tắt (`tk`, `sp`, `hd`, `ck`, `bn/bnh`, `sz`, `dl`, `fix`, `bds`, `xnk`, `ko/dc`...) và từ lóng tiền tệ (`500k`, `950k`, `1tr2`, `2 củ rưỡi`, `3tr5`, `5 củ`, `cọc 30%`).
+- **AI hiểu tiếng Việt không dấu, từ viết tắt & ngữ cảnh giao dịch thực tế:**
+  - Tích hợp bộ chuẩn hóa ngôn ngữ hội thoại thực tế Việt Nam (`vietnamese-slang.util.ts`) vào `Vercel AI SDK (ai@7.x)`: xử lý chính xác từ viết tắt (`tk`, `sp`, `hd`, `ck`, `bn/bnh`, `sz`, `dl`, `fix`, `bds`, `xnk`...) và cách ghi giá trị rút gọn (`500k`, `950k`, `1tr2`, `3tr5`, `cọc 30%`).
   - Mở rộng `IsolatedDealAiContext` cung cấp trạng thái tiến độ trực tuyến theo đúng `dealId` (số tệp đã tải lên, công nợ còn lại, lượt sửa miễn phí còn lại, số báo giá chờ duyệt) mà không rò rỉ thông tin nhạy cảm.
   - Bổ sung cơ chế chống đứt gãy khi cổng AI bên ngoài chạm giới hạn (`HTTP 429` resilience).
 - **Bot Chào Đón & Báo Cáo Tiến Độ Tức Thì Khi Khách Quay Lại Link Dự Án:**
