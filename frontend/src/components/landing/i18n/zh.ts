@@ -1,0 +1,185 @@
+import type { LandingDict } from './types';
+
+const zh: LandingDict = {
+  meta: { htmlLang: 'zh-CN', short: '中文', nativeName: '中文（简体）' },
+  strip: {
+    before: 'PactVault 双重保障交易室 — 立即获赠',
+    strong: '2 个合同房间和 5 次 AI/@bot 免费额度',
+    after: '，专为越南自由职业者与工作室打造。',
+    cta: '免费领取 →',
+  },
+  nav: {
+    features: '功能',
+    demo: '15 秒演示',
+    useCases: '行业',
+    pricing: '价格',
+    enterRoom: '凭 PIN 进入',
+    login: '登录',
+    signup: '免费使用',
+    workspace: '我的工作区',
+    language: '语言',
+  },
+  theme: { toggle: '显示模式', light: '浅色模式', dark: '深色模式' },
+  hero: {
+    eyebrow: '双重保障交易室 · 电子合同 · VIETQR 自动收款',
+    title: '一站式管理每一份协议、每一位客户和每一笔付款。',
+    subtitleBefore: '从一句匆忙的成交聊天，到优雅的 SHA-256 封存合同 —',
+    subtitleAfter: '助手杜绝无偿返工，客户扫描 VietQR 付款后，原始文件保险库立即自动解锁。',
+    cta: '立即免费开始',
+    roomPlaceholder: '6 位房间码...',
+    roomButton: '客户进入',
+    note: '免费 2 个真实房间 · 0% 项目佣金 · 客户无需注册',
+    demoHint: '立即体验项目的 5 个阶段实时演示',
+    windowLabel: '实时演示',
+    windowHint: '点击下方按钮体验真实流程',
+    imageAlt: 'PactVault：笔记本与手机上的电子合同、文件验收与 VietQR 付款',
+  },
+  stageTabs: {
+    pipeline: '项目管理',
+    brief: 'AI 需求提取',
+    contract: '合同与 @bot',
+    proofing: '1:1 验图与 ZIP',
+    payment: 'VietQR 付款',
+  },
+  chips: [
+    { title: '合同 v2.0 已签署', sub: 'SHA-256 封存 · 89139A37…' },
+    { title: '+3,650,000 ₫ 已到账', sub: 'VietQR · 原始文件自动解锁' },
+    { title: '@bot 已记录新增需求', sub: '2 个易拉宝 80×180cm → 附录' },
+  ],
+  demoVideo: {
+    watchCta: '观看实录演示短片',
+    liveBadge: '真实界面录屏 · 实时数据库数据',
+    voiceLabel: '演示配音：',
+    viVoice: 'Tiếng Việt (越语)',
+    enVoice: 'English (英语)',
+    listenWithSound: '开启语音解说播放',
+    mute: '静音',
+    unmute: '开启声音',
+    fullscreen: '全屏观看',
+    chapters: [
+      '01 · 多项目工作台',
+      '02 · 5 秒签署合同',
+      '03 · @bot 附录 v2.0',
+      '04 · 1:1 像素验图',
+      '05 · iOS 扫码解锁',
+    ],
+  },
+  showcase: {
+    eyebrow: '一个链接 · 任意设备',
+    title: '项目的每一步，尽在掌中。',
+    freelancer: '自由职业者界面',
+    client: '客户界面',
+    deviceNote: '直接在电脑和手机浏览器中使用 — 无需安装，随时随地。',
+    pause: '暂停',
+    play: '播放',
+  },
+  split: [
+    {
+      id: 'payments',
+      pill: '扫码付款',
+      eyebrow: '收款 · 自动付款与解锁',
+      headline: '发送合同、VietQR 收款、交付原始文件，只需一个链接。',
+      description:
+        '告别催款的尴尬。客户验收作品后，扫描 VietQR 直接付款到您的银行账户，3 秒后即可获得无水印原始文件。',
+      bullets: [
+        '0% 项目佣金 — 款项直达个人 / 工作室账户',
+        '基础套餐与所有已批准附录自动合并为一个二维码',
+        '支持银行动态 VietQR 及个人二维码图片（自动清除 EXIF/GPS）',
+      ],
+    },
+    {
+      id: 'contracts',
+      pill: '电子合同',
+      eyebrow: '智能合同 · SHA-256 封存',
+      headline: '5 秒看懂条款，无需注册即可签署确认。',
+      description:
+        '关键变量（总费用、定金、交付期限、免费修改次数）直接在法律文本中高亮显示，并以 SHA-256 哈希防止暗中篡改。',
+      bullets: [
+        '客户凭 4 位 PIN 进入房间 — 无需下载应用或注册',
+        '批准新增工作后，合同自动从 v1.0 升级至 v2.0',
+        '随时导出带 SHA-256 数字签名的证据档案',
+      ],
+    },
+    {
+      id: 'bot',
+      pill: '@bot 附录',
+      eyebrow: '防止范围蔓延 · 越南语 @BOT 助手',
+      headline: '得体地终结“再帮忙改一点”的无偿要求。',
+      description:
+        '@bot 能理解无声调、缩写的越南语（如“1tr8”“2 củ rưỡi”）。客户通过 @bot 提出新增工作时，系统会自动生成礼貌的附录报价卡。',
+      bullets: [
+        '客户每次回访都会收到简短的进度汇报',
+        '智能区分普通进度询问与真正的新增需求',
+        '交付不符合原始约定时，不扣除客户的免费修改次数',
+      ],
+    },
+    {
+      id: 'proofing',
+      pill: '1:1 验图',
+      eyebrow: '双重保障保险库 · 先验收后付款',
+      headline: '同时保护自由职业者的劳动成果与客户的信任。',
+      description:
+        '自由职业者不再担心先发原图被赖账；客户也不再担心付款后才发现图片模糊或 .ZIP 是 0KB 空包。',
+      bullets: [
+        '自动添加斜向水印保护完整预览图',
+        '提取不模糊的 1:1 像素裁剪，让客户核验真实清晰度',
+        '扫描 .ZIP 目录结构，立即识别伪造的 0KB 文件',
+      ],
+    },
+  ],
+  liveDemo: {
+    eyebrow: '双向流程快速演示',
+    title: '15 秒向合作伙伴和客户展示整个系统',
+    clientTab: '客户端体验',
+    freelancerTab: '自由职业者体验',
+    clientSteps: [
+      { step: '步骤 01', title: '打开链接并输入 4 位 PIN', desc: '无需注册或安装应用。每次重新打开链接，@bot 都会即时汇报进度。' },
+      { step: '步骤 02', title: '5 秒阅读并签署', desc: '快速核对高亮数字（费用、期限、免费修改次数），并以 SHA-256 电子签署。' },
+      { step: '步骤 03', title: '1:1 验图与工作室反馈', desc: '开启 1:1 清晰度检查或查看 .ZIP 内容。报告交付错误不扣修改次数。' },
+      { step: '步骤 04', title: '扫描 VietQR 下载原图', desc: '验收通过后显示 VietQR，立即下载全部无水印原始文件。' },
+    ],
+    freelancerSteps: [
+      { step: '步骤 01', title: '粘贴聊天 → 生成合同', desc: 'AI 约 2 秒内自动提取越南语价格、定金、期限和交付项目。' },
+      { step: '步骤 02', title: '@bot 自动汇总新增需求', desc: '客户的 @bot 新增请求会变成待报价任务，而不是无偿返工。' },
+      { step: '步骤 03', title: '上传至水印保险库', desc: '自动加水印、提取 1:1 验图样本，原始文件安全锁定。' },
+      { step: '步骤 04', title: '款项到账自动解锁', desc: '通过 SePay Webhook 自动对账，或在多项目控制台一键确认。' },
+    ],
+    ctaText: '已收到自由职业者 / 工作室发来的 6 位房间码，或想立即创建演示房间？',
+    ctaRoom: '输入客户房间码',
+    ctaSignup: '免费开通自由职业者控制台',
+  },
+  useCases: {
+    eyebrow: '专为创意工作者设计',
+    title: '每个自由职业领域都有规范的保护流程。',
+    roles: [
+      { role: '平面与 UI/UX 设计师', pain: '用水印 + 1:1 验图锁定 AI/PSD/Figma 原始文件，严格管理修改次数。', stat: '每周节省约 4.5 小时报价与催款时间' },
+      { role: '视频剪辑与动效 VFX', pain: '客户要求额外导出 9:16 / 16:9 或临时改脚本时，自动生成附录。', stat: '从小型新增任务中多收回 28% 收入' },
+      { role: 'Web / App 自由开发者', pain: '透明检查 .ZIP 源码包，清晰划分承诺功能与保修范围。', stat: '通过 PV 备注码 100% 自动对账' },
+      { role: '摄影师与创意工作室', pain: '在线验图网格让客户点心选片，并以 PIN 限制访问设备。', stat: '在手机上提供国际工作室级的高端体验' },
+    ],
+  },
+  pricing: {
+    eyebrow: '价格透明 · 0% 项目佣金',
+    title: '100% 保留您的劳动收入。',
+    desc: '与托管资金并抽取 15%–20% 费用的中介平台不同，PactVault 将 VietQR 付款 100% 直接转入您的银行账户。',
+    tiers: [
+      { name: 'Starter', badge: '永久免费', price: '0 ₫', period: '', desc: '适合想在真实项目中试用的新手自由职业者。', featured: false, cta: '免费创建房间', perks: ['每个账户 2 个免费交易房间', '5 次 AI 需求提取与 @bot 额度', '每个房间最多 5 台设备', '水印、1:1 验图与 .ZIP 检查'] },
+      { name: 'PactVault Pro', badge: '最受欢迎', price: '69.000 ₫', period: ' / 30 天', desc: '为同时承接多个项目的专业自由职业者提供无限房间与 @bot。', featured: true, cta: '开始使用 Pro', perks: ['无限交易房间与合同', '无限 AI 提取与 @bot', '每个房间最多 20 位客户成员', 'SePay Webhook 7×24 自动解锁'] },
+      { name: 'PactVault Studio', badge: '代理与团队', price: '199.000 ₫', period: ' / 30 天', desc: '适合需要更高安全性与自有品牌的制作公司和创意代理。', featured: false, cta: '开通 Studio 账户', perks: ['包含 Pro 全部无限权益', '每个项目房间最多 50 位成员', '设备管理与即时撤销 PIN', '在合同与预览图上使用工作室品牌'] },
+    ],
+  },
+  closing: {
+    badge: '创建第一个合同房间只需 30 秒',
+    title: '准备好让下一个项目更加专业了吗？',
+    primary: '免费创建账户',
+    secondary: '登录控制台',
+  },
+  footer: {
+    tagline: '— 透明约定，为创意工作者自动交付。',
+    enterRoom: '凭房间码进入',
+    login: '登录',
+    register: '注册',
+  },
+};
+
+export default zh;
