@@ -64,8 +64,12 @@ export default function ChangeOrderModal({
   };
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/45 p-4">
+    <div
+      onClick={onClose}
+      className="fixed inset-0 z-50 flex items-center justify-center bg-black/45 p-4"
+    >
       <form
+        onClick={(e) => e.stopPropagation()}
         onSubmit={handleSubmit}
         className="w-full max-w-md rounded-2xl border border-[#EAECF0] bg-white p-6 shadow-xl"
       >

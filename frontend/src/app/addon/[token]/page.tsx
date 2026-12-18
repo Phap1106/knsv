@@ -39,9 +39,9 @@ export default function StandaloneAddonApprovalPage() {
   };
 
   return (
-    <div className="min-h-screen bg-[#FAF9F6] text-[#141413]">
+    <div className="min-h-screen bg-white text-[#141413] sm:bg-[#FAF9F6]">
       <PublicHeader />
-      <div className="mx-auto max-w-lg px-4 py-14 sm:py-20">
+      <div className="mx-auto max-w-lg px-4 py-6 sm:py-20">
         {loading ? (
           <div className="py-12 text-center text-xs text-[#7A766D]">
             Đang tải văn bản phụ lục...
@@ -51,14 +51,14 @@ export default function StandaloneAddonApprovalPage() {
             {error || 'Không tìm thấy thông tin phụ lục.'}
           </div>
         ) : (
-          <div className="paper-sheet-elevated space-y-5 rounded-2xl p-7 sm:p-8">
-            <div className="flex items-center justify-between border-b border-[#E5E2DA] pb-4">
+          <div className="paper-sheet-elevated mobile-flat-card mobile-flat-card-last space-y-5 rounded-2xl py-2 sm:p-8">
+            <div className="flex flex-wrap items-center justify-between gap-2 border-b border-[#E5E2DA] pb-4">
               <span className="inline-flex items-center gap-1.5 font-mono text-xs uppercase tracking-wider text-[#5C5952]">
-                <FilePlus2 className="h-4 w-4 text-[#141413]" />
-                PactVault • Phụ lục bổ sung
+                <FilePlus2 className="h-4 w-4 shrink-0 text-[#141413]" />
+                <span>PactVault • Phụ lục bổ sung</span>
               </span>
               {addon.deal?.roomCode && (
-                <span className="font-mono text-xs text-[#7A766D]">
+                <span className="shrink-0 whitespace-nowrap font-mono text-xs text-[#7A766D]">
                   Phòng #{addon.deal.roomCode}
                 </span>
               )}
@@ -81,11 +81,11 @@ export default function StandaloneAddonApprovalPage() {
               <p className="leading-relaxed text-[#5C5952]">{addon.aiReason}</p>
             </div>
 
-            <div className="flex items-baseline justify-between border-t border-[#E5E2DA] pt-4">
+            <div className="flex items-baseline justify-between gap-3 border-t border-[#E5E2DA] pt-4">
               <span className="text-sm font-medium text-[#4A4843]">
                 Chi phí phụ lục cộng thêm
               </span>
-              <span className="font-mono text-2xl font-semibold text-[#141413]">
+              <span className="shrink-0 whitespace-nowrap font-mono text-xl font-semibold text-[#141413] sm:text-2xl">
                 +{formatVnd(addon.suggestedFee)}
               </span>
             </div>
@@ -106,7 +106,11 @@ export default function StandaloneAddonApprovalPage() {
                   <CheckCircle2 className="h-4 w-4" />
                 )}
                 <span>
-                  Xác nhận đồng ý phụ lục (+{formatVnd(addon.suggestedFee)})
+                  Xác nhận đồng ý phụ lục (
+                  <span className="whitespace-nowrap">
+                    +{formatVnd(addon.suggestedFee)}
+                  </span>
+                  )
                 </span>
               </button>
             )}

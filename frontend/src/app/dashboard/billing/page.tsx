@@ -84,7 +84,7 @@ export default function BillingQuotaPage() {
 
   return (
     <WorkspaceShell
-      title="Gói cước & Hạn mức sử dụng"
+      title="Gói cước & Hạn mức"
       subtitle="Theo dõi số lượt dùng miễn phí của tài khoản và nâng cấp gói PactVault không giới hạn qua VietQR"
       actions={
         <button
@@ -108,23 +108,23 @@ export default function BillingQuotaPage() {
           Đang tải thông tin gói cước và hạn mức...
         </div>
       ) : (
-        <div className="space-y-8">
-          <div className="paper-card rounded-2xl p-6">
+        <div className="space-y-6 sm:space-y-8">
+          <div className="paper-card mobile-flat-card rounded-2xl py-4 sm:p-6">
             <div className="flex flex-wrap items-center justify-between gap-4 border-b border-[#E5E2DA] pb-5">
               <div>
                 <p className="font-mono text-[11px] uppercase tracking-[0.07em] text-[#7A766D]">
                   Trạng thái tài khoản PactVault
                 </p>
-                <div className="mt-1 flex items-center gap-3">
-                  <h2 className="font-editorial text-2xl text-[#141413]">
+                <div className="mt-1 flex flex-wrap items-center gap-2.5">
+                  <h2 className="font-editorial text-xl text-[#141413] sm:text-2xl">
                     Gói {user?.planTier === 'FREE' ? 'Starter (Miễn phí có hạn)' : user?.planTier}
                   </h2>
                   {user?.isUnlimited ? (
-                    <span className="rounded-md border border-[#BBF7D0] bg-[#F0FDF4] px-2.5 py-0.5 text-xs font-semibold text-[#15803D]">
+                    <span className="whitespace-nowrap rounded-md border border-[#BBF7D0] bg-[#F0FDF4] px-2.5 py-0.5 text-xs font-semibold text-[#15803D]">
                       Không giới hạn lượt dùng
                     </span>
                   ) : (
-                    <span className="rounded-md border border-[#E5E2DA] bg-[#F5F3EE] px-2.5 py-0.5 font-mono text-xs text-[#5C5952]">
+                    <span className="whitespace-nowrap rounded-md border border-[#E5E2DA] bg-[#F5F3EE] px-2.5 py-0.5 font-mono text-xs text-[#5C5952]">
                       Giới hạn lượt miễn phí
                     </span>
                   )}
@@ -160,9 +160,9 @@ export default function BillingQuotaPage() {
                   key={meter.label}
                   className="rounded-xl border border-[#E5E2DA] bg-[#FAF9F6] p-4"
                 >
-                  <div className="flex items-center justify-between text-xs">
+                  <div className="flex flex-wrap items-center justify-between gap-2 text-xs">
                     <span className="font-medium text-[#4A4843]">{meter.label}</span>
-                    <span className="font-mono font-semibold text-[#141413]">
+                    <span className="shrink-0 whitespace-nowrap font-mono font-semibold text-[#141413]">
                       {user?.isUnlimited
                         ? `${meter.used} ${meter.unit} (Không giới hạn)`
                         : `${meter.used} / ${meter.limit} ${meter.unit} miễn phí`}
@@ -255,7 +255,7 @@ export default function BillingQuotaPage() {
             </div>
           )}
 
-          <div className="grid gap-6 md:grid-cols-3">
+          <div className="grid gap-6 lg:grid-cols-3">
             {(overview?.plans || []).map((plan: any) => {
               const isCurrent = user?.planTier === plan.id;
               const isPro = plan.id === 'PRO';
@@ -269,20 +269,20 @@ export default function BillingQuotaPage() {
                   }`}
                 >
                   <div>
-                    <div className="flex items-center justify-between">
+                    <div className="flex items-center justify-between gap-2">
                       <h3 className="text-base font-semibold text-[#141413]">
                         {plan.name}
                       </h3>
                       {isCurrent && (
-                        <span className="rounded-md border border-[#BBF7D0] bg-[#F0FDF4] px-2 py-0.5 text-[11px] font-medium text-[#15803D]">
+                        <span className="shrink-0 whitespace-nowrap rounded-md border border-[#BBF7D0] bg-[#F0FDF4] px-2 py-0.5 text-[11px] font-medium text-[#15803D]">
                           Đang dùng
                         </span>
                       )}
                     </div>
                     <p className="mt-3 font-mono text-2xl font-semibold text-[#141413]">
-                      {formatVnd(plan.priceVnd)}
+                      <span className="whitespace-nowrap">{formatVnd(plan.priceVnd)}</span>
                       {plan.durationDays && (
-                        <span className="text-xs font-normal text-[#7A766D]">
+                        <span className="whitespace-nowrap text-xs font-normal text-[#7A766D]">
                           {' '}
                           / {plan.durationDays} ngày
                         </span>

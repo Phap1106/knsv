@@ -7,12 +7,19 @@ import {
   CheckCircle2,
   ClipboardList,
   Copy,
+  CornerUpLeft,
   FilePlus2,
   Loader2,
   MessageSquareMore,
 } from 'lucide-react';
+import {
+  DiscordBotVerifiedHeader,
+  DiscordReplyReferenceSpine,
+  RichDiscordMentionText,
+} from './DiscordBotUiBits';
 import { formatTimeShort, formatVnd, getInitials } from '@/lib/format';
-import { RoomMessageItem } from '@/lib/types';
+import { resolveAssetUrl } from '@/lib/deal-ui.util';
+import { RoomMessageItem, RoomMessageReplyPreview } from '@/lib/types';
 
 interface ChatMessageItemProps {
   msg: RoomMessageItem;
@@ -25,6 +32,9 @@ interface ChatMessageItemProps {
   onNegotiateTaskByClient: (taskId: string) => void;
   onOpenTaskQueue: () => void;
   onCopyAddonLink: (addonToken: string) => void;
+  onConvertMessageToTask?: (messageId: string) => void;
+  onReplyToMessage?: (target: RoomMessageReplyPreview) => void;
+  convertingMsgId?: string | null;
 }
 
 export default function ChatMessageItem({
@@ -38,13 +48,18 @@ export default function ChatMessageItem({
   onNegotiateTaskByClient,
   onOpenTaskQueue,
   onCopyAddonLink,
+  onConvertMessageToTask,
+  onReplyToMessage,
+  convertingMsgId,
 }: ChatMessageItemProps) {
   if (msg.senderRole === 'SYSTEM' || msg.messageType === 'SYSTEM_EVENT') {
     return (
-      <div className="py-1 text-center">
-        <span className="inline-block rounded-full bg-[#F3F4F6] px-3 py-1 text-[11.5px] text-[#667085]">
+      <div className="flex items-center justify-center gap-3 py-1">
+        <span className="h-px flex-1 bg-[#E2E8F0] dark:bg-[#23273A]" />
+        <span className="inline-block max-w-[85%] truncate rounded-full border border-[#DCE7F2] bg-white/90 px-3 py-0.5 text-[11px] text-[#64748B] dark:border-[#23273A] dark:bg-[#151824] dark:text-[#94A3B8]">
           {msg.content} • {formatTimeShort(msg.createdAt)}
         </span>
+        <span className="h-px flex-1 bg-[#E2E8F0] dark:bg-[#23273A]" />
       </div>
     );
   }
@@ -61,14 +76,14 @@ export default function ChatMessageItem({
     >
       {!isMe && (
         <div
-          className={`flex h-7 w-7 shrink-0 items-center justify-center rounded-full text-[10.5px] font-bold ${
+          className={`flex h-8 w-8 shrink-0 items-center justify-center rounded-full border text-[10.5px] font-bold ${
             isBot
-              ? 'bg-[#111318] text-white'
-              : 'bg-[#E0E7FF] text-[#3730A3]'
+              ? 'border-[#BFDBFE] bg-[#EFF6FF] text-[#2563EB] dark:border-[#1E3A8A] dark:bg-[#172554] dark:text-[#60A5FA]'
+              : 'border-[#DCE7F2] bg-white text-[#334155] dark:border-[#2A3045] dark:bg-[#161925] dark:text-[#CBD5E1]'
           }`}
         >
           {isBot ? (
-            <Bot className="h-3.5 w-3.5" />
+            <Bot className="h-4 w-4" />
           ) : (
             getInitials(msg.senderName, 'K')
           )}
@@ -76,31 +91,68 @@ export default function ChatMessageItem({
       )}
 
       <div
-        className={`flex max-w-[88%] flex-col sm:max-w-[560px] ${
+        className={`flex max-w-[86%] flex-col sm:max-w-[540px] ${
           isMe ? 'items-end' : 'items-start'
         }`}
       >
+        <DiscordReplyReferenceSpine replyTo={msg.replyTo} alignRight={isMe} />
+
         <div
           className={`rounded-2xl px-4 py-2.5 text-[14px] leading-relaxed ${
             isMe
-              ? 'bg-[#111318] text-white'
+              ? 'rounded-br-sm border border-[#BFDBFE] bg-[#EFF6FF] text-[#0F172A] dark:border-[#1D4ED8]/60 dark:bg-[#1E3A8A]/80 dark:text-[#F8FAFC]'
               : isBot
-              ? 'border border-[#D9D6FE] bg-[#F9F8FF] text-[#111318]'
-              : 'border border-[#EAECF0] bg-[#F8F9FB] text-[#111318]'
+              ? 'rounded-bl-sm border border-[#DCE7F2] bg-white text-[#0F172A] shadow-2xs dark:border-[#262D42] dark:bg-[#151926] dark:text-[#F1F5F9]'
+              : 'rounded-bl-sm border border-[#E2E8F0] bg-white text-[#0F172A] shadow-2xs dark:border-[#262D42] dark:bg-[#161925] dark:text-[#F1F5F9]'
           }`}
         >
           {isBot && (
-            <div className="mb-1 flex items-center gap-1.5 text-[11px] font-bold text-[#5925DC]">
-              <span>PactVault Bot (@bot)</span>
-            </div>
+            <DiscordBotVerifiedHeader triggerMode={msg.botTriggerMode} />
           )}
-          <p className="whitespace-pre-wrap break-words">{msg.content}</p>
+          <RichDiscordMentionText content={msg.content} />
+          {msg.attachmentUrl && (
+            <img
+              src={resolveAssetUrl(msg.attachmentUrl) || ''}
+              alt="Ảnh đính kèm hội thoại"
+              className="mt-2 max-h-60 rounded-lg border border-black/10 object-contain dark:border-[#2A3045]"
+            />
+          )}
         </div>
 
-        <div className="mt-1 flex items-center gap-2 px-1 text-[11px] text-[#98A2B3]">
+        <div className="mt-1 flex flex-wrap items-center gap-2.5 px-1 text-[11px] text-[#94A3B8] dark:text-[#64748B]">
           <span>
-            {isMe ? 'Bạn' : msg.senderName} • {formatTimeShort(msg.createdAt)}
+            {isMe ? 'Bạn' : isBot ? 'PactVault Bot' : msg.senderName} •{' '}
+            {formatTimeShort(msg.createdAt)}
           </span>
+          {onReplyToMessage && (
+            <button
+              type="button"
+              onClick={() =>
+                onReplyToMessage({
+                  id: msg.id,
+                  senderRole: msg.senderRole,
+                  senderName: isBot ? 'PactVault Bot' : msg.senderName,
+                  contentPreview: (msg.content || '').slice(0, 90),
+                })
+              }
+              className="inline-flex items-center gap-1 font-medium text-[#64748B] transition hover:text-[#2563EB] dark:text-[#94A3B8] dark:hover:text-[#60A5FA]"
+            >
+              <CornerUpLeft className="h-3 w-3" />
+              <span>{isBot ? 'Trả lời @bot' : 'Trả lời'}</span>
+            </button>
+          )}
+          {!isBot && !addon && onConvertMessageToTask && msg.senderRole === 'CLIENT' && (
+            <button
+              type="button"
+              onClick={() => onConvertMessageToTask(msg.id)}
+              disabled={convertingMsgId === msg.id}
+              className="inline-flex items-center gap-1 font-medium text-[#475569] underline underline-offset-2 hover:text-[#2563EB] disabled:opacity-50 dark:text-[#94A3B8] dark:hover:text-[#60A5FA]"
+            >
+              <span>
+                {convertingMsgId === msg.id ? 'Đang tạo Task...' : 'Chuyển thành Task'}
+              </span>
+            </button>
+          )}
         </div>
 
         {/* Interactive Task / Contract v2 Card */}
@@ -133,7 +185,7 @@ export default function ChatMessageItem({
                   Đã hủy
                 </span>
               ) : (
-                <span className="rounded-full bg-[#F4F3FF] px-2.5 py-0.5 text-[11px] font-semibold text-[#5925DC]">
+                <span className="rounded-full bg-[#F2F4F7] px-2.5 py-0.5 text-[11px] font-semibold text-[#111318]">
                   Chờ khách đồng ý giá
                 </span>
               )}
@@ -145,7 +197,7 @@ export default function ChatMessageItem({
               </p>
               {addon.addonStatus !== 'WAITING_FREELANCER' &&
                 addon.addonStatus !== 'NEGOTIATING' && (
-                  <span className="shrink-0 font-mono text-sm font-bold text-[#15803D]">
+                  <span className="shrink-0 whitespace-nowrap font-mono text-sm font-bold text-[#15803D]">
                     +{formatVnd(addon.suggestedFee)}
                   </span>
                 )}
@@ -184,7 +236,7 @@ export default function ChatMessageItem({
                   <button
                     type="button"
                     onClick={onOpenTaskQueue}
-                    className="flex w-full items-center justify-center gap-1.5 rounded-lg bg-[#111318] px-3.5 py-2 text-xs font-semibold text-white hover:bg-[#262932]"
+                    className="flex w-full items-center justify-center gap-1.5 rounded-lg bg-[#0284C7] px-3.5 py-2 text-xs font-semibold text-white hover:bg-[#0369A1]"
                   >
                     <ClipboardList className="h-3.5 w-3.5" />
                     <span>Mở Danh sách Task chờ để trao đổi & nhập giá</span>
@@ -210,7 +262,7 @@ export default function ChatMessageItem({
                       <CheckCircle2 className="h-3.5 w-3.5" />
                     )}
                     <span>
-                      Đồng ý (+{formatVnd(addon.suggestedFee)}) • Nâng HĐ v
+                      Đồng ý (<span className="whitespace-nowrap">+{formatVnd(addon.suggestedFee)}</span>) • Nâng HĐ v
                       {currentContractVersion + 1}.0
                     </span>
                   </button>

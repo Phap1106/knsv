@@ -4,6 +4,7 @@ interface BrandLogoProps {
   size?: 'sm' | 'md' | 'lg';
   subtitle?: string | null;
   iconOnly?: boolean;
+  hideSubtitleOnMobile?: boolean;
   className?: string;
 }
 
@@ -17,6 +18,7 @@ export default function BrandLogo({
   size = 'md',
   subtitle = 'Phòng thỏa thuận & bàn giao số',
   iconOnly = false,
+  hideSubtitleOnMobile = false,
   className = '',
 }: BrandLogoProps) {
   const cfg = SIZE_MAP[size];
@@ -63,12 +65,16 @@ export default function BrandLogo({
       {!iconOnly && (
         <span className="flex min-w-0 flex-col leading-tight">
           <span
-            className={`truncate font-semibold tracking-tight text-[#141413] ${cfg.title}`}
+            className={`truncate font-semibold tracking-tight text-[#141413] dark:text-[#F5F6FA] ${cfg.title}`}
           >
             PactVault
           </span>
           {subtitle && (
-            <span className={`truncate text-[#7A766D] ${cfg.sub}`}>
+            <span
+              className={`truncate text-[#7A766D] dark:text-[#858BA0] ${cfg.sub} ${
+                hideSubtitleOnMobile ? 'hidden sm:block' : ''
+              }`}
+            >
               {subtitle}
             </span>
           )}

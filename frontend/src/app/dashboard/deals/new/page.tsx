@@ -10,7 +10,6 @@ import {
   Wand2,
 } from 'lucide-react';
 import WorkspaceShell from '@/components/layout/WorkspaceShell';
-import BriefQuickTemplates from '@/components/deal/BriefQuickTemplates';
 import EditableClauseList from '@/components/deal/EditableClauseList';
 import QuotaPaywallModal from '@/components/billing/QuotaPaywallModal';
 import { ApiError, apiFetch } from '@/lib/http';
@@ -160,20 +159,19 @@ export default function CreateDealPage() {
         )}
 
         {/* Quick AI Auto-fill Box */}
-        <div className="paper-card rounded-xl bg-white p-5">
+        <div className="paper-card mobile-flat-card rounded-xl bg-white py-4 sm:p-5">
           <div className="flex items-center justify-between">
             <p className="text-sm font-bold text-[#111318]">
-              Điền nhanh từ tin nhắn khách hàng (Không bắt buộc)
+              Bóc tách nhanh từ tin nhắn khách hàng
             </p>
           </div>
           <textarea
             rows={3}
             value={rawBrief}
             onChange={(e) => setRawBrief(e.target.value)}
-            placeholder="Dán tin nhắn Zalo/Messenger của khách vào đây (hỗ trợ cả tiếng Việt không dấu, viết tắt: c Thao dat tk 5 banner 1tr2 dl 3 ngay)..."
-            className="mt-3 w-full rounded-lg border border-[#D0D5DD] bg-[#F9FAFB] p-3 text-sm text-[#111318] outline-none placeholder:text-[#98A2B3] focus:border-[#111318] focus:bg-white"
+            placeholder="Dán tin nhắn Zalo/Messenger của khách để AI tự động trích xuất hạng mục, giá trị và thời hạn..."
+            className="mt-3 w-full rounded-lg border border-[#D0D5DD] bg-[#F9FAFB] p-3 text-sm text-[#111318] outline-none placeholder:text-[#98A2B3] focus:border-[#2563EB] focus:bg-white dark:border-[#2A3046] dark:bg-[#11131B] dark:text-[#F8FAFC] dark:focus:border-[#3B82F6] dark:focus:bg-[#151824]"
           />
-          <BriefQuickTemplates onSelect={(txt) => setRawBrief(txt)} />
           <div className="mt-2.5 flex items-center justify-between gap-2">
             <span className="text-xs text-[#15803D]">{aiNote || ''}</span>
             <button
@@ -200,7 +198,7 @@ export default function CreateDealPage() {
         {/* Clean Essential Room Form */}
         <form
           onSubmit={handleCreateRoom}
-          className="paper-card space-y-5 rounded-xl bg-white p-6"
+          className="paper-card mobile-flat-card mobile-flat-card-last space-y-5 rounded-xl bg-white py-4 sm:p-6"
         >
           <div className="grid gap-4 sm:grid-cols-2">
             <div className="sm:col-span-2">
@@ -402,7 +400,9 @@ export default function CreateDealPage() {
               <Loader2 className="h-4 w-4 animate-spin" />
             ) : (
               <>
-                <span>Tạo phòng ({formatVnd(baseAmount)}) & Lấy link gửi khách</span>
+                <span>
+                  Tạo phòng (<span className="whitespace-nowrap">{formatVnd(baseAmount)}</span>) &amp; Lấy link gửi khách
+                </span>
                 <ArrowRight className="h-4 w-4" />
               </>
             )}

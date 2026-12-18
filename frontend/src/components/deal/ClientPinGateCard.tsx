@@ -2,6 +2,8 @@
 
 import React, { useState } from 'react';
 import { ArrowRight, KeyRound, Loader2, Users } from 'lucide-react';
+import FaceIdQuickLoginButton from '@/components/auth/FaceIdQuickLoginButton';
+import { setRoomGuestToken, setSavedGuestName } from '@/lib/session';
 
 interface ClientPinGateCardProps {
   roomCode: string;
@@ -29,28 +31,28 @@ export default function ClientPinGateCard({
   };
 
   return (
-    <div className="mx-auto max-w-md px-4 py-14 sm:py-20">
-      <div className="paper-sheet-elevated rounded-2xl p-7 sm:p-8">
+    <div className="mx-auto max-w-md px-4 py-8 sm:py-20">
+      <div className="paper-sheet-elevated mobile-flat-card mobile-flat-card-last rounded-2xl py-2 sm:p-8">
         <div className="flex items-center justify-between">
-          <span className="inline-flex items-center gap-1.5 rounded-md border border-[#E5E2DA] bg-[#F5F3EE] px-2.5 py-1 font-mono text-xs font-semibold text-[#141413]">
+          <span className="inline-flex items-center gap-1.5 rounded-lg bg-[#EFF6FF] px-2.5 py-1 font-mono text-xs font-bold text-[#2563EB] dark:bg-[#172554]/60 dark:text-[#60A5FA]">
             <KeyRound className="h-3.5 w-3.5" />
             Phòng #{roomCode}
           </span>
           {lobbyMeta && (
-            <span className="inline-flex items-center gap-1 font-mono text-[11px] text-[#6E6B63]">
+            <span className="inline-flex items-center gap-1 font-mono text-[11px] text-[#64748B] dark:text-[#94A3B8]">
               <Users className="h-3.5 w-3.5" />
               {lobbyMeta.activeParticipants}/{lobbyMeta.maxParticipants} chỗ
             </span>
           )}
         </div>
 
-        <h1 className="mt-4 font-editorial text-2xl text-[#141413]">
+        <h1 className="mt-4 text-2xl font-bold tracking-tight text-[#0F172A] dark:text-[#F8FAFC]">
           {lobbyMeta
             ? `Phòng làm việc cùng ${lobbyMeta.brandName}`
             : `Xác thực vào phòng #${roomCode}`}
         </h1>
-        <p className="mt-1.5 text-xs leading-relaxed text-[#6E6B63]">
-          Phòng này được giới hạn số lượng người tham gia để bảo mật thỏa thuận và tệp bàn giao. Vui lòng nhập Mã PIN để tiếp tục.
+        <p className="mt-1.5 text-xs leading-relaxed text-[#64748B] dark:text-[#94A3B8]">
+          Nhập Mã PIN do Chủ phòng cung cấp để mở thỏa thuận và tệp bàn giao.
         </p>
 
         {gateError && (
@@ -61,20 +63,20 @@ export default function ClientPinGateCard({
 
         <form onSubmit={handleSubmit} className="mt-6 space-y-4">
           <div>
-            <label className="block text-xs font-medium text-[#4A4843]">
+            <label className="block text-xs font-semibold text-[#334155] dark:text-[#CBD5E1]">
               Tên hiển thị của bạn
             </label>
             <input
               type="text"
               value={nameInput}
               onChange={(e) => setNameInput(e.target.value)}
-              placeholder="VD: Chị Lan"
-              className="mt-1.5 w-full rounded-xl border border-[#D2CEC3] bg-[#FAF9F6] px-3.5 py-2.5 text-sm text-[#141413] outline-none focus:border-[#141413] focus:bg-white"
+              placeholder="VD: Chị Hương"
+              className="mt-1.5 w-full rounded-xl border border-[#D8DEE9] bg-[#F8FAFC] px-3.5 py-2.5 text-sm text-[#0F172A] outline-none focus:border-[#2563EB] focus:bg-white dark:border-[#2A3046] dark:bg-[#11131B] dark:text-[#F8FAFC] dark:focus:border-[#3B82F6]"
             />
           </div>
 
           <div>
-            <label className="block text-xs font-medium text-[#4A4843]">
+            <label className="block text-xs font-semibold text-[#334155] dark:text-[#CBD5E1]">
               Mã PIN phòng *
             </label>
             <input
@@ -87,14 +89,14 @@ export default function ClientPinGateCard({
                 setPinInput(e.target.value.replace(/[^0-9]/g, '').slice(0, 6))
               }
               placeholder="Nhập mã PIN 4–6 số"
-              className="mt-1.5 w-full rounded-xl border border-[#D2CEC3] bg-[#FAF9F6] px-4 py-2.5 font-mono text-base tracking-[0.22em] text-[#141413] outline-none placeholder:font-sans placeholder:text-sm placeholder:tracking-normal focus:border-[#141413] focus:bg-white"
+              className="mt-1.5 w-full rounded-xl border border-[#D8DEE9] bg-[#F8FAFC] px-4 py-2.5 font-mono text-base tracking-[0.22em] text-[#0F172A] outline-none placeholder:font-sans placeholder:text-sm placeholder:tracking-normal focus:border-[#2563EB] focus:bg-white dark:border-[#2A3046] dark:bg-[#11131B] dark:text-[#F8FAFC] dark:focus:border-[#3B82F6]"
             />
           </div>
 
           <button
             type="submit"
             disabled={joining}
-            className="flex w-full items-center justify-center gap-2 rounded-xl bg-[#141413] px-4 py-3 text-sm font-semibold text-[#FAF9F6] transition hover:bg-[#2B2A27] disabled:opacity-50"
+            className="flex w-full items-center justify-center gap-2 rounded-xl bg-[#0F172A] px-4 py-3 text-sm font-semibold text-white transition hover:bg-[#1E293B] disabled:opacity-50 dark:bg-[#2563EB] dark:hover:bg-[#3B82F6]"
           >
             {joining ? (
               <Loader2 className="h-4 w-4 animate-spin" />
@@ -106,6 +108,16 @@ export default function ClientPinGateCard({
             )}
           </button>
         </form>
+
+        <FaceIdQuickLoginButton
+          role="CLIENT"
+          roomCode={roomCode}
+          onVerifiedClient={(res) => {
+            setRoomGuestToken(res.roomCode, res.roomAccessToken);
+            if (res.displayName) setSavedGuestName(res.roomCode, res.displayName);
+            window.location.assign(`/room/${res.roomCode}`);
+          }}
+        />
       </div>
     </div>
   );

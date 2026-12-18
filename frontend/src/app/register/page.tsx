@@ -6,6 +6,7 @@ import { useRouter } from 'next/navigation';
 import { ArrowRight, Check, Loader2 } from 'lucide-react';
 import PublicHeader from '@/components/layout/PublicHeader';
 import BrandLogo from '@/components/brand/BrandLogo';
+import CenteredSelect from '@/components/ui/CenteredSelect';
 import { VIETNAM_BANKS } from '@/lib/constants';
 import { apiFetch } from '@/lib/http';
 import { setAuthSession } from '@/lib/session';
@@ -52,12 +53,12 @@ export default function RegisterPage() {
   };
 
   return (
-    <div className="min-h-screen bg-[#FAF9F6] text-[#141413]">
+    <div className="min-h-screen bg-white text-[#141413] sm:bg-[#FAF9F6]">
       <PublicHeader />
 
-      <div className="mx-auto max-w-5xl px-4 py-12 sm:px-6 sm:py-16">
-        <div className="grid overflow-hidden rounded-2xl border border-[#E5E2DA] bg-white shadow-sm lg:grid-cols-[0.9fr_1.1fr]">
-          <div className="flex flex-col justify-between border-b border-[#E5E2DA] bg-[#F5F3EE] p-8 sm:p-10 lg:border-b-0 lg:border-r">
+      <div className="mx-auto max-w-5xl sm:px-6 sm:py-16">
+        <div className="grid overflow-hidden bg-white sm:rounded-2xl sm:border sm:border-[#E5E2DA] sm:shadow-sm lg:grid-cols-[0.9fr_1.1fr]">
+          <div className="flex flex-col justify-between border-b border-[#E5E2DA] bg-[#F5F3EE] px-4 py-7 sm:p-10 lg:border-b-0 lg:border-r">
             <div>
               <BrandLogo size="md" subtitle="Khởi tạo Workspace mới" />
               <h1 className="mt-6 font-editorial text-3xl leading-snug text-[#141413]">
@@ -98,7 +99,7 @@ export default function RegisterPage() {
             </p>
           </div>
 
-          <div className="p-8 sm:p-10">
+          <div className="px-4 py-7 sm:p-10">
             <h2 className="text-lg font-semibold text-[#141413]">
               Thông tin Chủ phòng & Tài khoản nhận tiền
             </h2>
@@ -171,29 +172,28 @@ export default function RegisterPage() {
                 </div>
               </div>
 
-              <div className="space-y-3 rounded-xl border border-[#E5E2DA] bg-[#FAF9F6] p-4">
+              <div className="space-y-3.5 rounded-xl border border-[#E5E2DA] bg-[#FAF9F6] p-4">
                 <p className="text-xs font-semibold text-[#141413]">
                   Thiết lập nhanh VietQR nhận tiền trực tiếp từ khách (Tùy chọn)
                 </p>
-                <div className="grid gap-3 sm:grid-cols-2">
+                <div className="grid gap-3.5 sm:grid-cols-2">
                   <div>
-                    <label className="block text-[11px] text-[#6E6B63]">
+                    <label className="block text-[11px] font-medium text-[#6E6B63]">
                       Ngân hàng thụ hưởng
                     </label>
-                    <select
+                    <CenteredSelect
                       value={selectedBankBin}
-                      onChange={(e) => setSelectedBankBin(e.target.value)}
-                      className="mt-1 w-full rounded-lg border border-[#D2CEC3] bg-white px-3 py-2 text-xs text-[#141413] outline-none focus:border-[#141413]"
-                    >
-                      {VIETNAM_BANKS.map((b) => (
-                        <option key={b.bin} value={b.bin}>
-                          {b.shortName} — {b.name}
-                        </option>
-                      ))}
-                    </select>
+                      onChange={setSelectedBankBin}
+                      ariaLabel="Ngân hàng thụ hưởng"
+                      options={VIETNAM_BANKS.map((b) => ({
+                        value: b.bin,
+                        label: `${b.shortName} — ${b.name}`,
+                      }))}
+                      className="mt-1.5 h-10 rounded-lg border border-[#D2CEC3] bg-white px-3 text-xs text-[#141413] focus-within:border-[#141413]"
+                    />
                   </div>
                   <div>
-                    <label className="block text-[11px] text-[#6E6B63]">
+                    <label className="block text-[11px] font-medium text-[#6E6B63]">
                       Số tài khoản ngân hàng
                     </label>
                     <input
@@ -201,12 +201,12 @@ export default function RegisterPage() {
                       value={bankAccountNo}
                       onChange={(e) => setBankAccountNo(e.target.value)}
                       placeholder="VD: 0912345678"
-                      className="mt-1 w-full rounded-lg border border-[#D2CEC3] bg-white px-3 py-2 font-mono text-xs text-[#141413] outline-none focus:border-[#141413]"
+                      className="mt-1.5 block h-10 w-full rounded-lg border border-[#D2CEC3] bg-white px-3 font-mono text-xs text-[#141413] outline-none transition focus:border-[#141413]"
                     />
                   </div>
                 </div>
                 <div>
-                  <label className="block text-[11px] text-[#6E6B63]">
+                  <label className="block text-[11px] font-medium text-[#6E6B63]">
                     Tên chủ tài khoản in hoa không dấu
                   </label>
                   <input
@@ -214,7 +214,7 @@ export default function RegisterPage() {
                     value={bankAccountName}
                     onChange={(e) => setBankAccountName(e.target.value)}
                     placeholder="VD: NGUYEN MINH KHOI"
-                    className="mt-1 w-full rounded-lg border border-[#D2CEC3] bg-white px-3 py-2 font-mono text-xs uppercase text-[#141413] outline-none focus:border-[#141413]"
+                    className="mt-1.5 block h-10 w-full rounded-lg border border-[#D2CEC3] bg-white px-3 font-mono text-xs uppercase text-[#141413] outline-none transition focus:border-[#141413]"
                   />
                 </div>
               </div>

@@ -1,9 +1,25 @@
 'use client';
 
-import React from 'react';
-import { AlertTriangle, Award, ShieldCheck } from 'lucide-react';
+import React, { useState } from 'react';
+import {
+  AlertTriangle,
+  Award,
+  ChevronDown,
+  Loader2,
+  ShieldCheck,
+  Sparkles,
+} from 'lucide-react';
 import { formatDateShort, formatVnd } from '@/lib/format';
+import { computeDealFinancials } from '@/lib/deal-ui.util';
 import { UserTrustProfile } from '@/lib/types';
+import {
+  BonsaiHighlightVar,
+  BonsaiOverviewRow,
+} from './BonsaiHighlightVar';
+import IgnitionScopeTable, {
+  ApprovedAddonItem,
+  PendingQuoteItem,
+} from './IgnitionScopeTable';
 
 export interface DealSheetData {
   roomCode?: string;
@@ -12,12 +28,8 @@ export interface DealSheetData {
   brandName?: string;
   deliverables: string[];
   outOfScope: string[];
-  approvedAddons?: {
-    id: string;
-    summary: string;
-    fee: number;
-    approvedContractVersion?: number | null;
-  }[];
+  approvedAddons?: ApprovedAddonItem[];
+  pendingQuotes?: PendingQuoteItem[];
   maxFreeRevisions: number;
   usedRevisions?: number;
   extraRevisionFee: number;
@@ -35,235 +47,269 @@ export interface DealSheetData {
   ownerTrust?: UserTrustProfile;
 }
 
+interface DealSheetProps {
+  deal: DealSheetData;
+  confirmingDeal?: boolean;
+  approvingQuoteId?: string | null;
+  onConfirmAgreement?: () => void;
+  onApprovePendingQuote?: (addonToken: string, id: string) => void;
+  onAddServiceClick?: () => void;
+  addServiceLabel?: string;
+  children?: React.ReactNode;
+}
+
 export default function DealSheet({
   deal,
+  confirmingDeal = false,
+  approvingQuoteId = null,
+  onConfirmAgreement,
+  onApprovePendingQuote,
+  onAddServiceClick,
+  addServiceLabel,
   children,
-}: {
-  deal: DealSheetData;
-  children?: React.ReactNode;
-}) {
-  const deliverables =
-    deal.deliverables && deal.deliverables.length > 0
-      ? deal.deliverables
-      : ['Hoàn thiện sản phẩm đúng yêu cầu thỏa thuận'];
+}: DealSheetProps) {
+  const [mobileClausesOpen, setMobileClausesOpen] = useState(false);
   const version = deal.agreementVersion || 1;
+  const fin = computeDealFinancials(deal);
+  const studioName = deal.brandName || 'Đơn vị thực hiện PactVault';
+  const clientName = deal.clientName || 'Khách hàng';
 
   return (
-    <div className="paper-card rounded-xl bg-white px-6 py-8 sm:px-10 sm:py-10">
-      {/* Top Seal & Contract Version Badge */}
-      <div className="flex flex-wrap items-center justify-between gap-2 text-xs">
-        <div className="flex flex-wrap items-center gap-2">
-          {deal.clientConfirmedAt ? (
-            <span className="inline-flex items-center gap-1.5 rounded-full bg-[#ECFDF3] px-2.5 py-1 text-[11.5px] font-semibold text-[#15803D]">
-              <ShieldCheck className="h-3.5 w-3.5" />
-              Đã niêm phong SHA-256
-            </span>
-          ) : (
-            <span className="inline-flex items-center rounded-full bg-[#F2F4F7] px-2.5 py-1 text-[11.5px] font-medium text-[#475467]">
-              Bản thỏa thuận chờ xác nhận
-            </span>
-          )}
-
-          <span
-            className={`inline-flex items-center rounded-full px-2.5 py-1 font-mono text-[11.5px] font-bold ${
-              version > 1
-                ? 'bg-[#F4F3FF] text-[#5925DC]'
-                : 'bg-[#F2F4F7] text-[#344054]'
-            }`}
-          >
-            Hợp đồng v{version}.0
+    <div id="pactvault-agreement-sheet" className="min-w-0">
+      {/* Dashboard-Matched Clean Top Bar */}
+      <div className="flex flex-wrap items-center justify-between gap-2 border-b border-lp-line pb-3 text-xs">
+        <div className="flex min-w-0 items-center gap-1.5 text-[#64748B] dark:text-[#94A3B8]">
+          <span>Hợp đồng</span>
+          <span>/</span>
+          <strong className="font-mono text-[#0F172A] dark:text-[#F5F6FA]">
+            #{deal.roomCode || 'NEW'}
+          </strong>
+          <span>/</span>
+          <span className="truncate font-semibold text-[#0F172A] dark:text-[#F5F6FA]">
+            Phiên bản v{version}.0
           </span>
         </div>
 
-        <div className="text-right uppercase tracking-wider text-[#667085]">
-          PHÒNG #{' '}
-          <strong className="font-mono font-bold text-[#111318]">
-            {deal.roomCode || 'MỚI'}
-          </strong>
-        </div>
-      </div>
+        <div className="flex flex-wrap items-center gap-2.5">
+          <span className="hidden items-center gap-1 text-[11.5px] font-medium text-[#64748B] dark:text-[#94A3B8] sm:inline-flex">
+            <Sparkles className="h-3.5 w-3.5 text-[#2563EB] dark:text-[#60A5FA]" />
+            <span>@bot Bảo vệ phạm vi</span>
+          </span>
 
-      {/* Centered Document Title */}
-      <h2 className="mt-6 mb-7 text-center text-xl font-bold tracking-tight text-[#111318] sm:text-[23px]">
-        {deal.title || 'Bản Thỏa Thuận Dịch Vụ'}
-      </h2>
-
-      {/* Two-Column Metadata Block */}
-      <div className="grid grid-cols-1 gap-6 border-y border-[#F0F2F5] py-7 text-[13.5px] sm:grid-cols-2">
-        <div className="space-y-4">
-          <div>
-            <p className="text-[11px] font-medium uppercase tracking-wider text-[#98A2B3]">
-              Đơn vị thực hiện
-            </p>
-            <p className="mt-1 font-semibold text-[#111318]">
-              {deal.brandName || 'Chủ phòng PactVault'}
-            </p>
-            {deal.ownerTrust && (
-              <div className="mt-1">
-                {deal.ownerTrust.openDisputesCount > 0 ? (
-                  <span className="inline-flex items-center gap-1 rounded bg-[#FEF3F2] px-2 py-0.5 text-[11px] font-medium text-[#B42318]">
-                    <AlertTriangle className="h-3 w-3" />
-                    Đang có {deal.ownerTrust.openDisputesCount} khiếu nại mở
-                  </span>
-                ) : (
-                  <span className="inline-flex items-center gap-1 rounded bg-[#F2F4F7] px-2 py-0.5 text-[11px] font-medium text-[#344054]">
-                    <Award className="h-3 w-3 text-[#15803D]" />
-                    Uy tín: {deal.ownerTrust.completedDealsCount} dự án hoàn tất • 0 khiếu nại
-                  </span>
-                )}
-              </div>
-            )}
-          </div>
-
-          <div>
-            <p className="text-[11px] font-medium uppercase tracking-wider text-[#98A2B3]">
-              Mã niêm phong điện tử (v{version}.0)
-            </p>
-            <p className="mt-1 font-mono text-xs text-[#344054]">
-              {deal.agreementHash
-                ? `SHA256-${deal.agreementHash.slice(0, 14).toUpperCase()}`
-                : 'Chưa ký xác nhận'}
-            </p>
-          </div>
-
-          <div>
-            <p className="text-[11px] font-medium uppercase tracking-wider text-[#98A2B3]">
-              Thời hạn bàn giao
-            </p>
-            <p className="mt-1 font-medium text-[#111318]">
-              {deal.deadlineDays} ngày làm việc
-              {deal.clientConfirmedAt
-                ? ` (Ký ngày ${formatDateShort(deal.clientConfirmedAt)})`
-                : ''}
-            </p>
-          </div>
-        </div>
-
-        <div className="space-y-4">
-          <div>
-            <p className="text-[11px] font-medium uppercase tracking-wider text-[#98A2B3]">
-              Khách hàng
-            </p>
-            <p className="mt-1 font-semibold text-[#111318]">
-              {deal.clientName || 'Khách hàng'}
-            </p>
-          </div>
-
-          <div>
-            <p className="text-[11px] font-medium uppercase tracking-wider text-[#98A2B3]">
-              Chỉnh sửa miễn phí
-            </p>
-            <p className="mt-1 font-medium text-[#111318]">
-              Tối đa {deal.maxFreeRevisions} lần{' '}
-              {deal.usedRevisions !== undefined && (
-                <span className="text-[#667085]">
-                  (Đã dùng {deal.usedRevisions}/{deal.maxFreeRevisions})
-                </span>
+          {deal.clientConfirmedAt ? (
+            <span className="inline-flex items-center gap-1.5 rounded-full border border-[#BBF7D0] bg-[#ECFDF3] px-2.5 py-0.5 text-[11.5px] font-semibold text-[#15803D] dark:border-[#10B981]/30 dark:bg-[#10B981]/15 dark:text-[#34D399]">
+              <ShieldCheck className="h-3.5 w-3.5" />
+              <span>Đã ký niêm phong</span>
+            </span>
+          ) : onConfirmAgreement ? (
+            <button
+              type="button"
+              onClick={onConfirmAgreement}
+              disabled={confirmingDeal}
+              className="inline-flex items-center gap-1.5 rounded-lg bg-[#2563EB] px-3.5 py-1.5 text-xs font-semibold text-white transition hover:bg-[#1D4ED8] disabled:opacity-50"
+            >
+              {confirmingDeal ? (
+                <Loader2 className="h-3.5 w-3.5 animate-spin" />
+              ) : (
+                <ShieldCheck className="h-3.5 w-3.5" />
               )}
-            </p>
-          </div>
-
-          {deal.maxParticipants !== undefined && (
-            <div>
-              <p className="text-[11px] font-medium uppercase tracking-wider text-[#98A2B3]">
-                Giới hạn bảo mật phòng
-              </p>
-              <p className="mt-1 font-medium text-[#111318]">
-                {deal.activeParticipants ?? 0} / {deal.maxParticipants} người tham gia
-              </p>
-            </div>
+              <span>Ký xác nhận hợp đồng</span>
+            </button>
+          ) : (
+            <span className="text-[11.5px] font-semibold text-[#64748B] dark:text-[#94A3B8]">
+              • Chờ khách ký
+            </span>
           )}
         </div>
       </div>
 
-      {/* Line Items Table */}
-      <div className="pt-7">
-        <p className="mb-4 text-[13.5px] font-bold text-[#111318]">
-          Chi tiết hạng mục cam kết & phụ lục (Hợp đồng v{version}.0)
-        </p>
-
-        <div className="grid grid-cols-[1fr_52px_92px] gap-3 border-b border-[#F0F2F5] pb-2.5 text-[11px] font-medium uppercase tracking-wider text-[#98A2B3] sm:grid-cols-[1fr_60px_110px_120px]">
-          <span>Hạng mục</span>
-          <span className="text-center">SL</span>
-          <span className="hidden sm:block">Phiên bản</span>
-          <span className="text-right">Thành tiền</span>
-        </div>
-
-        <div className="divide-y divide-[#F5F6F8] text-[13.5px]">
-          {deliverables.map((item, idx) => {
-            const isUpgradedTask =
-              item.startsWith('[Hợp đồng v') || item.startsWith('[Phụ lục]');
-            return (
-              <div
-                key={idx}
-                className="grid grid-cols-[1fr_52px_92px] items-start gap-3 py-3.5 sm:grid-cols-[1fr_60px_110px_120px]"
-              >
-                <div className="text-[#111318]">
-                  <p className="font-medium leading-snug">{item}</p>
-                </div>
-                <span className="text-center font-mono text-xs text-[#475467]">
-                  1
-                </span>
-                <span className="hidden text-xs sm:block">
-                  {isUpgradedTask ? (
-                    <span className="rounded bg-[#F4F3FF] px-2 py-0.5 font-semibold text-[#5925DC]">
-                      Task bổ sung
-                    </span>
-                  ) : (
-                    <span className="text-[#667085]">Gốc v1.0</span>
-                  )}
-                </span>
-                <span className="text-right font-mono text-xs font-semibold text-[#111318]">
-                  {idx === 0
-                    ? formatVnd(deal.baseAmount)
-                    : isUpgradedTask
-                    ? 'Theo phụ lục'
-                    : 'Bao gồm'}
-                </span>
-              </div>
-            );
-          })}
-
-          {(deal.approvedAddons || []).map((addon) => (
-            <div
-              key={addon.id}
-              className="grid grid-cols-[1fr_52px_92px] items-start gap-3 bg-[#F9FAFB]/60 py-3.5 sm:grid-cols-[1fr_60px_110px_120px]"
-            >
-              <div>
-                <p className="font-medium text-[#111318]">{addon.summary}</p>
-                <p className="text-xs text-[#667085]">
-                  Khoản phí Task bổ sung đã được khách hàng đồng ý
-                </p>
-              </div>
-              <span className="text-center font-mono text-xs text-[#475467]">
-                1
-              </span>
-              <span className="hidden text-xs font-semibold text-[#15803D] sm:block">
-                HĐ v{addon.approvedContractVersion || 2}.0
-              </span>
-              <span className="text-right font-mono text-xs font-semibold text-[#15803D]">
-                +{formatVnd(addon.fee)}
-              </span>
-            </div>
-          ))}
-        </div>
-
-        <div className="mt-5 rounded-xl bg-[#F9FAFB] p-4 text-xs leading-relaxed text-[#667085]">
-          <p className="font-semibold text-[#344054]">
-            Lưu ý giới hạn ngoài phạm vi gốc (Phụ phí vượt lượt sửa: +
-            {formatVnd(deal.extraRevisionFee)}/lần):
+      {/* Main Document Canvas Unified with Dashboard Font */}
+      <div className="pt-5 sm:pt-7">
+        <div>
+          <p className="font-mono text-[11px] font-semibold uppercase tracking-[0.08em] text-[#64748B] dark:text-[#94A3B8]">
+            {studioName}
           </p>
-          <ul className="mt-1.5 list-disc space-y-1 pl-4">
-            {(deal.outOfScope || []).map((note, idx) => (
-              <li key={idx}>{note}</li>
-            ))}
-          </ul>
-        </div>
-      </div>
 
-      {children && (
-        <div className="mt-7 border-t border-[#F0F2F5] pt-7">{children}</div>
-      )}
+          <h2 className="mt-1.5 text-xl font-bold tracking-tight text-[#0F172A] dark:text-[#F5F6FA] sm:text-[24px]">
+            {deal.title || 'Thỏa Thuận Cung Cấp Dịch Vụ'}
+          </h2>
+
+          {deal.ownerTrust && (
+            <div className="mt-2">
+              {deal.ownerTrust.openDisputesCount > 0 ? (
+                <span className="inline-flex items-center gap-1 text-xs font-medium text-[#B91C1C]">
+                  <AlertTriangle className="h-3.5 w-3.5" />
+                  Đang có {deal.ownerTrust.openDisputesCount} khiếu nại mở
+                </span>
+              ) : (
+                <span className="inline-flex items-center gap-1.5 text-xs text-[#475467]">
+                  <Award className="h-3.5 w-3.5 text-[#18B418]" />
+                  <span>
+                    Uy tín thực thi: <strong>{deal.ownerTrust.completedDealsCount}</strong> dự án hoàn tất · 0 khiếu nại
+                  </span>
+                </span>
+              )}
+            </div>
+          )}
+        </div>
+
+        {/* Mobile Progressive Disclosure Trigger for Legal Prose Clauses */}
+        <div className="mt-4 sm:hidden">
+          <button
+            type="button"
+            onClick={() => setMobileClausesOpen((v) => !v)}
+            className="inline-flex items-center gap-1.5 rounded-full bg-lp-subtle px-3.5 py-1.5 text-xs font-semibold text-lp-body ring-1 ring-lp-line transition hover:text-lp-ink"
+          >
+            <span>
+              {mobileClausesOpen
+                ? 'Thu gọn lời văn pháp lý chi tiết'
+                : 'Đọc lời văn điều khoản pháp lý chi tiết'}
+            </span>
+            <ChevronDown
+              className={`h-3.5 w-3.5 transition-transform ${
+                mobileClausesOpen ? 'rotate-180' : ''
+              }`}
+            />
+          </button>
+        </div>
+
+        {/* Contract Clauses in Dashboard Sans Font with High Dark-Mode Readability */}
+        <div
+          className={`${
+            mobileClausesOpen ? 'block' : 'hidden sm:block'
+          } mt-6 space-y-4 border-t border-lp-line pt-6 text-[13.5px] leading-[1.75] text-[#334155] dark:text-[#CBD5E1]`}
+        >
+          <p>
+            Bản thỏa thuận điện tử này được xác lập giữa{' '}
+            <BonsaiHighlightVar>{clientName}</BonsaiHighlightVar> (sau đây gọi là{' '}
+            <em>&ldquo;Khách hàng&rdquo;</em>) và{' '}
+            <BonsaiHighlightVar>{studioName}</BonsaiHighlightVar> (sau đây gọi là{' '}
+            <em>&ldquo;Đơn vị thực hiện&rdquo;</em>).{' '}
+            {deal.clientConfirmedAt ? (
+              <span>
+                Hợp đồng đã có hiệu lực từ ngày{' '}
+                <BonsaiHighlightVar>
+                  {formatDateShort(deal.clientConfirmedAt)}
+                </BonsaiHighlightVar>
+                .
+              </span>
+            ) : (
+              <span className="italic text-[#667085]">
+                [Hiệu lực ngay khi hai bên xác nhận điện tử].
+              </span>
+            )}
+          </p>
+
+          <div>
+            <p className="font-sans text-xs font-bold uppercase tracking-wider text-[#111318]">
+              1. TIẾN ĐỘ BÀN GIAO, CHỈNH SỬA &amp; THANH TOÁN
+            </p>
+            <div className="mt-2.5 space-y-3">
+              <p>
+                <strong>1.1 Thời hạn &amp; Lượt sửa:</strong> Đơn vị thực hiện cam kết bàn giao sản phẩm trong thời gian{' '}
+                <BonsaiHighlightVar>
+                  {deal.deadlineDays} ngày làm việc
+                </BonsaiHighlightVar>
+                , hỗ trợ tối đa{' '}
+                <BonsaiHighlightVar>
+                  {fin.maxFreeRevisions} lượt chỉnh sửa miễn phí
+                </BonsaiHighlightVar>{' '}
+                (hiện đã dùng{' '}
+                <span className="font-mono font-semibold">
+                  {fin.usedRevisions}/{fin.maxFreeRevisions}
+                </span>
+                ; phụ phí vượt lượt{' '}
+                <BonsaiHighlightVar mono>
+                  +{formatVnd(deal.extraRevisionFee)}/lần
+                </BonsaiHighlightVar>
+                ). Nếu sản phẩm giao sai cam kết gốc, khách hàng được yêu cầu sửa lại hoàn toàn không mất lượt sửa miễn phí.
+              </p>
+
+              <p>
+                <strong>1.2 Giá trị &amp; Mở khóa tệp gốc:</strong> Tổng giá trị hợp đồng hiện hành là{' '}
+                <BonsaiHighlightVar mono>
+                  {formatVnd(fin.totalAmount)}
+                </BonsaiHighlightVar>{' '}
+                (bao gồm gói gốc{' '}
+                <BonsaiHighlightVar mono>
+                  {formatVnd(fin.baseAmount)}
+                </BonsaiHighlightVar>
+                {fin.extraAmount > 0 ? (
+                  <>
+                    {' '}
+                    và phụ lục mở rộng{' '}
+                    <BonsaiHighlightVar mono>
+                      +{formatVnd(fin.extraAmount)}
+                    </BonsaiHighlightVar>
+                  </>
+                ) : null}
+                {fin.depositAmount > 0 ? (
+                  <>
+                    ; mức tạm ứng cọc đề xuất{' '}
+                    <BonsaiHighlightVar mono>
+                      {formatVnd(fin.depositAmount)}
+                    </BonsaiHighlightVar>
+                  </>
+                ) : null}
+                ). Toàn bộ tệp gốc chất lượng cao nhất được mở khóa tự động ngay khi tất toán đủ số dư còn lại.
+              </p>
+            </div>
+          </div>
+        </div>
+
+        {/* Ignition Structured Scope & Editable Addendums Table (Airy Flat Hairline Layout) */}
+        <IgnitionScopeTable
+          baseAmount={fin.baseAmount}
+          extraRevisionFee={deal.extraRevisionFee}
+          agreementVersion={version}
+          clientConfirmedAt={deal.clientConfirmedAt}
+          deliverables={deal.deliverables || []}
+          outOfScope={deal.outOfScope || []}
+          approvedAddons={deal.approvedAddons}
+          pendingQuotes={deal.pendingQuotes}
+          approvingQuoteId={approvingQuoteId}
+          onApprovePendingQuote={onApprovePendingQuote}
+          onAddServiceClick={onAddServiceClick}
+          addServiceLabel={addServiceLabel}
+        />
+
+        {/* Open Hairline Cryptographic Seal Strip (Zero Nested Box Border) */}
+        <div className="mt-7 grid gap-x-8 gap-y-1 border-t border-[#EAECF0] pt-5 sm:grid-cols-2">
+          <BonsaiOverviewRow
+            label="Trạng thái văn bản"
+            value={
+              deal.clientConfirmedAt
+                ? '• Đã ký & Niêm phong'
+                : '• Bản dự thảo chờ ký'
+            }
+          />
+          <BonsaiOverviewRow
+            label="Chữ ký số SHA-256"
+            mono
+            value={
+              deal.agreementHash
+                ? `${deal.agreementHash.slice(0, 16).toUpperCase()}...`
+                : 'Chờ xác lập'
+            }
+          />
+          <BonsaiOverviewRow
+            label="Phiên bản hiện hành"
+            mono
+            value={`Hợp đồng v${version}.0`}
+          />
+          {deal.maxParticipants !== undefined && (
+            <BonsaiOverviewRow
+              label="Giới hạn bảo mật phòng"
+              mono
+              value={`${deal.activeParticipants ?? 0}/${deal.maxParticipants} thiết bị`}
+            />
+          )}
+        </div>
+
+        {children && (
+          <div className="mt-8 border-t border-[#EAECF0] pt-7">{children}</div>
+        )}
+      </div>
     </div>
   );
 }

@@ -4,6 +4,8 @@ import React, { Suspense, useEffect, useState } from 'react';
 import { useRouter, useSearchParams } from 'next/navigation';
 import { ArrowRight, KeyRound, Loader2, ShieldCheck } from 'lucide-react';
 import PublicHeader from '@/components/layout/PublicHeader';
+import FaceIdQuickLoginButton from '@/components/auth/FaceIdQuickLoginButton';
+import { markRoomPinLoginJustSucceeded } from '@/components/auth/ClientFaceIdToast';
 import { apiFetch } from '@/lib/http';
 import {
   getOrCreateParticipantKey,
@@ -53,6 +55,7 @@ function RoomLobbyForm() {
       });
       setRoomGuestToken(res.roomCode, res.roomAccessToken);
       if (res.displayName) setSavedGuestName(res.roomCode, res.displayName);
+      markRoomPinLoginJustSucceeded(res.roomCode);
       router.push(`/room/${res.roomCode}`);
     } catch (err: any) {
       setError(err.message || 'Không thể mở phòng giao dịch');
@@ -62,23 +65,23 @@ function RoomLobbyForm() {
   };
 
   return (
-    <div className="mx-auto max-w-md px-4 py-16 sm:py-24">
-      <div className="paper-sheet-elevated rounded-2xl p-7 sm:p-8">
+    <div className="mx-auto max-w-md px-4 py-8 sm:py-20">
+      <div className="paper-sheet-elevated mobile-flat-card mobile-flat-card-last rounded-2xl py-2 sm:p-8">
         <div className="flex items-center justify-between">
-          <span className="inline-flex h-9 w-9 items-center justify-center rounded-xl border border-[#E5E2DA] bg-[#F5F3EE] text-[#141413]">
+          <span className="inline-flex h-9 w-9 items-center justify-center rounded-xl border border-[#E2E8F0] bg-[#EFF6FF] text-[#2563EB] dark:border-[#23273A] dark:bg-[#172554]/60 dark:text-[#60A5FA]">
             <KeyRound className="h-4 w-4" />
           </span>
-          <span className="inline-flex items-center gap-1 text-[11px] font-medium text-[#15803D]">
+          <span className="inline-flex items-center gap-1 rounded-full bg-[#ECFDF3] px-2.5 py-0.5 text-[11px] font-semibold text-[#15803D] ring-1 ring-[#BBF7D0]/80 dark:bg-[#10B981]/15 dark:text-[#34D399] dark:ring-[#10B981]/30">
             <ShieldCheck className="h-3.5 w-3.5" />
-            PactVault • Bảo mật hai chiều
+            Bảo mật hai chiều
           </span>
         </div>
 
-        <h1 className="mt-5 font-editorial text-2xl text-[#141413] sm:text-3xl">
+        <h1 className="mt-5 text-2xl font-bold tracking-tight text-[#0F172A] dark:text-[#F8FAFC]">
           Vào phòng làm việc với đối tác
         </h1>
-        <p className="mt-2 text-xs leading-relaxed text-[#6E6B63]">
-          Nhập Mã phòng 6 chữ số và Mã PIN do người thực hiện gửi cho bạn để xem văn bản thỏa thuận, trao đổi chỉnh sửa và nhận tệp bàn giao.
+        <p className="mt-1.5 text-xs leading-relaxed text-[#64748B] dark:text-[#94A3B8]">
+          Nhập Mã phòng 6 chữ số và Mã PIN để xem thỏa thuận, trao đổi và nhận tệp bàn giao.
         </p>
 
         {error && (
@@ -89,7 +92,7 @@ function RoomLobbyForm() {
 
         <form onSubmit={handleJoin} className="mt-6 space-y-4">
           <div>
-            <label className="block text-xs font-medium text-[#4A4843]">
+            <label className="block text-xs font-semibold text-[#334155] dark:text-[#CBD5E1]">
               Mã phòng (6 chữ số) *
             </label>
             <input
@@ -101,13 +104,13 @@ function RoomLobbyForm() {
               onChange={(e) =>
                 setRoomCode(e.target.value.replace(/[^0-9]/g, '').slice(0, 6))
               }
-              placeholder="VD: 482910"
-              className="mt-1.5 w-full rounded-xl border border-[#D2CEC3] bg-[#FAF9F6] px-4 py-2.5 font-mono text-base tracking-[0.22em] text-[#141413] outline-none placeholder:font-sans placeholder:text-sm placeholder:tracking-normal focus:border-[#141413] focus:bg-white"
+              placeholder="VD: 928827"
+              className="mt-1.5 w-full rounded-xl border border-[#D8DEE9] bg-[#F8FAFC] px-4 py-2.5 font-mono text-base tracking-[0.22em] text-[#0F172A] outline-none placeholder:font-sans placeholder:text-sm placeholder:tracking-normal focus:border-[#2563EB] focus:bg-white dark:border-[#2A3046] dark:bg-[#11131B] dark:text-[#F8FAFC] dark:focus:border-[#3B82F6]"
             />
           </div>
 
           <div>
-            <label className="block text-xs font-medium text-[#4A4843]">
+            <label className="block text-xs font-semibold text-[#334155] dark:text-[#CBD5E1]">
               Mã PIN phòng *
             </label>
             <input
@@ -120,27 +123,27 @@ function RoomLobbyForm() {
                 setPin(e.target.value.replace(/[^0-9]/g, '').slice(0, 6))
               }
               placeholder="Nhập mã PIN 4–6 số"
-              className="mt-1.5 w-full rounded-xl border border-[#D2CEC3] bg-[#FAF9F6] px-4 py-2.5 font-mono text-base tracking-[0.22em] text-[#141413] outline-none placeholder:font-sans placeholder:text-sm placeholder:tracking-normal focus:border-[#141413] focus:bg-white"
+              className="mt-1.5 w-full rounded-xl border border-[#D8DEE9] bg-[#F8FAFC] px-4 py-2.5 font-mono text-base tracking-[0.22em] text-[#0F172A] outline-none placeholder:font-sans placeholder:text-sm placeholder:tracking-normal focus:border-[#2563EB] focus:bg-white dark:border-[#2A3046] dark:bg-[#11131B] dark:text-[#F8FAFC] dark:focus:border-[#3B82F6]"
             />
           </div>
 
           <div>
-            <label className="block text-xs font-medium text-[#4A4843]">
-              Tên hiển thị của bạn trong khung chat
+            <label className="block text-xs font-semibold text-[#334155] dark:text-[#CBD5E1]">
+              Tên hiển thị trong phòng
             </label>
             <input
               type="text"
               value={displayName}
               onChange={(e) => setDisplayName(e.target.value)}
-              placeholder="VD: Chị Lan (Tiệm bánh Mộc)"
-              className="mt-1.5 w-full rounded-xl border border-[#D2CEC3] bg-[#FAF9F6] px-3.5 py-2.5 text-sm text-[#141413] outline-none focus:border-[#141413] focus:bg-white"
+              placeholder="VD: Chị Hương"
+              className="mt-1.5 w-full rounded-xl border border-[#D8DEE9] bg-[#F8FAFC] px-3.5 py-2.5 text-sm text-[#0F172A] outline-none focus:border-[#2563EB] focus:bg-white dark:border-[#2A3046] dark:bg-[#11131B] dark:text-[#F8FAFC] dark:focus:border-[#3B82F6]"
             />
           </div>
 
           <button
             type="submit"
             disabled={loading}
-            className="flex w-full items-center justify-center gap-2 rounded-xl bg-[#141413] px-4 py-3 text-sm font-semibold text-[#FAF9F6] transition hover:bg-[#2B2A27] disabled:opacity-50"
+            className="flex w-full items-center justify-center gap-2 rounded-xl bg-[#0F172A] px-4 py-3 text-sm font-semibold text-white transition hover:bg-[#1E293B] disabled:opacity-50 dark:bg-[#2563EB] dark:hover:bg-[#3B82F6]"
           >
             {loading ? (
               <Loader2 className="h-4 w-4 animate-spin" />
@@ -152,6 +155,15 @@ function RoomLobbyForm() {
             )}
           </button>
         </form>
+
+        <FaceIdQuickLoginButton
+          role="CLIENT"
+          onVerifiedClient={(res) => {
+            setRoomGuestToken(res.roomCode, res.roomAccessToken);
+            if (res.displayName) setSavedGuestName(res.roomCode, res.displayName);
+            router.push(`/room/${res.roomCode}`);
+          }}
+        />
       </div>
     </div>
   );
@@ -159,11 +171,11 @@ function RoomLobbyForm() {
 
 export default function RoomEntryPage() {
   return (
-    <div className="min-h-screen bg-[#FAF9F6] text-[#141413]">
+    <div className="min-h-screen bg-[#FAFBFD] text-[#0F172A] dark:bg-[#0B0C10] dark:text-[#F8FAFC]">
       <PublicHeader />
       <Suspense
         fallback={
-          <div className="py-24 text-center text-xs text-[#7A766D]">
+          <div className="py-24 text-center text-xs text-[#64748B] dark:text-[#94A3B8]">
             Đang tải sảnh phòng...
           </div>
         }

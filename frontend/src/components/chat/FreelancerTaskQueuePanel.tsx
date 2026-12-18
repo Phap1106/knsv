@@ -206,11 +206,11 @@ export default function FreelancerTaskQueuePanel({
   };
 
   return (
-    <div className="border-b border-[#EAECF0] bg-[#F8F9FB] px-4 py-3.5 sm:px-6">
+    <div className="border-b border-[#EAECF0] bg-[#F8F9FB] px-4 py-3.5 dark:border-[#23273A] dark:bg-[#151824] sm:px-6">
       <div className="flex items-center justify-between gap-2">
         <div className="flex items-center gap-2">
-          <ClipboardList className="h-4 w-4 text-[#111318]" />
-          <h3 className="text-xs font-bold text-[#111318]">
+          <ClipboardList className="h-4 w-4 text-[#2563EB] dark:text-[#60A5FA]" />
+          <h3 className="text-xs font-bold text-[#0F172A] dark:text-[#F5F6FA]">
             Danh sách Task chờ & Phụ lục Hợp đồng (Hiện tại: v
             {currentContractVersion}.0)
           </h3>
@@ -219,7 +219,7 @@ export default function FreelancerTaskQueuePanel({
           <button
             type="button"
             onClick={onClose}
-            className="rounded-md p-1 text-[#667085] hover:bg-[#EAECF0]"
+            className="rounded-md p-1 text-[#64748B] hover:bg-[#EAECF0] dark:text-[#858BA0] dark:hover:bg-[#1E2436]"
           >
             <X className="h-3.5 w-3.5" />
           </button>
@@ -390,8 +390,8 @@ export default function FreelancerTaskQueuePanel({
                         {task.aiReason}
                       </p>
                     </div>
-                    <div className="text-right">
-                      <span className="font-mono text-xs font-bold text-[#15803D]">
+                    <div className="shrink-0 text-right">
+                      <span className="whitespace-nowrap font-mono text-xs font-bold text-[#15803D]">
                         {task.addonStatus === 'WAITING_FREELANCER' ||
                         task.addonStatus === 'NEGOTIATING'
                           ? 'Đang chờ chốt giá'
@@ -419,7 +419,7 @@ export default function FreelancerTaskQueuePanel({
                           <CheckCircle2 className="h-3.5 w-3.5" />
                         )}
                         <span>
-                          Đồng ý (+{formatVnd(task.suggestedFee)}) • Cập nhật Hợp đồng v
+                          Đồng ý (<span className="whitespace-nowrap">+{formatVnd(task.suggestedFee)}</span>) • Cập nhật Hợp đồng v
                           {currentContractVersion + 1}.0
                         </span>
                       </button>

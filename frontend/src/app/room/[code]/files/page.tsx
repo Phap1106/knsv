@@ -1,12 +1,11 @@
 'use client';
 
-import React, { Suspense, useState } from 'react';
+import React, { Suspense } from 'react';
 import Link from 'next/link';
 import { useParams, useSearchParams } from 'next/navigation';
-import { AlertTriangle, FolderOpen, Lock, Unlock } from 'lucide-react';
+import { Lock, Unlock } from 'lucide-react';
 import ClientRoomShell from '@/components/layout/ClientRoomShell';
-import FileVerificationCard from '@/components/deal/FileVerificationCard';
-import { API_BASE, apiFetch } from '@/lib/http';
+import PixiesetProofingGallery from '@/components/deal/PixiesetProofingGallery';
 import { formatVnd } from '@/lib/format';
 import { useClientRoomSession } from '@/lib/use-client-room';
 
@@ -18,26 +17,6 @@ function ClientRoomFilesPageInner() {
     searchParams.get('invite'),
   );
   const { room, roomToken } = session;
-  const [downloadingId, setDownloadingId] = useState<string | null>(null);
-
-  const handleDownloadOriginal = async (fileId: string) => {
-    if (!roomToken || !room) return;
-    setDownloadingId(fileId);
-    try {
-      const signed = await apiFetch(
-        `/api/public/rooms/${room.roomCode}/files/${fileId}/sign-download`,
-        {
-          method: 'POST',
-          headers: { 'x-room-token': roomToken },
-        },
-      );
-      window.open(`${API_BASE}${signed.downloadUrl}`, '_blank');
-    } catch (err: any) {
-      alert(err.message || 'Vui lòng hoàn tất thanh toán để tải tệp gốc.');
-    } finally {
-      setDownloadingId(null);
-    }
-  };
 
   return (
     <ClientRoomShell
@@ -53,69 +32,50 @@ function ClientRoomFilesPageInner() {
       onLeaveRoom={session.leaveRoom}
     >
       {room && roomToken && (
-        <div className="space-y-6">
-          <div className="paper-card flex flex-wrap items-center justify-between gap-4 rounded-xl bg-white p-6">
+        <div className="bg-white py-2 sm:rounded-lg sm:border sm:border-[#EAECF0] sm:p-8">
+          <div className="flex flex-wrap items-center justify-between gap-4 border-b border-[#EAECF0] pb-5">
             <div>
               <h1 className="text-lg font-bold text-[#111318]">
-                Két tệp sản phẩm & Soi nét 1:1 ({(room.files || []).length})
+                Két tệp sản phẩm &amp; Studio Soi Nét ({(room.files || []).length})
               </h1>
               <p className="mt-1 text-xs text-[#667085]">
                 {room.isUnlocked
                   ? 'Đã hoàn tất thanh toán — bạn có thể tải toàn bộ tệp gốc không đóng dấu.'
-                  : `Kiểm tra độ nét 1:1 hoặc cấu trúc tệp ZIP bên dưới trước khi nghiệm thu & thanh toán ${formatVnd(
+                  : `Bật công tắc Soi nét 1:1 hoặc mở Studio Dark-Mode để kiểm định trước khi thanh toán ${formatVnd(
                       room.remainingAmount,
                     )}.`}
               </p>
             </div>
 
             {room.isUnlocked ? (
-              <span className="inline-flex items-center gap-1.5 rounded-full bg-[#ECFDF3] px-3 py-1 text-xs font-semibold text-[#15803D]">
+              <span className="inline-flex items-center gap-1.5 rounded-xs bg-[#ECFDF3] px-2.5 py-1 text-xs font-semibold text-[#15803D]">
                 <Unlock className="h-3.5 w-3.5" />
                 Đã mở khóa 100%
               </span>
             ) : (
               <Link
                 href={`/room/${room.roomCode}`}
-                className="inline-flex items-center gap-1.5 rounded-lg bg-[#18B418] px-4 py-2 text-xs font-semibold text-white transition hover:bg-[#149E14]"
+                className="inline-flex items-center gap-1.5 rounded-md bg-[#111318] px-4 py-2 text-xs font-semibold text-white transition hover:bg-[#262932]"
               >
-                <Lock className="h-3.5 w-3.5" />
-                <span>Nghiệm thu & Thanh toán mở khóa</span>
+                <Lock className="h-3.5 w-3.5 text-[#18B89A]" />
+                <span>Về trang Hợp đồng &amp; Thanh toán QR</span>
               </Link>
             )}
           </div>
 
-          {room.deliverableCompletenessHint && (
-            <div className="flex items-start gap-2 rounded-xl border border-[#FEC84B] bg-[#FFFAEB] p-3.5 text-xs text-[#B54708]">
-              <AlertTriangle className="mt-0.5 h-4 w-4 shrink-0" />
-              <span>{room.deliverableCompletenessHint}</span>
-            </div>
-          )}
-
-          {(room.files || []).length === 0 ? (
-            <div className="paper-card rounded-xl bg-white p-14 text-center">
-              <div className="mx-auto flex h-11 w-11 items-center justify-center rounded-full bg-[#F2F4F7] text-[#111318]">
-                <FolderOpen className="h-5 w-5" />
-              </div>
-              <p className="mt-4 text-sm font-semibold text-[#111318]">
-                Chưa có tệp bàn giao nào được tải lên
-              </p>
-              <p className="mt-1 text-xs text-[#667085]">
-                Khi đối tác tải sản phẩm lên, bản xem trước và mẫu soi nét gốc 1:1 sẽ hiển thị tại đây.
-              </p>
-            </div>
-          ) : (
-            <div className="grid gap-6 sm:grid-cols-2">
-              {room.files.map((f: any) => (
-                <FileVerificationCard
-                  key={f.id}
-                  file={f}
-                  isUnlocked={room.isUnlocked}
-                  downloading={downloadingId === f.id}
-                  onDownloadOriginal={handleDownloadOriginal}
-                />
-              ))}
-            </div>
-          )}
+          <div className="pt-6">
+            <PixiesetProofingGallery
+              viewerRole="CLIENT"
+              files={room.files || []}
+              roomCode={room.roomCode}
+              roomToken={roomToken}
+              isUnlocked={room.isUnlocked}
+              previewAcceptedAt={room.previewAcceptedAt}
+              deliverableCompletenessHint={room.deliverableCompletenessHint}
+              disputes={room.disputes || []}
+              onRefreshed={session.refreshCurrentRoom}
+            />
+          </div>
         </div>
       )}
     </ClientRoomShell>

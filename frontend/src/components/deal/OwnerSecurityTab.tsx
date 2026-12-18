@@ -82,8 +82,8 @@ export default function OwnerSecurityTab({
 
   return (
     <div className="grid items-start gap-6 lg:grid-cols-[1.15fr_0.85fr]">
-      <div className="paper-card overflow-hidden rounded-2xl">
-        <div className="border-b border-[#E5E2DA] px-5 py-4">
+      <div className="paper-card mobile-flat-card overflow-hidden rounded-2xl">
+        <div className="border-b border-[#E5E2DA] pb-3.5 sm:px-5 sm:py-4">
           <h3 className="text-sm font-semibold text-[#141413]">
             Thiết bị khách hàng đã tham gia phòng ({deal.activeParticipantCount}/
             {deal.maxParticipants})
@@ -150,7 +150,7 @@ export default function OwnerSecurityTab({
       <div className="space-y-5">
         <form
           onSubmit={handleUpdateCapacity}
-          className="paper-card space-y-3.5 rounded-2xl p-5"
+          className="paper-card mobile-flat-card space-y-3.5 rounded-2xl py-4 sm:p-5"
         >
           <div className="flex items-center gap-2">
             <Users className="h-4 w-4 text-[#141413]" />
@@ -181,7 +181,7 @@ export default function OwnerSecurityTab({
           </div>
         </form>
 
-        <div className="paper-card space-y-3.5 rounded-2xl p-5">
+        <div className="paper-card mobile-flat-card mobile-flat-card-last space-y-3.5 rounded-2xl py-4 sm:p-5">
           <div className="flex items-center gap-2">
             <ShieldAlert className="h-4 w-4 text-[#B45309]" />
             <h3 className="text-sm font-semibold text-[#141413]">

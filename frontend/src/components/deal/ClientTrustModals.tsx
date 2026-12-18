@@ -60,8 +60,12 @@ export function RevisionRequestModal({
   };
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/45 p-4">
+    <div
+      onClick={onClose}
+      className="fixed inset-0 z-50 flex items-center justify-center bg-black/45 p-4"
+    >
       <form
+        onClick={(e) => e.stopPropagation()}
         onSubmit={handleSubmit}
         className="w-full max-w-md rounded-2xl border border-[#EAECF0] bg-white p-6 shadow-xl"
       >
@@ -226,8 +230,14 @@ export function FormalDisputeModal({
   };
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/45 p-4">
-      <div className="w-full max-w-md rounded-2xl border border-[#EAECF0] bg-white p-6 shadow-xl">
+    <div
+      onClick={onClose}
+      className="fixed inset-0 z-50 flex items-center justify-center bg-black/45 p-4"
+    >
+      <div
+        onClick={(e) => e.stopPropagation()}
+        className="w-full max-w-md rounded-2xl border border-[#EAECF0] bg-white p-6 shadow-xl"
+      >
         <div className="flex items-center justify-between border-b border-[#F2F4F7] pb-3.5">
           <div className="flex items-center gap-2">
             <ShieldAlert className="h-4 w-4 text-[#D92D20]" />

@@ -56,17 +56,20 @@ export default function CustomQrUploader({
     : null;
 
   return (
-    <div className="paper-card space-y-4 rounded-2xl p-6">
+    <div className="space-y-4 border-b border-lp-line pb-7">
       <div className="flex flex-wrap items-start justify-between gap-2">
         <div>
-          <h2 className="text-base font-semibold text-[#141413]">
-            Chế độ Mã QR nhận thanh toán nhanh (Hybrid QR)
+          <p className="font-mono text-[10.5px] font-bold uppercase tracking-[0.18em] text-lp-muted">
+            HYBRID VIETQR · EXIF SANITIZED
+          </p>
+          <h2 className="mt-1 font-serif text-xl font-semibold text-lp-ink">
+            Chế độ Mã QR nhận thanh toán nhanh
           </h2>
-          <p className="mt-1 text-xs text-[#7A766D]">
-            Tải lên ảnh QR cá nhân (Ngân hàng, MoMo, ZaloPay, Viettel Money) hoặc dùng VietQR tự điền sẵn số tiền.
+          <p className="mt-1 text-xs text-lp-muted">
+            Tải lên ảnh QR cá nhân (Ngân hàng, MoMo, ZaloPay) hoặc dùng VietQR tự điền sẵn số tiền.
           </p>
         </div>
-        <span className="inline-flex items-center gap-1 rounded-full bg-[#ECFDF3] px-2.5 py-1 text-[11px] font-semibold text-[#15803D]">
+        <span className="inline-flex items-center gap-1 rounded-full bg-lp-subtle px-3 py-1 text-[11px] font-semibold text-lp-success ring-1 ring-lp-line">
           <ShieldCheck className="h-3.5 w-3.5" />
           Tự xóa EXIF/GPS bảo mật
         </span>

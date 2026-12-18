@@ -6,6 +6,7 @@ import { useRouter } from 'next/navigation';
 import { ArrowRight, Loader2 } from 'lucide-react';
 import PublicHeader from '@/components/layout/PublicHeader';
 import BrandLogo from '@/components/brand/BrandLogo';
+import FaceIdQuickLoginButton from '@/components/auth/FaceIdQuickLoginButton';
 import { apiFetch } from '@/lib/http';
 import { setAuthSession } from '@/lib/session';
 
@@ -35,12 +36,12 @@ export default function LoginPage() {
   };
 
   return (
-    <div className="min-h-screen bg-[#FAF9F6] text-[#141413]">
+    <div className="min-h-screen bg-white text-[#141413] sm:bg-[#FAF9F6]">
       <PublicHeader />
 
-      <div className="mx-auto max-w-5xl px-4 py-14 sm:px-6 sm:py-20">
-        <div className="grid overflow-hidden rounded-2xl border border-[#E5E2DA] bg-white shadow-sm md:grid-cols-[0.95fr_1.05fr]">
-          <div className="flex flex-col justify-between border-b border-[#E5E2DA] bg-[#F5F3EE] p-8 sm:p-10 md:border-b-0 md:border-r">
+      <div className="mx-auto max-w-5xl sm:px-6 sm:py-20">
+        <div className="grid overflow-hidden bg-white sm:rounded-2xl sm:border sm:border-[#E5E2DA] sm:shadow-sm md:grid-cols-[0.95fr_1.05fr]">
+          <div className="flex flex-col justify-between border-b border-[#E5E2DA] bg-[#F5F3EE] px-4 py-7 sm:p-10 md:border-b-0 md:border-r">
             <div>
               <BrandLogo size="md" subtitle="Workspace dành cho Chủ phòng" />
               <h1 className="mt-6 font-editorial text-3xl leading-snug text-[#141413]">
@@ -62,7 +63,7 @@ export default function LoginPage() {
             </div>
           </div>
 
-          <div className="p-8 sm:p-10">
+          <div className="px-4 py-7 sm:p-10">
             <h2 className="text-lg font-semibold text-[#141413]">
               Đăng nhập tài khoản PactVault
             </h2>
@@ -126,6 +127,14 @@ export default function LoginPage() {
                 )}
               </button>
             </form>
+
+            <FaceIdQuickLoginButton
+              role="OWNER"
+              onVerifiedOwner={(res) => {
+                setAuthSession(res.accessToken, res.user);
+                router.push('/dashboard');
+              }}
+            />
           </div>
         </div>
       </div>

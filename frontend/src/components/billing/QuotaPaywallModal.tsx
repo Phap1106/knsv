@@ -52,8 +52,14 @@ export default function QuotaPaywallModal({
   };
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center bg-[#141413]/45 p-4 backdrop-blur-[2px]">
-      <div className="w-full max-w-xl rounded-2xl border border-[#E5E2DA] bg-white p-6 shadow-xl sm:p-7">
+    <div
+      onClick={onClose}
+      className="fixed inset-0 z-50 flex items-center justify-center bg-[#141413]/45 p-4 backdrop-blur-[2px]"
+    >
+      <div
+        onClick={(e) => e.stopPropagation()}
+        className="w-full max-w-xl rounded-2xl border border-[#E5E2DA] bg-white p-6 shadow-xl sm:p-7"
+      >
         <div className="flex items-start justify-between gap-4 border-b border-[#E5E2DA] pb-4">
           <div>
             <p className="font-mono text-[11px] uppercase tracking-wider text-[#B45309]">
