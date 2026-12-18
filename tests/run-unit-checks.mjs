@@ -10,6 +10,9 @@ function main() {
   const botTriage = requireBackend('./dist/deals/bot-task-triage.service.js');
   const zipUtil = requireBackend('./dist/common/zip-inspector.util.js');
   const secUtil = requireBackend('./dist/deals/room-security.util.js');
+  const vapidUtil = requireBackend('./dist/notifications/vapid-webpush.util.js');
+  const shieldUtil = requireBackend('./dist/files/shield-preview.service.js');
+  const receiptUtil = requireBackend('./dist/payments/receipt-forensics.util.js');
 
   // 1. Kiểm thử quy đổi tiền tệ tiếng Việt viết tắt / từ lóng / không dấu
   assertCond(
@@ -141,7 +144,59 @@ function main() {
     'Chữ ký số SHA-256 phát hiện ngay mọi thay đổi trái phép trên điều khoản hợp đồng',
   );
 
-  console.log(`\n[UNIT SUITE PASSED]: ${resultsLedger.length}/${resultsLedger.length} CHECKS GREEN!`);
+  // 6. Kiểm thử ngữ cảnh hội thoại trượt 5 tin nhắn của @bot ("ghi task trên")
+  const ctxResolved = botTriage.resolveContextualPromptWithRecentMessages(
+    'ghi task trên vào danh sách chờ giúp chị',
+    [
+      {
+        senderRole: 'CLIENT',
+        senderName: 'Chị Thảo',
+        content: 'Thiết kế thêm 03 ảnh bìa Fanpage kích thước chuẩn chiến dịch 12/12',
+      },
+    ],
+  );
+  assertCond(
+    ctxResolved.resolvedPrompt.includes('03 ảnh bìa Fanpage'),
+    'UNIT-BOT-SLIDING-CONTEXT',
+    '@bot tự động liên kết ngữ cảnh khi khách gõ "@bot ghi task trên..."',
+  );
+
+  // 7. Kiểm thử sinh khóa VAPID P-256 & vân sóng Guilloché kháng AI xóa watermark
+  const vapidKeys = vapidUtil.getOrGenerateVapidKeys();
+  const vapidAuth = vapidUtil.buildVapidAuthorizationHeader(
+    'https://fcm.googleapis.com/fcm/send/demo',
+  );
+  const guillocheSvg = shieldUtil
+    .buildGuillocheAiResistantSvg(560, 360, '886886', 'PV886886', 'Quân Studio', 'KHACH: Chi Thao')
+    .toString('utf8');
+  assertCond(
+    vapidKeys.publicKeyBase64Url.length >= 80 &&
+      vapidAuth.startsWith('vapid t=') &&
+      guillocheSvg.includes('guillocheMesh') &&
+      guillocheSvg.includes('KHACH: Chi Thao'),
+    'UNIT-VAPID-AND-GUILLOCHE',
+    'Sinh khóa Web Push VAPID ES256 & vân Guilloché khắc định danh người xem thành công',
+  );
+
+  // 8. Kiểm thử phát hiện biên lai trùng lặp SHA-256 & màn hình chưa xác nhận OTP
+  receiptUtil
+    .inspectTransferReceiptForensics({
+      receiptBuffer: Buffer.from('FAKE_DUPLICATE_IMAGE_BYTES'),
+      isDuplicateHashInOtherDeal: true,
+      claimedAmount: 1_200_000,
+      expectedRemainingAmount: 1_200_000,
+      expectedPaymentCode: 'PV886886',
+    })
+    .then((dupRes) => {
+      assertCond(
+        dupRes.verdict === 'SUSPECTED_FAKE_RECEIPT',
+        'UNIT-FAKE-BILL-DUP-HASH',
+        'Phát hiện chính xác biên lai giả dùng lại ảnh cũ qua mã băm SHA-256',
+      );
+      console.log(
+        `\n[UNIT SUITE PASSED]: ${resultsLedger.length}/${resultsLedger.length} CHECKS GREEN!`,
+      );
+    });
 }
 
 main();
