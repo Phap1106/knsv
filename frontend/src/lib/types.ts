@@ -10,6 +10,9 @@ export interface UserQuotaInfo {
 export interface UserTrustProfile {
   completedDealsCount: number;
   openDisputesCount: number;
+  ratingAvg?: number;
+  ratingCount?: number;
+  slaLateConfirmCount?: number;
 }
 
 export interface UserProfile {
@@ -65,12 +68,22 @@ export interface RoomTaskItem extends RoomAddonSummary {
   createdAt: string;
 }
 
+export interface RoomMessageReplyPreview {
+  id: string;
+  senderRole: 'OWNER' | 'CLIENT' | 'BOT' | 'SYSTEM';
+  senderName: string;
+  contentPreview: string;
+}
+
 export interface RoomMessageItem {
   id: string;
   senderRole: 'OWNER' | 'CLIENT' | 'BOT' | 'SYSTEM';
   senderName: string;
   messageType: 'TEXT' | 'ADDON_PROPOSAL' | 'BOT_TASK_CAPTURED' | 'SYSTEM_EVENT';
   content: string;
+  attachmentUrl?: string | null;
+  botTriggerMode?: 'MENTION' | 'REPLY' | 'AUTO' | 'PROACTIVE' | null;
+  replyTo?: RoomMessageReplyPreview | null;
   createdAt: string;
   addon: RoomAddonSummary | null;
 }

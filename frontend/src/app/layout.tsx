@@ -1,4 +1,6 @@
 import type { Metadata } from 'next';
+import SystemThemeBoot from '@/components/layout/SystemThemeBoot';
+import GlobalSessionNotifier from '@/components/notifications/GlobalSessionNotifier';
 import './globals.css';
 
 export const metadata: Metadata = {
@@ -13,8 +15,10 @@ export default function RootLayout({
   children: React.ReactNode;
 }) {
   return (
-    <html lang="vi">
-      <body className="min-h-screen bg-[#F8F9FB] text-[#111318] antialiased selection:bg-[#111318] selection:text-white">
+    <html lang="vi" suppressHydrationWarning>
+      <body className="min-h-screen bg-[#F8F9FB] text-[#111318] antialiased selection:bg-[#2563EB] selection:text-white dark:bg-[#0B0C10] dark:text-[#F5F6FA]">
+        <SystemThemeBoot />
+        <GlobalSessionNotifier />
         {children}
       </body>
     </html>

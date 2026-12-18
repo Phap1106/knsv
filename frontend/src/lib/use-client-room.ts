@@ -10,6 +10,7 @@ import {
   setRoomGuestToken,
   setSavedGuestName,
 } from './session';
+import { markRoomPinLoginJustSucceeded } from '@/components/auth/ClientFaceIdToast';
 import { useDealRoomRealtime } from './use-realtime';
 
 export function useClientRoomSession(
@@ -85,6 +86,7 @@ export function useClientRoomSession(
           if (mounted) {
             setRoomGuestToken(roomCode, joined.roomAccessToken);
             setSavedGuestName(roomCode, joined.displayName);
+            markRoomPinLoginJustSucceeded(roomCode);
             setRoomTokenState(joined.roomAccessToken);
             setGuestName(joined.displayName);
             setRoom(joined.room);
@@ -130,6 +132,7 @@ export function useClientRoomSession(
       });
       setRoomGuestToken(roomCode, res.roomAccessToken);
       setSavedGuestName(roomCode, res.displayName);
+      markRoomPinLoginJustSucceeded(roomCode);
       setRoomTokenState(res.roomAccessToken);
       setGuestName(res.displayName);
       setRoom(res.room);

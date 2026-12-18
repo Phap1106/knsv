@@ -1,7 +1,7 @@
 import { BRAND_NAME } from './constants';
 
 export function formatVnd(amount: number | undefined | null): string {
-  return Number(amount || 0).toLocaleString('vi-VN') + ' đ';
+  return Number(amount || 0).toLocaleString('vi-VN') + '\u00A0đ';
 }
 
 export function formatTimeShort(iso?: string | null): string {
@@ -30,7 +30,7 @@ export function formatDateShort(iso?: string | null): string {
 }
 
 export function formatKilobytes(bytes?: number | null): string {
-  return ((Number(bytes || 0)) / 1024).toFixed(1) + ' KB';
+  return (Number(bytes || 0) / 1024).toFixed(1) + '\u00A0KB';
 }
 
 export function getInitials(name?: string | null, fallback = 'PV'): string {
