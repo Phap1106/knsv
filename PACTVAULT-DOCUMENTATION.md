@@ -1,4 +1,4 @@
-# PACTVAULT — TÀI LIỆU KIẾN TRÚC, @BOT TIẾNG VIỆT THỰC TẾ, BÁO CÁO TIẾN ĐỘ TỨC THÌ & BẢO VỆ HAI CHIỀU (v5.0)
+# PACTVAULT — TÀI LIỆU KIẾN TRÚC, @BOT THÔNG MINH GEMINI, W3C FACE ID & KÉT BÀN GIAO BẢO VỆ HAI CHIỀU (v6.0)
 
 > **Tên thương hiệu:** **PactVault** (`Pact` — Hợp đồng điện tử đa phiên bản niêm phong hai chiều + `Vault` — Két bàn giao khóa tệp gốc tự động mở qua Hybrid QR)  
 > **Định vị sản phẩm:** Không gian giao dịch số bảo vệ công bằng hai chiều cho Freelancer, Designer, Video Editor, Developer, Photographer và Khách hàng tại Việt Nam.

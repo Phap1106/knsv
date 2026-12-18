@@ -1,0 +1,66 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 206" width="100%" role="img" aria-label="Luồng hoạt động 4 chặng của PactVault">
+  <style>
+    .wrap { fill: #F8FAFC; stroke: #E2E8F0; stroke-width: 1.5; }
+    .step-card { fill: #FFFFFF; stroke: #E2E8F0; stroke-width: 1.2; }
+    .step-num { fill: #0071E3; font: 700 12px 'JetBrains Mono', ui-monospace, Consolas, monospace; letter-spacing: 0.08em; }
+    .step-title { fill: #0F172A; font: 700 16px -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif; }
+    .step-desc { fill: #64748B; font: 500 12.5px -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif; }
+    .flow-line { stroke: #3B82F6; stroke-width: 2; stroke-dasharray: 5 5; animation: pvFlow 1.4s linear infinite; }
+
+    @media (prefers-color-scheme: dark) {
+      .wrap { fill: #0D1117; stroke: #242C3D; }
+      .step-card { fill: #151A26; stroke: #262F45; }
+      .step-num { fill: #60A5FA; }
+      .step-title { fill: #F8FAFC; }
+      .step-desc { fill: #94A3B8; }
+    }
+
+    @keyframes pvFlow {
+      from { stroke-dashoffset: 20; }
+      to { stroke-dashoffset: 0; }
+    }
+  </style>
+
+  <rect x="4" y="4" width="1192" height="198" rx="22" class="wrap" />
+
+  <!-- Animated Connector Lines -->
+  <line x1="292" y1="103" x2="324" y2="103" class="flow-line" />
+  <line x1="584" y1="103" x2="616" y2="103" class="flow-line" />
+  <line x1="876" y1="103" x2="908" y2="103" class="flow-line" />
+
+  <!-- Step 01 -->
+  <g transform="translate(32, 28)">
+    <rect x="0" y="0" width="260" height="150" rx="16" class="step-card" />
+    <text x="20" y="32" class="step-num">CHẶNG 01 · AI BRIEF</text>
+    <text x="20" y="62" class="step-title">Dán chat Zalo → Hợp đồng</text>
+    <text x="20" y="90" class="step-desc">Hiểu tiếng Việt không dấu &amp; từ lóng</text>
+    <text x="20" y="112" class="step-desc">("2tr4", "cọc 30%"), cấp PIN 4 số.</text>
+  </g>
+
+  <!-- Step 02 -->
+  <g transform="translate(324, 28)">
+    <rect x="0" y="0" width="260" height="150" rx="16" class="step-card" />
+    <text x="20" y="32" class="step-num">CHẶNG 02 · KÝ SỐ &amp; @BOT</text>
+    <text x="20" y="62" class="step-title">Ký 5 giây &amp; Phụ lục v2.0</text>
+    <text x="20" y="90" class="step-desc">Khách ký không cần App; @bot Gemini</text>
+    <text x="20" y="112" class="step-desc">tự gom việc phát sinh thành báo giá.</text>
+  </g>
+
+  <!-- Step 03 -->
+  <g transform="translate(616, 28)">
+    <rect x="0" y="0" width="260" height="150" rx="16" class="step-card" />
+    <text x="20" y="32" class="step-num">CHẶNG 03 · DUAL-SAFE VAULT</text>
+    <text x="20" y="62" class="step-title">Watermark &amp; Soi nét 1:1</text>
+    <text x="20" y="90" class="step-desc">Khóa tệp gốc bằng Sharp C++, cắt</text>
+    <text x="20" y="112" class="step-desc">mẫu Pixel 1:1 &amp; quét gói .ZIP 0KB.</text>
+  </g>
+
+  <!-- Step 04 -->
+  <g transform="translate(908, 28)">
+    <rect x="0" y="0" width="260" height="150" rx="16" class="step-card" />
+    <text x="20" y="32" class="step-num" fill="#16A34A">CHẶNG 04 · INSTANT UNLOCK</text>
+    <text x="20" y="62" class="step-title">Face ID &amp; Mở khóa VietQR</text>
+    <text x="20" y="90" class="step-desc">Mở lại bằng W3C Passkey; quét QR</text>
+    <text x="20" y="112" class="step-desc">tiền về thẳng ngân hàng, mở file gốc.</text>
+  </g>
+</svg>

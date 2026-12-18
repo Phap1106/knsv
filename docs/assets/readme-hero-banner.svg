@@ -1,0 +1,90 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 356" width="100%" role="img" aria-label="PactVault v6.0 — Dual-Safe Deal Room">
+  <defs>
+    <linearGradient id="pvAccent" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#0071E3" />
+      <stop offset="100%" stop-color="#2563EB" />
+    </linearGradient>
+    <linearGradient id="pvGreen" x1="0%" y1="0%" x2="100%" y2="0%">
+      <stop offset="0%" stop-color="#16A34A" />
+      <stop offset="100%" stop-color="#10B981" />
+    </linearGradient>
+    <radialGradient id="pvGlow" cx="50%" cy="0%" r="70%">
+      <stop offset="0%" stop-color="#0071E3" stop-opacity="0.14" />
+      <stop offset="100%" stop-color="#0071E3" stop-opacity="0" />
+    </radialGradient>
+  </defs>
+
+  <style>
+    .bg-card { fill: #F8FAFC; stroke: #E2E8F0; stroke-width: 1.5; }
+    .metric-card { fill: #FFFFFF; stroke: #E2E8F0; stroke-width: 1.2; }
+    .pill-bg { fill: #EFF6FF; stroke: #BFDBFE; stroke-width: 1; }
+    .pill-text { fill: #1D4ED8; font: 700 12px -apple-system, BlinkMacSystemFont, 'Segoe UI', Inter, sans-serif; letter-spacing: 0.12em; }
+    .title { fill: #0F172A; font: 800 40px -apple-system, BlinkMacSystemFont, 'Segoe UI', 'Plus Jakarta Sans', sans-serif; letter-spacing: -0.025em; }
+    .subtitle { fill: #475569; font: 500 17px -apple-system, BlinkMacSystemFont, 'Segoe UI', Inter, sans-serif; }
+    .metric-val { fill: #0F172A; font: 800 24px 'JetBrains Mono', ui-monospace, SFMono-Regular, Consolas, monospace; }
+    .metric-lbl { fill: #64748B; font: 600 12.5px -apple-system, BlinkMacSystemFont, 'Segoe UI', Inter, sans-serif; }
+    .logo-box { fill: #0F172A; }
+
+    @media (prefers-color-scheme: dark) {
+      .bg-card { fill: #0D1117; stroke: #242C3D; }
+      .metric-card { fill: #151A26; stroke: #262F45; }
+      .pill-bg { fill: #172554; stroke: #1E40AF; }
+      .pill-text { fill: #93C5FD; }
+      .title { fill: #F8FAFC; }
+      .subtitle { fill: #94A3B8; }
+      .metric-val { fill: #F8FAFC; }
+      .metric-lbl { fill: #94A3B8; }
+      .logo-box { fill: #2563EB; }
+    }
+
+    @keyframes pvPulse {
+      0%, 100% { opacity: 1; transform: scale(1); }
+      50% { opacity: 0.45; transform: scale(0.85); }
+    }
+    .live-dot {
+      fill: #16A34A;
+      transform-box: fill-box;
+      transform-origin: center;
+      animation: pvPulse 2.2s ease-in-out infinite;
+    }
+  </style>
+
+  <!-- Outer Rounded Studio Frame -->
+  <rect x="4" y="4" width="1192" height="348" rx="26" class="bg-card" />
+  <rect x="4" y="4" width="1192" height="240" rx="26" fill="url(#pvGlow)" />
+
+  <!-- Brand Monogram + Release Pill -->
+  <g transform="translate(56, 44)">
+    <rect x="0" y="0" width="44" height="44" rx="12" class="logo-box" />
+    <path d="M14 12H23.5C27.4 12 30 14.4 30 18.1C30 21.8 27.4 24.3 23.5 24.3H18.5V32H14V12ZM18.5 20.4H23C24.8 20.4 25.8 19.5 25.8 18.1C25.8 16.7 24.8 15.9 23 15.9H18.5V20.4Z" fill="#FFFFFF" />
+    <circle cx="33" cy="33" r="6" fill="url(#pvGreen)" />
+    <path d="M30.5 33L32.2 34.7L35.6 31.3" stroke="#FFFFFF" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" fill="none" />
+
+    <rect x="60" y="7" width="338" height="30" rx="15" class="pill-bg" />
+    <circle cx="78" cy="22" r="4.5" class="live-dot" />
+    <text x="92" y="26.5" class="pill-text">PACTVAULT V6.0 · DUAL-SAFE DEAL ROOM</text>
+  </g>
+
+  <!-- Main Title & Value Proposition -->
+  <text x="56" y="142" class="title">Hợp đồng số, Chống sửa chùa &amp; Két bàn giao VietQR</text>
+  <text x="56" y="178" class="subtitle">Không gian giao dịch bảo vệ hai chiều cho Freelancer, Studio &amp; Khách hàng Việt Nam — Trợ lý @bot Gemini, W3C Face ID &amp; Soi nét 1:1.</text>
+
+  <!-- 4 KPI Metric Cards -->
+  <g transform="translate(56, 218)">
+    <rect x="0" y="0" width="256" height="96" rx="18" class="metric-card" />
+    <text x="24" y="44" class="metric-val" fill="#16A34A">0% Fee</text>
+    <text x="24" y="70" class="metric-lbl">100% tiền về thẳng STK cá nhân</text>
+
+    <rect x="276" y="0" width="256" height="96" rx="18" class="metric-card" />
+    <text x="300" y="44" class="metric-val">SHA-256</text>
+    <text x="300" y="70" class="metric-lbl">Niêm phong HĐ v1.0 → v2.0 &amp; Passkey</text>
+
+    <rect x="552" y="0" width="256" height="96" rx="18" class="metric-card" />
+    <text x="576" y="44" class="metric-val">&lt; 3 Giây</text>
+    <text x="576" y="70" class="metric-lbl">SePay Webhook tự mở khóa tệp gốc</text>
+
+    <rect x="828" y="0" width="260" height="96" rx="18" class="metric-card" />
+    <text x="852" y="44" class="metric-val">185/185</text>
+    <text x="852" y="70" class="metric-lbl">100% tệp &lt; 500 dòng · Clean Code</text>
+  </g>
+</svg>
