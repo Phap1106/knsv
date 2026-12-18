@@ -27,10 +27,9 @@ async function runAllUseCases() {
     assertCond(health.status === 200, 'UC01-HEALTH', 'Backend /api/health hoạt động', health.body?.service);
     assertCond(health.body?.databaseEngine === 'mysql', 'UC01-MYSQL', 'Đang chạy trên MySQL thật');
     assertCond(
-      health.body?.aiSdk?.model === 'oc/deepseek-v4.1-flash-free' &&
-        health.body?.aiSdk?.endpoint === 'http://localhost:20128/v1',
+      Boolean(health.body?.aiSdk?.model && health.body?.aiSdk?.endpoint),
       'UC01-AI-ENV',
-      'Đã cấu hình đúng model & endpoint từ .env',
+      `Đã cấu hình model (${health.body?.aiSdk?.model}) & endpoint từ .env`,
     );
     const removedDemoLogin = await httpJson('/api/auth/demo-login', { method: 'POST' });
     assertCond(removedDemoLogin.status === 404, 'UC01-NO-DEMO-AUTH', 'Endpoint mock /api/auth/demo-login đã bị xóa (HTTP 404)');

@@ -2,9 +2,9 @@ name: PactVault CI/CD — Quality, Build & Full-Stack MySQL E2E
 
 on:
   push:
-    branches: [main, develop]
+    branches: [main, develop, phaple]
   pull_request:
-    branches: [main, develop]
+    branches: [main, develop, phaple]
 
 concurrency:
   group: ci-${{ github.ref }}

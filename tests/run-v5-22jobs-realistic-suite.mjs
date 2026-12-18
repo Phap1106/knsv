@@ -201,7 +201,7 @@ async function runSingleJobScenario(job, account, runTag, samplePngBuf) {
     );
   }
 
-  // Tương tác với @bot bằng lời thoại thực tế (không dấu / viết tắt / từ lóng) hoặc Task thủ công 0 AI
+  // Tương tác với @bot bằng lời thoại thực tế (không dấu / viết tắt) hoặc Task thủ công 0 AI
   if (job.useOwnerManualZeroAiTask) {
     const manRes = await httpJson(`/api/deals/${deal.id}/change-orders`, {
       method: 'POST',
@@ -232,7 +232,9 @@ async function runSingleJobScenario(job, account, runTag, samplePngBuf) {
     });
 
     const roomState = (await httpJson(`/api/deals/${deal.id}`, { headers: account.authHeaders })).body;
-    const botReplies = roomState.messages.filter((m) => m.senderRole === 'BOT');
+    const botReplies = roomState.messages.filter(
+      (m) => m.senderRole === 'BOT' && m.botTriggerMode !== 'PROACTIVE',
+    );
 
     if (job.expectedBotMode === 'QA_OR_PROGRESS') {
       assertCond(
