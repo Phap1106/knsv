@@ -1,7 +1,7 @@
 {
   "name": "pactvault-backend",
-  "version": "5.0.0",
-  "description": "PactVault Backend v5.0 - NestJS + MySQL + Vercel AI SDK + Smart @bot + Hybrid QR + Sharp Watermark Vault",
+  "version": "6.0.0",
+  "description": "PactVault Backend v6.0 - NestJS + MySQL + Google Gemini AI SDK + Smart @bot + W3C Face ID + Hybrid QR + Sharp Watermark Vault",
   "private": true,
   "license": "MIT",
   "scripts": {

@@ -4,6 +4,20 @@ Tài liệu theo dõi lịch sử phát hành các phiên bản nâng cấp củ
 
 ---
 
+## [v6.0.0] — 2026-12-18
+### Commercial Edition: Gemini Smart Auto-Reply `@bot`, Native W3C Face ID, Instant `0ms` Notifications & Apple Silicon iPhone 18 Dual Showcase
+- **Trợ lý `PactVault Bot ✓ AI` tự động kiểu Discord & Đọc dữ liệu cô lập theo dự án:**
+  - Tích hợp Google Gemini (`@ai-sdk/google`) kèm bộ đọc dữ liệu thực tế cô lập theo `dealId` (`ProjectDataSnapshotService`): tự động nhận diện câu hỏi tiến độ, công nợ, mã chuyển khoản, tệp bàn giao để phản hồi thông minh kèm giao diện đường dẫn trả lời cong kiểu Discord, menu gợi ý lệnh `@bot` và lập Phụ lục `v2.0+`.
+- **Đăng nhập nhanh `Face ID / Windows Hello` sẵn có của thiết bị (Chuẩn W3C WebAuthn Passkey):**
+  - Không tự lưu sinh trắc học lên máy chủ; khách hàng lần đầu mở link bắt buộc xác thực PIN `4` số, sau đó hiển thị gợi ý bật mở nhanh bằng `Face ID` của thiết bị với cơ chế phân tách khóa `SHA-256` độc lập từng mã phòng.
+- **Hệ thống Thông báo Tức thì `0ms` (Không lag, Không treo UI) & Gộp đơn kết nối WebSocket:**
+  - Tối ưu `requestAndEnableDeviceNotifications` phản hồi tức thì `0ms`, thêm công tắc Bật/Tắt nhanh ngay trong menu chuông báo, gộp toàn bộ luồng Realtime về `1` kết nối WebSocket duy nhất (`realtime-socket.singleton.ts`) và bổ sung bộ đệm `O(1)` trên Backend.
+- **Giao diện Thương mại Chuẩn Apple Silicon / iPhone 18 Dual 2 Màn hình & Tối ưu UX Mobile:**
+  - Nâng cấp trang chủ với hiệu ứng `Streaming Text` từng cụm từ tại `#features`, cụm **`iPhone 18 Dual · Đồng bộ 2 màn hình`** tỉ lệ `19.5:9` hiển thị song song Freelancer & Khách hàng, trình phát video tự động dừng khi cuộn qua màn hình và hai phim Demo `1080p` mới (`VI` phiên âm chuẩn & `EN`, âm lượng `-14 LUFS`).
+  - Thống nhất bảng chữ `Plus Jakarta Sans` + `Inter`, nâng cấp Dark Mode không dùng sắc tím, tinh gọn Sidebar, chuẩn hóa tiêu đề `1–2` dòng cân đối và tự động đóng mọi menu/modal khi bấm ra ngoài vùng.
+
+---
+
 ## [v5.0.0] — 2026-12-16
 ### Smart Vietnamese Colloquial `@bot`, Return-Visit Progress Concierge & CI/CD
 - **AI hiểu tiếng Việt không dấu, viết tắt & từ lóng Zalo/Messenger:**

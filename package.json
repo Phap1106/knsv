@@ -1,8 +1,8 @@
 {
   "name": "pactvault-monorepo",
-  "version": "5.0.0",
+  "version": "6.0.0",
   "private": true,
-  "description": "PactVault v5.0 — Dual-Safe Deal Room, Smart Vietnamese @bot, Return-Visit Progress Concierge & Hybrid VietQR File Vault",
+  "description": "PactVault v6.0 — Commercial Dual-Safe Deal Room, Gemini Smart @bot, W3C Face ID Passkey, Instant Notifications & Hybrid VietQR Vault",
   "license": "MIT",
   "scripts": {
     "check:quality": "node tests/run-ci-quality-gate.mjs",
