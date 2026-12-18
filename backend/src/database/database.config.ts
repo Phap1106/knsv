@@ -8,6 +8,11 @@ import { ScopeRequest } from '../entities/scope-request.entity';
 import { DeliverableFile } from '../entities/deliverable-file.entity';
 import { PaymentTransaction } from '../entities/payment-transaction.entity';
 import { DealDispute } from '../entities/deal-dispute.entity';
+import { NotificationSubscription } from '../entities/notification-subscription.entity';
+import { PaymentClaim } from '../entities/payment-claim.entity';
+import { DealReview } from '../entities/deal-review.entity';
+import { ReviewAppeal } from '../entities/review-appeal.entity';
+import { FaceIdCredential } from '../entities/faceid-credential.entity';
 
 export const ALL_ENTITIES = [
   User,
@@ -19,6 +24,11 @@ export const ALL_ENTITIES = [
   DeliverableFile,
   PaymentTransaction,
   DealDispute,
+  NotificationSubscription,
+  PaymentClaim,
+  DealReview,
+  ReviewAppeal,
+  FaceIdCredential,
 ];
 
 export const ACTIVE_DB_ENGINE = 'mysql';

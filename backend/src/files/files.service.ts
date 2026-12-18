@@ -18,6 +18,11 @@ import { RealtimeGateway } from '../realtime/realtime.gateway';
 import { verifyRoomGuestTokenForDeal } from '../deals/room-security.util';
 import { BRAND_NAME, safeConstantTimeEqual } from '../common/shared.util';
 import { inspectZipArchiveBuffer } from '../common/zip-inspector.util';
+import {
+  buildGuillocheAiResistantSvg,
+  generateSmartMultiFormatPreview,
+} from './shield-preview.service';
+import { SmartNotificationService } from '../notifications/smart-notification.service';
 
 @Injectable()
 export class FilesService {
@@ -33,6 +38,7 @@ export class FilesService {
     private readonly participantRepo: Repository<RoomParticipant>,
     private readonly jwtService: JwtService,
     private readonly realtimeGateway: RealtimeGateway,
+    private readonly smartNotificationService: SmartNotificationService,
   ) {
     this.privateVaultDir = path.join(process.cwd(), 'storage', 'private-vault');
     this.publicPreviewDir = path.join(process.cwd(), 'storage', 'public-previews');
@@ -45,83 +51,6 @@ export class FilesService {
       process.env.VAULT_SIGNING_SECRET ||
       'keochuan_vault_hmac_secret_2026_anti_f12_32b'
     );
-  }
-
-  private escapeXml(str: string): string {
-    return str
-      .replace(/&/g, '&amp;')
-      .replace(/</g, '&lt;')
-      .replace(/>/g, '&gt;')
-      .replace(/"/g, '&quot;')
-      .replace(/'/g, '&apos;');
-  }
-
-  private buildBurnInWatermarkSvg(
-    width: number,
-    height: number,
-    roomCode: string,
-    paymentCode: string,
-    brandName: string,
-  ): Buffer {
-    const clippedBrand = (brandName || BRAND_NAME).slice(0, 24);
-    const safeBrand = this.escapeXml(clippedBrand);
-    const safeCode = this.escapeXml(paymentCode);
-    const fontSize = Math.max(14, Math.round(width / 38));
-    const badgeHeight = Math.max(44, Math.round(height * 0.075));
-
-    const svg = `
-      <svg width="${width}" height="${height}" xmlns="http://www.w3.org/2000/svg">
-        <defs>
-          <pattern id="wmGrid" width="560" height="230" patternUnits="userSpaceOnUse" patternTransform="rotate(-24)">
-            <text x="24" y="84" font-family="Arial, sans-serif" font-size="${fontSize}" font-weight="bold" fill="rgba(255,255,255,0.46)" stroke="rgba(20,20,19,0.45)" stroke-width="0.8">
-              ROOM #${this.escapeXml(roomCode)} — ${safeBrand}
-            </text>
-            <text x="24" y="136" font-family="Arial, sans-serif" font-size="${Math.max(12, fontSize - 2)}" font-weight="bold" fill="rgba(255,255,255,0.38)" stroke="rgba(20,20,19,0.4)" stroke-width="0.7">
-              PREVIEW COPY • VIETQR ${safeCode}
-            </text>
-          </pattern>
-        </defs>
-        <rect width="100%" height="100%" fill="url(#wmGrid)" />
-        <rect x="0" y="${height - badgeHeight}" width="${width}" height="${badgeHeight}" fill="rgba(20,20,19,0.88)" />
-        <text x="${Math.round(width / 2)}" y="${height - Math.round(badgeHeight / 2) + 5}" text-anchor="middle" font-family="Arial, sans-serif" font-size="${Math.max(12, Math.round(fontSize * 0.82))}" font-weight="bold" fill="#F8F7F4">
-          PACTVAULT PROTECTED PREVIEW — HOAN TAT THANH TOAN VIETQR DE MO KHOA TEP GOC
-        </text>
-      </svg>
-    `;
-    return Buffer.from(svg);
-  }
-
-  private async generateLockedCardPreview(
-    previewPath: string,
-    fileName: string,
-    fileSizeBytes: number,
-    sha256Hash: string,
-    roomCode: string,
-    paymentCode: string,
-  ): Promise<void> {
-    const sizeMb = (fileSizeBytes / (1024 * 1024)).toFixed(2);
-    const safeName = this.escapeXml(fileName.slice(0, 48));
-    const safeHash = sha256Hash.slice(0, 18);
-    const svg = `
-      <svg width="960" height="520" xmlns="http://www.w3.org/2000/svg">
-        <rect width="960" height="520" fill="#F8F7F4"/>
-        <rect x="36" y="36" width="888" height="448" rx="14" fill="#FFFFFF" stroke="#E6E4DF" stroke-width="1.5"/>
-        <text x="480" y="160" text-anchor="middle" font-family="Arial, sans-serif" font-size="14" font-weight="bold" letter-spacing="2" fill="#737068">
-          PACTVAULT ROOM #${this.escapeXml(roomCode)} • PRIVATE VAULT
-        </text>
-        <text x="480" y="235" text-anchor="middle" font-family="Arial, sans-serif" font-size="28" font-weight="bold" fill="#141413">
-          ${safeName}
-        </text>
-        <text x="480" y="280" text-anchor="middle" font-family="Arial, sans-serif" font-size="15" fill="#737068">
-          Dung luong: ${sizeMb} MB • SHA-256: ${safeHash}...
-        </text>
-        <rect x="230" y="340" width="500" height="50" rx="10" fill="#141413"/>
-        <text x="480" y="371" text-anchor="middle" font-family="Arial, sans-serif" font-size="14" font-weight="bold" fill="#FFFFFF">
-          MA THANH TOAN VIETQR: ${this.escapeXml(paymentCode)}
-        </text>
-      </svg>
-    `;
-    await sharp(Buffer.from(svg)).jpeg({ quality: 90 }).toFile(previewPath);
   }
 
   async uploadAndProtectFile(
@@ -174,26 +103,29 @@ export class FilesService {
         verifiedNonEmpty: uploaded.size > 0,
       };
 
-      // Trích xuất 1 ô Kính lúp 1:1 (không làm mờ) từ vùng trung tâm ảnh gốc để khách kiểm chứng độ nét thật
-      const cropW = Math.min(240, origW);
-      const cropH = Math.min(240, origH);
-      const cropLeft = Math.max(0, Math.floor((origW - cropW) / 2));
-      const cropTop = Math.max(0, Math.floor((origH - cropH) / 2));
+      // Mẫu soi nét gốc 1:1 kích thước vi mô (<= 1.5% diện tích) ở trung tâm + hỗ trợ Kính lúp động < 8% theo điểm chạm
+      const microSide = Math.max(
+        32,
+        Math.min(180, origW, origH, Math.floor(Math.sqrt(origW * origH * 0.015))),
+      );
+      const cropLeft = Math.max(0, Math.floor((origW - microSide) / 2));
+      const cropTop = Math.max(0, Math.floor((origH - microSide) / 2));
       cropSampleFileName = `${fileId}-crop1x1.jpg`;
       await sharp(uploaded.buffer)
-        .extract({ left: cropLeft, top: cropTop, width: cropW, height: cropH })
+        .extract({ left: cropLeft, top: cropTop, width: microSide, height: microSide })
         .jpeg({ quality: 92 })
         .toFile(path.join(this.publicPreviewDir, cropSampleFileName));
 
-      const targetWidth = Math.min(origW, 1024);
+      // Hạ độ phân giải tổng thể xuống tối đa 600px + phủ vân sóng Guilloché đa tần số chống AI Watermark Remover
+      const targetWidth = Math.min(origW, 600);
       const resizedBuf = await sharp(uploaded.buffer)
         .resize({ width: targetWidth, withoutEnlargement: true })
         .toBuffer();
       const resizedMeta = await sharp(resizedBuf).metadata();
       const w = resizedMeta.width || targetWidth;
-      const h = resizedMeta.height || 640;
+      const h = resizedMeta.height || 400;
 
-      const watermarkSvg = this.buildBurnInWatermarkSvg(
+      const watermarkSvg = buildGuillocheAiResistantSvg(
         w,
         h,
         deal.roomCode,
@@ -203,7 +135,7 @@ export class FilesService {
 
       await sharp(resizedBuf)
         .composite([{ input: watermarkSvg, top: 0, left: 0 }])
-        .jpeg({ quality: 75 })
+        .jpeg({ quality: 68 })
         .toFile(previewPath);
     } else {
       const isZip =
@@ -225,14 +157,17 @@ export class FilesService {
         };
       }
 
-      await this.generateLockedCardPreview(
+      const detectedRichMeta = await generateSmartMultiFormatPreview({
         previewPath,
-        uploaded.originalname,
-        uploaded.size,
+        buffer: uploaded.buffer,
+        fileName: uploaded.originalname,
+        mimeType: mime,
         sha256Hash,
-        deal.roomCode,
-        deal.paymentCode,
-      );
+        roomCode: deal.roomCode,
+        paymentCode: deal.paymentCode,
+        extraMeta: technicalMeta,
+      });
+      technicalMeta = { ...technicalMeta, ...detectedRichMeta };
     }
 
     const autoDeleteAt = new Date(Date.now() + 14 * 24 * 60 * 60 * 1000);
@@ -272,6 +207,19 @@ export class FilesService {
         fileName: entity.fileName,
       },
     );
+
+    await this.smartNotificationService.notifyCounterpart({
+      dealId: deal.id,
+      roomCode: deal.roomCode,
+      ownerUserId: deal.userId,
+      targetRole: 'CLIENT',
+      category: 'FILE_UPLOADED',
+      priority: 'CRITICAL',
+      senderName: brandName || BRAND_NAME,
+      title: `🤖 @bot [Phòng #${deal.roomCode}] Sản phẩm mới đã được bàn giao vào Két!`,
+      body: `${brandName || 'Chủ phòng'} vừa tải lên tệp "${entity.fileName}". Mời bạn vào soi nét 1:1 và nghiệm thu.`,
+      deepLinkPath: `/room/${deal.roomCode}`,
+    });
 
     return {
       id: entity.id,

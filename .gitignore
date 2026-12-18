@@ -4,6 +4,7 @@ node_modules/
 # Build & TypeScript outputs
 dist/
 .next/
+.next-dev/
 out/
 *.tsbuildinfo
 
@@ -15,7 +16,8 @@ backend/.env
 frontend/.env
 frontend/.env.local
 
-# Runtime private vault, watermarked previews & sanitized user QR storage
+# Runtime private vault, watermarked previews, VAPID keys & sanitized user QR storage
+storage/
 backend/storage/
 backend/*.sqlite
 

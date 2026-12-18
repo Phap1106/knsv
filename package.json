@@ -14,7 +14,10 @@
     "test:e2e:v3": "node tests/run-all-usecases.mjs",
     "test:e2e:v4": "node tests/run-v4-bot-and-trust-usecases.mjs",
     "test:e2e:v5": "node tests/run-v5-22jobs-realistic-suite.mjs",
-    "test:e2e": "node tests/run-all-usecases.mjs && node tests/run-v4-bot-and-trust-usecases.mjs && node tests/run-v5-22jobs-realistic-suite.mjs",
+    "test:e2e:v6": "node tests/run-v6-conflict-and-fault-usecases.mjs",
+    "test:e2e:v7": "node tests/run-v7-smart-bot-preview-sla-reviews.mjs",
+    "test:conflict": "node tests/run-v6-conflict-and-fault-usecases.mjs",
+    "test:e2e": "node tests/run-all-usecases.mjs && node tests/run-v4-bot-and-trust-usecases.mjs && node tests/run-v5-22jobs-realistic-suite.mjs && node tests/run-v6-conflict-and-fault-usecases.mjs",
     "ci:verify": "npm run check:quality && npm run check:types && npm run build && npm run test:unit"
   }
 }

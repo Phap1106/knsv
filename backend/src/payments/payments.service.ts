@@ -14,6 +14,7 @@ import { RoomMessage } from '../entities/room-message.entity';
 import { User } from '../entities/user.entity';
 import { RealtimeGateway } from '../realtime/realtime.gateway';
 import { safeConstantTimeEqual } from '../common/shared.util';
+import { SmartNotificationService } from '../notifications/smart-notification.service';
 
 export interface SePayWebhookPayload {
   id: number | string;
@@ -39,6 +40,7 @@ export class PaymentsService {
     @InjectRepository(User)
     private readonly userRepo: Repository<User>,
     private readonly realtimeGateway: RealtimeGateway,
+    private readonly smartNotificationService: SmartNotificationService,
   ) {}
 
   extractDealPaymentCode(
@@ -308,6 +310,26 @@ export class PaymentsService {
     });
   }
 
+  async processVerifiedBankApiPollMatch(params: {
+    dealId: string;
+    paymentCode: string;
+    gatewayTxId: string;
+    amount: number;
+    bankBrand: string;
+    transferContent: string;
+    rawPayload: any;
+  }) {
+    return this.processDealPaymentTransaction({
+      gateway: 'SEPAY',
+      gatewayTxId: params.gatewayTxId,
+      paymentCode: params.paymentCode,
+      amount: params.amount,
+      bankBrand: params.bankBrand,
+      transferContent: params.transferContent,
+      rawPayload: params.rawPayload,
+    });
+  }
+
   private async processDealPaymentTransaction(params: {
     gateway: 'SEPAY' | 'PAYOS';
     gatewayTxId: string;
@@ -439,6 +461,26 @@ export class PaymentsService {
           remainingAmount: txResult.remainingAmount,
         },
       );
+
+      if (txResult.unlocked && txResult.dealId) {
+        const unlockedDeal = await this.dealRepo.findOne({
+          where: { id: txResult.dealId },
+        });
+        if (unlockedDeal) {
+          await this.smartNotificationService.notifyCounterpart({
+            dealId: unlockedDeal.id,
+            roomCode: unlockedDeal.roomCode,
+            ownerUserId: unlockedDeal.userId,
+            targetRole: 'CLIENT',
+            category: 'PAYMENT_UNLOCKED',
+            priority: 'CRITICAL',
+            senderName: 'PactVault @bot',
+            title: `🎉 @bot [Phòng #${unlockedDeal.roomCode}] Đã mở khóa 100% tệp gốc!`,
+            body: `Đã xác nhận thanh toán đủ ${txResult.totalAmount.toLocaleString('vi-VN')}đ. Mời bạn vào tải tệp gốc chất lượng cao và đánh giá dịch vụ!`,
+            deepLinkPath: `/room/${unlockedDeal.roomCode}`,
+          });
+        }
+      }
     }
 
     return txResult;

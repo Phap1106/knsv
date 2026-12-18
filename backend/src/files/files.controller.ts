@@ -4,6 +4,7 @@ import {
   Get,
   Param,
   Query,
+  Body,
   Headers,
   Res,
   Req,
@@ -16,6 +17,7 @@ import {
 import { FileInterceptor } from '@nestjs/platform-express';
 import { Response } from 'express';
 import { FilesService } from './files.service';
+import { ShieldPreviewService } from './shield-preview.service';
 import { JwtAuthGuard } from '../auth/jwt-auth.guard';
 import { AuthService } from '../auth/auth.service';
 
@@ -23,6 +25,7 @@ import { AuthService } from '../auth/auth.service';
 export class FilesController {
   constructor(
     private readonly filesService: FilesService,
+    private readonly shieldPreviewService: ShieldPreviewService,
     private readonly authService: AuthService,
   ) {}
 
@@ -56,6 +59,46 @@ export class FilesController {
     res.setHeader('Content-Type', 'image/jpeg');
     res.setHeader('Cache-Control', 'public, max-age=3600');
     return res.sendFile(fullPath);
+  }
+
+  @Get('public/rooms/:roomCode/files/:fileId/shield-tiles')
+  async getScrambledShieldTiles(
+    @Param('roomCode') roomCode: string,
+    @Param('fileId') fileId: string,
+    @Req() req: any,
+    @Headers('x-room-token') roomToken?: string,
+    @Headers('authorization') authHeader?: string,
+  ) {
+    const ip =
+      (req.headers['x-forwarded-for'] as string) ||
+      req.socket?.remoteAddress ||
+      '127.0.0.1';
+    return this.shieldPreviewService.buildScrambledCanvasTiles(
+      roomCode,
+      fileId,
+      roomToken,
+      authHeader,
+      ip,
+    );
+  }
+
+  @Post('public/rooms/:roomCode/files/:fileId/loupe')
+  @HttpCode(HttpStatus.OK)
+  async inspectLoupe(
+    @Param('roomCode') roomCode: string,
+    @Param('fileId') fileId: string,
+    @Body() body: { nx: number; ny: number },
+    @Headers('x-room-token') roomToken?: string,
+    @Headers('authorization') authHeader?: string,
+  ) {
+    return this.shieldPreviewService.inspectMicroLoupePatch(
+      roomCode,
+      fileId,
+      body?.nx,
+      body?.ny,
+      roomToken,
+      authHeader,
+    );
   }
 
   @Post('public/rooms/:roomCode/files/:fileId/sign-download')

@@ -198,6 +198,17 @@ export class AuthService {
     };
   }
 
+  async issueSessionForUserId(userId: string) {
+    const user = await this.userRepo.findOne({ where: { id: userId } });
+    if (!user) {
+      throw new UnauthorizedException('Tài khoản liên kết Face ID không còn tồn tại.');
+    }
+    return {
+      accessToken: this.signToken(user),
+      user: this.sanitizeUser(user),
+    };
+  }
+
   async getProfile(userId: string) {
     const user = await this.userRepo.findOne({ where: { id: userId } });
     if (!user) {

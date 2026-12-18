@@ -26,6 +26,9 @@ CREATE TABLE IF NOT EXISTS users (
   payment_note VARCHAR(255) NULL,
   completed_deals_count INT NOT NULL DEFAULT 0,
   open_disputes_count INT NOT NULL DEFAULT 0,
+  rating_avg DECIMAL(3,2) NOT NULL DEFAULT 0.00,
+  rating_count INT NOT NULL DEFAULT 0,
+  sla_late_confirm_count INT NOT NULL DEFAULT 0,
   user_webhook_key VARCHAR(64) NOT NULL UNIQUE,
   sepay_api_token VARCHAR(191) NULL,
   created_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
@@ -190,4 +193,90 @@ CREATE TABLE IF NOT EXISTS deal_disputes (
   created_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
   INDEX idx_dispute_deal (deal_id, status),
   CONSTRAINT fk_dispute_deal FOREIGN KEY (deal_id) REFERENCES deals(id) ON DELETE CASCADE
+) ENGINE=InnoDB;
+
+
+-- 10. Bảng Đăng Ký Nhận Thông Báo @bot Trực Tiếp Trên Web/App & Điện Thoại (Web Push VAPID & In-App Bell Popup)
+CREATE TABLE IF NOT EXISTS notification_subscriptions (
+  id VARCHAR(36) PRIMARY KEY,
+  target_role VARCHAR(16) NOT NULL,
+  channel_type VARCHAR(20) NOT NULL,
+  user_id VARCHAR(36) NULL,
+  deal_id VARCHAR(36) NULL,
+  participant_key VARCHAR(64) NULL,
+  push_endpoint TEXT NULL,
+  push_p256dh VARCHAR(255) NULL,
+  push_auth VARCHAR(120) NULL,
+  is_active TINYINT(1) NOT NULL DEFAULT 1,
+  last_notified_at DATETIME NULL,
+  created_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  updated_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
+  INDEX idx_notif_user (user_id, is_active),
+  INDEX idx_notif_deal_part (deal_id, target_role, is_active)
+) ENGINE=InnoDB;
+
+-- 11. Bảng Đối Soát Thanh Toán < 15 Phút, Kiểm Định Biên Lai AI & Chế Tài SLA
+CREATE TABLE IF NOT EXISTS payment_claims (
+  id VARCHAR(36) PRIMARY KEY,
+  deal_id VARCHAR(36) NOT NULL,
+  participant_key VARCHAR(64) NOT NULL,
+  reporter_name VARCHAR(120) NOT NULL,
+  claimed_amount INT NOT NULL,
+  bank_ref_code VARCHAR(80) NULL,
+  sender_bank_name VARCHAR(80) NULL,
+  transfer_note_raw VARCHAR(255) NULL,
+  receipt_file_name VARCHAR(255) NULL,
+  receipt_sha256 VARCHAR(64) NULL,
+  forensic_verdict VARCHAR(36) NOT NULL DEFAULT 'CLEAN_OR_NONE',
+  forensic_summary TEXT NULL,
+  reconciliation_status VARCHAR(36) NOT NULL DEFAULT 'POLLING',
+  poll_attempts INT NOT NULL DEFAULT 0,
+  next_poll_at DATETIME NULL,
+  sla_deadline_at DATETIME NOT NULL,
+  sla_penalty_applied TINYINT(1) NOT NULL DEFAULT 0,
+  matched_gateway_tx_id VARCHAR(120) NULL,
+  resolved_at DATETIME NULL,
+  created_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  updated_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
+  INDEX idx_claim_deal_status (deal_id, reconciliation_status),
+  INDEX idx_claim_receipt_hash (receipt_sha256)
+) ENGINE=InnoDB;
+
+-- 12. Bảng Đánh Giá 1-5 Sao Chuẩn Shopee/Grab Sau Khi Hoàn Tất Đơn Hàng
+CREATE TABLE IF NOT EXISTS deal_reviews (
+  id VARCHAR(36) PRIMARY KEY,
+  deal_id VARCHAR(36) NOT NULL UNIQUE,
+  room_code VARCHAR(16) NOT NULL,
+  freelancer_user_id VARCHAR(36) NOT NULL,
+  participant_key VARCHAR(64) NOT NULL,
+  reviewer_name VARCHAR(120) NOT NULL,
+  star_rating INT NOT NULL,
+  quick_tags_json TEXT NULL,
+  comment_text TEXT NOT NULL,
+  image_urls_json TEXT NULL,
+  verified_on_time TINYINT(1) NOT NULL DEFAULT 1,
+  verified_completed_deliverables TINYINT(1) NOT NULL DEFAULT 1,
+  owner_reply_text TEXT NULL,
+  review_status VARCHAR(36) NOT NULL DEFAULT 'PUBLISHED',
+  system_verification_note VARCHAR(500) NULL,
+  created_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  updated_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
+  INDEX idx_reviews_freelancer (freelancer_user_id, review_status)
+) ENGINE=InnoDB;
+
+-- 13. Bảng Kháng Cáo Đánh Giá & Phiên Chatbot Trọng Tài @bot AI Trung Thực
+CREATE TABLE IF NOT EXISTS review_appeals (
+  id VARCHAR(36) PRIMARY KEY,
+  review_id VARCHAR(36) NOT NULL UNIQUE,
+  deal_id VARCHAR(36) NOT NULL,
+  freelancer_user_id VARCHAR(36) NOT NULL,
+  appeal_reason TEXT NOT NULL,
+  chat_transcript_json TEXT NOT NULL,
+  immutable_facts_json TEXT NOT NULL,
+  arbitration_status VARCHAR(32) NOT NULL DEFAULT 'CHATTING',
+  bot_verdict_summary TEXT NULL,
+  resolved_at DATETIME NULL,
+  created_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  updated_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
+  INDEX idx_appeals_freelancer (freelancer_user_id, arbitration_status)
 ) ENGINE=InnoDB;

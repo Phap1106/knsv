@@ -31,6 +31,15 @@ export class RoomMessage {
   @Column({ name: 'addon_scope_request_id', type: 'varchar', length: 36, nullable: true })
   addonScopeRequestId: string;
 
+  @Column({ name: 'attachment_url', type: 'varchar', length: 300, nullable: true })
+  attachmentUrl: string | null;
+
+  @Column({ name: 'reply_to_message_id', type: 'varchar', length: 36, nullable: true })
+  replyToMessageId: string | null;
+
+  @Column({ name: 'bot_trigger_mode', type: 'varchar', length: 24, nullable: true })
+  botTriggerMode: 'MENTION' | 'REPLY' | 'AUTO' | 'PROACTIVE' | null;
+
   @CreateDateColumn({ name: 'created_at' })
   createdAt: Date;
 

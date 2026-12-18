@@ -75,6 +75,25 @@ export class User {
   @Column({ name: 'open_disputes_count', type: 'int', default: 0 })
   openDisputesCount: number;
 
+  @Column({
+    name: 'rating_avg',
+    type: 'decimal',
+    precision: 3,
+    scale: 2,
+    default: 0,
+    transformer: {
+      to: (val: number) => Number(val || 0),
+      from: (val: string | number) => Number(val || 0),
+    },
+  })
+  ratingAvg: number;
+
+  @Column({ name: 'rating_count', type: 'int', default: 0 })
+  ratingCount: number;
+
+  @Column({ name: 'sla_late_confirm_count', type: 'int', default: 0 })
+  slaLateConfirmCount: number;
+
   @Column({ name: 'user_webhook_key', type: 'varchar', length: 64, unique: true })
   userWebhookKey: string;
 
