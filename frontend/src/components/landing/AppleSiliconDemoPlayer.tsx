@@ -12,7 +12,15 @@ import { useLandingI18n } from './i18n/LandingI18nContext';
 
 export type DemoVoiceLang = 'vi' | 'en';
 
-const CHAPTER_STARTS = [0, 7.35, 15.6, 23.75, 31.9];
+const CHAPTER_STARTS_BY_LANG: Record<DemoVoiceLang, number[]> = {
+  vi: [0, 9.79, 20.46, 30.62, 41.07],
+  en: [0, 11.7, 25.26, 36.67, 46.85],
+};
+
+const DEFAULT_DURATION_BY_LANG: Record<DemoVoiceLang, number> = {
+  vi: 54.23,
+  en: 62.02,
+};
 
 const VIDEO_SOURCES: Record<DemoVoiceLang, string> = {
   vi: '/demos/pactvault-demo-vi.mp4',
@@ -42,7 +50,8 @@ export default function AppleSiliconDemoPlayer() {
   const [playing, setPlaying] = useState(true);
   const [muted, setMuted] = useState(true);
   const [currentTime, setCurrentTime] = useState(0);
-  const [duration, setDuration] = useState(41.8);
+  const [duration, setDuration] = useState(DEFAULT_DURATION_BY_LANG.vi);
+  const chapterStarts = CHAPTER_STARTS_BY_LANG[voiceLang];
 
   // Follow page language initially until user explicitly chooses a voiceover language
   useEffect(() => {
@@ -96,7 +105,7 @@ export default function AppleSiliconDemoPlayer() {
     };
   }, []);
 
-  const activeChapter = CHAPTER_STARTS.reduce(
+  const activeChapter = chapterStarts.reduce(
     (acc, start, idx) => (currentTime >= start - 0.15 ? idx : acc),
     0,
   );
@@ -129,7 +138,10 @@ export default function AppleSiliconDemoPlayer() {
     if (pendingSeekRef.current) {
       const { time, unmute } = pendingSeekRef.current;
       pendingSeekRef.current = null;
-      vid.currentTime = Math.min(time, Math.max(0, (vid.duration || 41.8) - 0.5));
+      vid.currentTime = Math.min(
+        time,
+        Math.max(0, (vid.duration || DEFAULT_DURATION_BY_LANG[voiceLang]) - 0.5),
+      );
       if (unmute) {
         vid.muted = false;
         setMuted(false);
@@ -142,7 +154,9 @@ export default function AppleSiliconDemoPlayer() {
     const vid = videoRef.current;
     if (!vid) return;
     userManuallyPausedRef.current = false;
-    if (vid.currentTime > 36) vid.currentTime = 0;
+    if (vid.currentTime > (vid.duration || DEFAULT_DURATION_BY_LANG[voiceLang]) - 4) {
+      vid.currentTime = 0;
+    }
     vid.muted = false;
     setMuted(false);
     vid.play().catch(() => {});
@@ -174,7 +188,8 @@ export default function AppleSiliconDemoPlayer() {
   const jumpToChapter = (idx: number) => {
     const vid = videoRef.current;
     if (!vid) return;
-    vid.currentTime = CHAPTER_STARTS[idx] || 0;
+    userManuallyPausedRef.current = false;
+    vid.currentTime = chapterStarts[idx] || 0;
     setCurrentTime(vid.currentTime);
     vid.play().catch(() => {});
   };
