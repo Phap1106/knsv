@@ -1,16 +1,16 @@
-# 📘 KẾ HOẠCH DỰ ÁN KHỞI NGHIỆP SINH VIÊN: KÈOCHUẨN AI
+# 📘 KẾ HOẠCH DỰ ÁN KHỞI NGHIỆP SINH VIÊN: PACTVAULT
 
 ---
 
 ## 1. Tóm Tắt Điều Hành (Executive Summary)
 
-- **Tên dự án:** **KèoChuẩn AI** *(Tên tiếng Anh phụ trợ khi thi quốc tế: DealLock AI)*
+- **Tên dự án:** **PactVault** *(Nền tảng Phòng Giao Dịch Đôi & Két Bàn Giao VietQR Tự Động)*
 - **Lĩnh vực:** Phần mềm dịch vụ ứng dụng Trí tuệ nhân tạo (AI Micro-SaaS) hỗ trợ Kinh tế Sáng tạo & Lao động Tự do (Creator & Gig Economy).
-- **Vấn đề cốt lõi:** Hơn **80% người làm nghề tự do, sinh viên làm thêm và studio nhỏ tại Việt Nam** (thiết kế đồ họa, dựng video TikTok/Reels, chụp ảnh kỷ yếu/cưới, lập trình web, viết content, vẽ kiến trúc...) nhận việc qua tin nhắn Zalo/Facebook bằng thỏa thuận miệng vì ngại đưa hợp đồng dài dòng sợ mất lòng khách. Hậu quả là họ thường xuyên mất **20%–35% công sức không công** vì khách đòi *"sửa thêm một tí"* vô tận (*Scope Creep*), và đối mặt với rủi ro bị ngâm tiền hoặc quỵt tiền sau khi gửi link Google Drive bàn giao sản phẩm.
-- **Giải pháp:** `KèoChuẩn AI` gói trọn quy trình bảo vệ người làm nghề chỉ trong **3 bước siêu tốc**:
-  1. **Chốt Kèo 30 Giây:** Dán đoạn chat yêu cầu của khách -> AI tự bóc tách thành **Thẻ Thỏa Thuận 1 trang thân thiện** để khách bấm xác nhận trên điện thoại.
-  2. **AI Đỡ Lời Chống Sửa Chùa:** Dán tin nhắn khách đòi làm thêm -> AI đối chiếu thỏa thuận gốc, soạn sẵn câu trả lời lễ phép đúng văn hóa Việt kèm nút duyệt phụ phí phát sinh.
-  3. **Giao File Thu Tiền Tức Thì Qua VietQR:** Tự động đốt cứng lớp bảo vệ (Watermark/Preview) lên ảnh/video/file thiết kế -> Khách quét VietQR chuyển tiền thẳng vào tài khoản ngân hàng của người làm -> **3 giây sau hệ thống tự mở khóa file gốc (0% phí hoa hồng)**.
+- **Vấn đề cốt lõi:** Hơn **80% người làm nghề tự do, sinh viên làm thêm và studio nhỏ tại Việt Nam** (thiết kế đồ họa, dựng video TikTok/Reels, nhiếp ảnh sự kiện, lập trình web, sản xuất nội dung, thiết kế kiến trúc...) xác lập công việc qua tin nhắn nhanh mà thiếu văn bản thỏa thuận chuẩn hóa. Hệ quả là họ thường mất **20%–35% thời gian cho các yêu cầu phát sinh ngoài phạm vi cam kết** (*Scope Creep*), đồng thời đối mặt với rủi ro chậm thanh toán hoặc thất thoát công nợ sau khi gửi đường dẫn bàn giao tệp gốc.
+- **Giải pháp:** `PactVault` chuẩn hóa toàn bộ quy trình bảo vệ hai chiều trong **3 giai đoạn cốt lõi**:
+  1. **Khởi Tạo Hợp Đồng Điện Tử Trong 30 Giây:** Dán nội dung trao đổi yêu cầu -> AI tự động trích xuất thành **Hợp đồng điện tử niêm phong SHA-256** để khách hàng xác nhận trực tiếp trên trình duyệt di động.
+  2. **Trợ Lý `@bot` Quản Trị Phạm Vi & Phụ Lục:** Khi phát sinh yêu cầu mới trong khung trò chuyện -> AI đối chiếu điều khoản gốc, tự động khởi tạo Thẻ Báo Giá Phụ Lục minh bạch (`v2.0+`) để hai bên thống nhất trước khi thực hiện.
+  3. **Két Bàn Giao Bảo Vệ Tệp Gốc & Đối Soát VietQR Tức Thì:** Tự động đóng dấu bảo vệ (Burn-in Watermark) lên bản xem trước kèm mẫu soi nét 1:1 -> Khách hàng nghiệm thu và quét VietQR chuyển khoản trực tiếp vào tài khoản ngân hàng của người thực hiện -> **3 giây sau hệ thống tự động mở khóa tệp gốc (0% phí hoa hồng nền tảng)**.
 
 ---
 
@@ -21,95 +21,94 @@
 - **SAM (Thị trường khả dụng):** ~1,2 triệu Freelancer số, Designer, Video Editor, Photographer (kỷ yếu, sự kiện, sản phẩm), Web Developer và Content Creator thường xuyên bàn giao sản phẩm số qua Internet và nhận thanh toán chuyển khoản VietQR.
 - **SOM (Thị trường mục tiêu 12 tháng đầu):** Tiếp cận **15.000 người dùng đăng ký** (tập trung vào sinh viên khối Thiết kế - Truyền thông - CNTT - Kiến trúc và cộng đồng Freelancer trên Threads/Facebook), chuyển đổi **1.000 – 1.500 thuê bao trả phí** (~80 – 130 triệu VNĐ doanh thu đều đặn/tháng).
 
-### 2.2. 3 Nhóm khách hàng "Khát sản phẩm nhất" (Dễ chốt đơn đầu tiên)
-1. **Video Editor & Graphic Designer tự do (Dựng clip TikTok/Reels, thiết kế bộ nhận diện/banner):** Nạn nhân số 1 của câu nói *"Em sửa giúp anh thêm tí chỗ này nhanh mà"* lặp lại 15 lần cho một sản phẩm 500.000đ.
-2. **Thợ Chụp Ảnh / Studio Nhỏ (Chụp ảnh kỷ yếu sinh viên, lookbook shop thời trang, ảnh cưới/sự kiện):** Thường bị khách tải ảnh preview về đăng mạng rồi chậm thanh toán khoản tiền còn lại hàng tháng trời.
-3. **Sinh viên CNTT / Freelance Web & App Developer / Kiến trúc - Nội thất:** Cần chia mốc thanh toán (Cọc 30% – Demo 40% – Bàn giao file gốc/source 30%) minh bạch mà không bị các sàn freelance cắt mất 20% doanh thu.
+### 2.2. 3 Phân khúc Khách hàng Trọng tâm (Nhu cầu cấp thiết nhất)
+1. **Video Editor & Graphic Designer tự do (Sản xuất TVC TikTok/Reels, thiết kế nhận diện thương hiệu):** Thường xuyên gặp tình trạng phát sinh nhiều lượt chỉnh sửa ngoài phạm vi báo giá ban đầu.
+2. **Nhiếp Ảnh Gia & Studio Sáng Tạo (Nhiếp ảnh thương mại, lookbook thời trang, sự kiện):** Cần giải pháp hiển thị bản xem trước chuyên nghiệp, bảo vệ tệp ảnh gốc độ phân giải cao cho đến khi hoàn tất đối soát thanh toán.
+3. **Sinh viên CNTT / Freelance Web & App Developer / Thiết kế Kiến trúc - Nội thất:** Cần phân chia cột mốc nghiệm thu (Đặt cọc 30% – Bàn giao bản xem trước 40% – Tất toán mở khóa mã nguồn/hồ sơ gốc 30%) minh bạch mà không mất 15%–20% phí trung gian trên các sàn quốc tế.
 
 ---
 
-## 3. Phân Tích Cạnh Tranh & Lợi Thế Độc Quyền (USP)
+## 3. Phân Tích Cạnh Tranh & Lợi Thế Cốt Lõi (USP)
 
-Khi Ban Giám Khảo hỏi: *"Trên thị trường người ta đang dùng Google Drive, sàn Freelance hoặc Hợp đồng điện tử rồi, tại sao họ phải dùng `KèoChuẩn AI`?"*, bảng định vị dưới đây chỉ rõ khoảng trống thị trường chưa ai lấp đầy tại Việt Nam:
+Khi Hội đồng Giám khảo đặt câu hỏi: *"Trên thị trường đã có Google Drive, sàn Freelance và Hợp đồng điện tử B2B, vì sao người dùng lựa chọn `PactVault`?"*, bảng định vị dưới đây thể hiện rõ khoảng trống thị trường tại Việt Nam:
 
-| Tiêu chí so sánh | Google Drive + Chat Zalo<br/>*(Thủ công)* | Sàn Freelance<br/>*(Upwork, Fiverr, vLance)* | Hợp đồng điện tử B2B<br/>*(FPT.eContract, DocuSign)* | **`KèoChuẩn AI`**<br/>*(Giải pháp của nhóm)* |
+| Tiêu chí so sánh | Google Drive + Chat<br/>*(Thủ công)* | Sàn Freelance<br/>*(Upwork, Fiverr, vLance)* | Hợp đồng điện tử B2B<br/>*(FPT.eContract, DocuSign)* | **`PactVault`**<br/>*(Giải pháp đề xuất)* |
 | :--- | :---: | :---: | :---: | :---: |
-| **Mức phí cắt trên mỗi đơn hàng** | 0% | **Rất cao (10% – 20%)** | Mua gói doanh nghiệp lớn | **0% hoa hồng**<br/>*(Chỉ thu thuê bao nhỏ 69k/tháng)* |
-| **Tốc độ tiền về túi người làm** | Hên xui (dễ bị khách ngâm nợ) | Bị sàn giam tiền 7 – 14 ngày | Không tích hợp giao file mở khóa | **3 giây**<br/>*(VietQR chảy thẳng vào TK cá nhân)* |
-| **Trải nghiệm của Khách hàng thuê** | Dễ nhưng mập mờ, dễ cãi vã | Bắt khách tạo tài khoản sàn phức tạp | Cứng nhắc, cần chữ ký số rườm rà | **Mở link Zalo bấm 1 chạm**, văn minh & nhẹ nhàng |
-| **AI chống khách đòi sửa miễn phí** | ❌ Không có | ❌ Không có | ❌ Không có | ✅ **AI đối chiếu kèo & soạn lời từ chối khéo + tạo link phụ phí** |
-| **Khóa bảo vệ file gốc tự mở khi trả tiền** | ❌ Gửi link là mất quyền kiểm soát | Thủ công qua hệ thống chat sàn | ❌ Không có | ✅ **Tự động Burn-in Watermark & mở khóa Real-time qua VietQR** |
+| **Mức phí hoa hồng trên mỗi dự án** | 0% | **Cao (10% – 20%)** | Chi phí gói doanh nghiệp cao | **0% hoa hồng**<br/>*(Mô hình SaaS 69.000đ/tháng)* |
+| **Tốc độ thanh toán về tài khoản** | Phụ thuộc đối soát thủ công | Giữ tiền trung gian 7 – 14 ngày | Không tích hợp bàn giao tệp | **< 3 giây**<br/>*(VietQR chuyển thẳng về TK cá nhân)* |
+| **Trải nghiệm của Khách hàng** | Thiếu văn bản chuẩn, dễ phát sinh tranh chấp | Yêu cầu đăng ký tài khoản phức tạp | Quy trình ký số nhiều bước | **Mở link nhập mã PIN / Face ID**, tinh gọn trên di động |
+| **AI quản trị phạm vi & phụ lục** | ❌ Không hỗ trợ | ❌ Không hỗ trợ | ❌ Không hỗ trợ | ✅ **Trợ lý `@bot` đối chiếu hợp đồng & lập phụ lục `v2.0+`** |
+| **Két bảo vệ tệp gốc mở khóa tự động** | ❌ Gửi link là mất quyền kiểm soát tệp | Thủ công qua khung chat sàn | ❌ Không hỗ trợ | ✅ **Đóng dấu Burn-in Watermark, soi nét 1:1 & mở khóa VietQR** |
 
 ---
 
-## 4. Thiết Kế An Toàn Pháp Lý & Quản Trị Rủi Ro Tuyệt Đối ("Vùng Xanh 100%")
+## 4. Thiết Kế Tuân Thủ Pháp Lý & Quản Trị Rủi Ro Toàn Diện
 
-Dự án được thiết kế kiến trúc **Zero-Legal-Trap** giúp nhóm sinh viên vận hành thương mại hóa an toàn tuyệt đối:
+Dự án được xây dựng theo kiến trúc tuân thủ chặt chẽ quy định pháp luật hiện hành tại Việt Nam:
 
-1. **KHÔNG giữ tiền hộ khách hàng (Không vướng giấy phép Trung gian thanh toán / Ví điện tử):**
-   - Khác với mô hình ký quỹ (Escrow) thu tiền về tài khoản công ty rồi mới chia lại (đòi hỏi giấy phép Trung gian thanh toán của Ngân hàng Nhà nước và vốn điều lệ hàng chục tỷ đồng), `KèoChuẩn AI` sử dụng mô hình **Direct-to-Bank VietQR + Webhook (qua SePay / PayOS)**.
-   - Mã VietQR trên trang bàn giao chính là **tài khoản ngân hàng của chính Freelancer**. Tiền đi trực tiếp từ Ngân hàng Khách hàng -> Ngân hàng Freelancer. Hệ thống `KèoChuẩn AI` chỉ đọc tín hiệu thông báo biến động giao dịch hợp lệ để mở khóa file tự động -> **An toàn pháp lý tài chính 100%**.
-2. **Giá trị ghi nhận thỏa thuận dân sự hợp pháp:**
-   - Theo **Bộ luật Dân sự 2015** và **Luật Giao dịch điện tử 2023**, thông điệp dữ liệu điện tử ghi nhận rõ phạm vi công việc, chi phí, số lần chỉnh sửa và hành vi xác nhận kèm lịch sử thanh toán chuyển khoản là chứng cứ giao dịch dân sự hợp lệ giúp bảo vệ quyền lợi hai bên khi đối chiếu.
-3. **Không dùng OCR chữ viết tay – Không liên quan Y tế – Không quét bảo mật hệ thống ngoài:**
-   - 100% dữ liệu đầu vào là văn bản số người dùng chủ động dán vào và tệp sản phẩm chính chủ của freelancer tải lên.
-   - AI chỉ đóng vai trò **gợi ý bản nháp** Thẻ Chốt Kèo và **gợi ý câu trả lời khéo léo**; chính người dùng là người kiểm tra và bấm xác nhận gửi đi -> **0% rủi ro AI tự ý phát ngôn sai làm hỏng giao dịch**.
-4. **Tuân thủ Luật Bảo vệ dữ liệu cá nhân 2025 (Tối giản dữ liệu & Tự hủy file):**
-   - Không thu thập CCCD, địa chỉ nhà hay thông tin nhạy cảm.
-   - Các tệp bàn giao trong kho lưu trữ tạm thời (`Private Vault`) tự động xóa sạch sau **14–30 ngày** kể từ khi hoàn tất giao dịch để vừa tiết kiệm 90% chi phí lưu trữ Cloud, vừa đảm bảo không tích trữ tài sản sở hữu trí tuệ của khách hàng lâu dài trên máy chủ.
+1. **Không giữ tiền trung gian (Tuân thủ quy định về Dịch vụ Trung gian Thanh toán):**
+   - Khác với mô hình ký quỹ (Escrow) thu hộ tiền về tài khoản nền tảng, `PactVault` áp dụng kiến trúc **Direct-to-Bank VietQR + Webhook đối soát (SePay)**.
+   - Mã VietQR trên cổng bàn giao được sinh trực tiếp từ **tài khoản ngân hàng chính chủ của Freelancer/Studio**. Dòng tiền luân chuyển trực tiếp từ Ngân hàng Khách hàng sang Ngân hàng Người thực hiện; `PactVault` chỉ xử lý tín hiệu xác nhận giao dịch để mở khóa tệp tự động.
+2. **Giá trị pháp lý của thông điệp dữ liệu dân sự:**
+   - Tuân thủ **Bộ luật Dân sự 2015** và **Luật Giao dịch điện tử 2023**: toàn bộ phạm vi công việc, chi phí, số lượt chỉnh sửa, lịch sử phụ lục và chữ ký băm `SHA-256` được lưu vết minh bạch, làm cơ sở đối chiếu rõ ràng cho cả hai bên.
+3. **Kiểm soát an toàn Trí tuệ nhân tạo (Human-in-the-Loop):**
+   - 100% dữ liệu đầu vào do người dùng chủ động cung cấp trong phạm vi phòng giao dịch.
+   - AI chỉ đóng vai trò **trích xuất dự thảo hợp đồng** và **gợi ý phiếu yêu cầu phụ lục**; Freelancer và Khách hàng là người trực tiếp phê duyệt mức phí và xác nhận điều khoản -> đảm bảo độ chính xác nghiệp vụ 100%.
+4. **Tuân thủ quy định Bảo vệ Dữ liệu Cá nhân:**
+   - Không yêu cầu thu thập CCCD hay dữ liệu sinh trắc học thô (tính năng mở nhanh Face ID sử dụng chuẩn `W3C WebAuthn Passkey` lưu khóa công khai).
+   - Loại bỏ toàn bộ siêu dữ liệu nhạy cảm (`EXIF/GPS`) trên ảnh mã QR tải lên và tự động dọn dẹp kho lưu trữ tạm thời sau khi dự án hoàn tất theo chu kỳ cấu hình.
 
 ---
 
 ## 5. Mô Hình Kinh Doanh, Định Giá & Hiệu Quả Tài Chính (Unit Economics)
 
-### 5.1. Bảng giá 3 tầng (Tối ưu đúng túi tiền người trẻ Việt Nam)
+### 5.1. Biểu phí thuê bao SaaS 3 cấp độ
 
-| Gói cước | Giá bán | Quyền lợi | Vai trò trong phễu |
+| Gói dịch vụ | Mức phí | Quyền lợi cốt lõi | Vai trò tăng trưởng |
 | :--- | :--- | :--- | :--- |
-| **Gói Khởi Đầu (Free)** | **0đ** | - Tối đa **3 Kèo / tháng**.<br/>- Đầy đủ tính năng AI Chốt Kèo 30s + 5 lượt AI Đỡ Lời.<br/>- Giao file khóa Watermark tối đa 100MB/kèo (có dòng chữ nhỏ *"Giao dịch bảo vệ bởi KèoChuẩn AI"* tạo hiệu ứng lan truyền miễn phí). | Kéo sinh viên & freelancer dùng thử không rào cản; mỗi khách hàng của họ nhìn thấy trang bàn giao lại biết tới thương hiệu. |
-| **Gói Nghề Tự Do (Pro)** | **69.000đ / tháng**<br/>*(hoặc 590.000đ/năm)* | - **Không giới hạn** số Kèo & số lượt AI Đỡ Lời chống sửa chùa.<br/>- Dung lượng file bàn giao tới **2GB/kèo** (hỗ trợ Video Full HD/4K, bộ ảnh RAW/ZIP).<br/>- Kết nối Webhook VietQR tự mở khóa file tức thì trong 3 giây.<br/>- Gắn Logo & màu thương hiệu cá nhân lên trang bàn giao. | **Nguồn thu chủ lực (MRR)** — Chỉ cần cứu được 1 lần khách đòi sửa miễn phí là lời gấp 5 lần tiền thuê bao tháng! |
-| **Gói Team / Studio** | **199.000đ / tháng** | - Quản lý làm việc nhóm **3 – 5 thành viên** (Studio ảnh kỷ yếu/cưới, Agency dựng clip/thiết kế nhỏ).<br/>- Dung lượng tới **10GB/kèo**, chia nhiều cột mốc thanh toán (Cọc -> Bản nháp -> Bản cuối).<br/>- Thống kê doanh thu & công nợ khách hàng theo tháng. | Mở rộng doanh thu B2B trên các đội nhóm sáng tạo nhỏ. |
+| **Gói Khởi Đầu (Starter)** | **0đ** | - Tối đa **02 Phòng giao dịch miễn phí**.<br/>- Trải nghiệm đầy đủ AI trích xuất Brief + **05 lượt trợ lý `@bot`**.<br/>- Bàn giao tệp đóng dấu Watermark, soi nét 1:1 & kiểm định `.ZIP`. | Giúp sinh viên & freelancer trải nghiệm thực tế không rào cản; lan tỏa thương hiệu tự nhiên qua mỗi đường dẫn gửi khách hàng. |
+| **Gói Chuyên Nghiệp (Pro)** | **69.000đ / tháng**<br/>*(hoặc 590.000đ/năm)* | - **Không giới hạn** số phòng giao dịch & số lượt trợ lý `@bot` quản trị phạm vi.<br/>- Dung lượng tệp bàn giao tới **2GB/phòng** (Video Full HD/4K, bộ ảnh RAW/ZIP).<br/>- Kết nối Webhook VietQR tự động mở khóa tệp trong 3 giây.<br/>- Tối đa 20 thiết bị tham gia / phòng. | **Nguồn doanh thu định kỳ chủ lực (MRR)** — Chi phí hợp lý, mang lại hiệu quả thu hồi doanh thu rõ rệt ngay từ phụ lục phát sinh đầu tiên. |
+| **Gói Doanh Nghiệp Nhỏ (Studio)** | **199.000đ / tháng** | - Dành cho đội nhóm thiết kế, Production House & Agency quy mô 3 – 10 thành viên.<br/>- Dung lượng lưu trữ tới **10GB/phòng**, tối đa 50 thành viên tham gia / phòng.<br/>- Báo cáo tổng hợp doanh thu, tiến độ và công nợ toàn studio. | Mở rộng doanh thu phân khúc B2B trên các tổ chức sáng tạo chuyên nghiệp. |
 
-### 5.2. Tính toán Chi phí trên 1 Khách hàng trả phí (Unit Economics siêu lãi)
-Với 1 người dùng gói **Pro (69.000đ/tháng)** trung bình thực hiện 15 kèo/tháng:
-- **Chi phí AI API** (Gemini 2.5 Flash / GPT-4o-mini: ~30 lần gọi tách kèo & soạn tin nhắn đỡ lời): **~600 VNĐ / tháng**.
-- **Chi phí Lưu trữ & Băng thông tạm thời** (Cloudflare R2 — miễn phí 100% phí băng thông tải xuống Egress Fee!, file tự xóa sau 14 ngày): **~2.500 VNĐ / tháng**.
-- **Chi phí Hạ tầng VPS Backend + MySQL phân bổ:** **~1.500 VNĐ / tháng**.
-- 👉 **Tổng giá vốn (COGS) / 1 user Pro:** **~4.600 VNĐ / tháng**.
-- 👉 **Lãi gộp (Gross Margin):** **64.400 VNĐ / user (~93% biên lợi nhuận gộp!)**.
-- **Điểm hòa vốn (Break-even):** Chỉ cần **15 khách hàng trả phí đầu tiên (~1.035.000đ/tháng)** là đủ nuôi toàn bộ chi phí VPS, tên miền và AI API của cả dự án!
-
----
-
-## 6. Chiến Lược Go-To-Market (Kiếm 500 User Thật Trước Ngày Chung Kết Đi Thi)
-
-1. **Đánh chiếm "Sân nhà Đại học" (Tuần 1–2 sau khi xong MVP):**
-   - Kết nối trực tiếp các CLB Nhiếp ảnh (chụp kỷ yếu), CLB Truyền thông / Thiết kế, Khoa Mỹ thuật Công nghiệp, Khoa Kiến trúc và Khoa CNTT ngay trong trường và các trường lân cận.
-   - Tặng **3 tháng Pro miễn phí cho 50 bạn sinh viên làm freelance năng nổ nhất** để đổi lấy phản hồi thực tế và số liệu giao dịch thật đưa vào hồ sơ dự thi.
-2. **Chiến dịch Viral trên Threads & TikTok (Tuần 3–4):**
-   - Cộng đồng Designer, Editor, Photographer Việt Nam hoạt động cực mạnh trên **Threads** với hàng trăm bài than thở mỗi ngày về chuyện *"khách sửa lần thứ 18: quay lại bản đầu tiên nhé em"* hoặc *"gửi ảnh xong khách block Zalo"*.
-   - Đăng chuỗi video ngắn 30 giây quay màn hình thực tế: *"Cách mình để AI từ chối khách đòi sửa lần thứ 5 cực lịch sự mà khách vui vẻ chuyển thêm 200k qua VietQR trong 10 giây"*.
-3. **Vòng lặp tự lan truyền (Built-in Viral Loop):**
-   - Cứ 1 Freelancer dùng `KèoChuẩn AI` gửi link bàn giao cho 5 Khách hàng (Chủ shop, Marketer, Agency khác) -> Có thêm 5 người trải nghiệm sự chuyên nghiệp của cổng quét VietQR mở khóa file và tiếp tục giới thiệu cho đội ngũ của họ.
+### 5.2. Phân tích Chi phí Đơn vị trên 1 Thuê bao Trả phí (Unit Economics)
+Với 1 khách hàng gói **Pro (69.000đ/tháng)** trung bình vận hành 15 phòng giao dịch/tháng:
+- **Chi phí AI API** (Google Gemini Flash: ~30 lượt trích xuất hợp đồng & phân tích phụ lục): **~600 VNĐ / tháng**.
+- **Chi phí Lưu trữ & Băng thông đối tượng** (Cloudflare R2 — miễn phí băng thông tải xuống Egress, lưu trữ theo chu kỳ dự án): **~2.500 VNĐ / tháng**.
+- **Chi phí Hạ tầng Máy chủ Backend + MySQL phân bổ:** **~1.500 VNĐ / tháng**.
+- 👉 **Tổng giá vốn hàng bán (COGS) / 1 thuê bao Pro:** **~4.600 VNĐ / tháng**.
+- 👉 **Lợi nhuận gộp (Gross Margin):** **64.400 VNĐ / thuê bao (~93% biên lợi nhuận gộp)**.
+- **Điểm hòa vốn vận hành (Break-even):** Chỉ cần **15 thuê bao trả phí đầu tiên (~1.035.000đ/tháng)** để trang trải toàn bộ chi phí hạ tầng máy chủ, tên miền và dịch vụ AI.
 
 ---
 
-## 7. Kịch Bản Thuyết Trình 5 Phút & Màn Live Demo "Hạ Gục" Ban Giám Khảo
+## 6. Chiến Lược Tiếp Cận Thị Trường (Go-To-Market)
 
-### Cấu trúc bài Pitch 5 phút chuẩn cuộc thi Khởi nghiệp:
-- **0:00 – 0:45 (Câu chuyện chạm cảm xúc):** Chiếu 3 ảnh chụp màn hình có thật trên mạng xã hội Việt Nam về cảnh sinh viên thức trắng đêm dựng video/chụp ảnh kỷ yếu bị khách bắt sửa 15 lần không trả thêm tiền rồi bùng luôn tiền cọc. Nêu con số 80% lao động tự do gặp *Scope Creep*.
-- **0:45 – 1:30 (Giải pháp 3 Bước):** Giới thiệu `KèoChuẩn AI` bằng đúng 3 icon trực quan: **Chốt Kèo 30s -> AI Đỡ Lời Lịch Sự -> Giao File Tự Mở Khóa VietQR (0% phí hoa hồng, không giữ tiền hộ)**.
-- **1:30 – 3:15 (MÀN LIVE DEMO TRỰC TIẾP VỚI GIÁM KHẢO — ĐỈNH CAO BÀI THI):**
-  - Đưa 1 mã QR dẫn tới trang dự án mẫu trên màn hình máy chiếu và mời **1 vị Giám khảo** quét bằng điện thoại của chính Giám khảo (đóng vai Khách hàng).
-  - Trên máy tính nhóm thi, dán câu chat *"Em sửa thêm giúp anh 2 tấm banner mới miễn phí nhé"* -> Trong 2 giây AI bật cảnh báo vượt thỏa thuận và xuất ra đoạn tin nhắn tiếng Việt cực kỳ khéo léo kèm phụ lục `+2.000đ` (giá demo sân khấu).
-  - Trên điện thoại của Giám khảo hiện bức ảnh thiết kế đang bị đóng dấu Watermark chìm bảo vệ kèm mã **VietQR 2.000đ**. Mời Giám khảo mở App Ngân hàng quét chuyển 2.000đ thật -> **"Ting!"** — Chỉ 2 giây sau, trước mắt cả hội trường, lớp khóa trên màn hình biến mất và file gốc chất lượng cao tự động mở khóa tải về!
-- **3:15 – 4:15 (So sánh thị trường & Mô hình kiếm tiền):** Chiếu bảng so sánh với Google Drive / Upwork / eContract và công bố biên lợi nhuận gộp 93% với gói 69.000đ/tháng + số liệu người dùng thực tế nhóm đã thu hút được.
-- **4:15 – 5:00 (Tầm nhìn & Tác động xã hội):** Xây dựng văn hóa giao dịch số văn minh, bảo vệ sức lao động sáng tạo cho hàng triệu thanh niên và sinh viên Việt Nam.
+1. **Triển khai tại Hệ sinh thái Đại học (Giai đoạn 1):**
+   - Hợp tác trực tiếp với các CLB Truyền thông, Thiết kế, Nhiếp ảnh, Khoa Mỹ thuật Công nghiệp, Khoa Kiến trúc và Khoa CNTT tại các trường đại học.
+   - Tài trợ **gói Pro 3 tháng cho 50 sinh viên làm nghề tự do tiêu biểu** nhằm thu thập dữ liệu vận hành thực tế và hoàn thiện trải nghiệm người dùng.
+2. **Truyền thông Chuyên môn trên Cộng đồng Sáng tạo (Giai đoạn 2):**
+   - Chia sẻ các tình huống quản trị dự án thực tế và video hướng dẫn chuẩn hóa quy trình ký kết hợp đồng số, nghiệm thu 1:1 và đối soát thanh toán tự động trên các cộng đồng Designer, Video Editor và Freelance Developer Việt Nam.
+3. **Hiệu ứng Lan truyền Tự nhiên theo Giao dịch (Product-Led Viral Loop):**
+   - Mỗi Freelancer sử dụng `PactVault` gửi đường dẫn phòng giao dịch cho 5 Khách hàng/Đối tác -> 5 Khách hàng trực tiếp trải nghiệm quy trình ký kết, nghiệm thu soi nét 1:1 và mở khóa VietQR chuyên nghiệp, từ đó nhân rộng nhận diện thương hiệu với chi phí thu hút khách hàng (`CAC`) tối ưu.
 
-### Bộ 3 câu hỏi phản biện gắt nhất của BGK & Câu trả lời mẫu:
-1. **BGK hỏi:** *"Khách hàng nhìn thấy trang bàn giao đang khóa file bắt quét QR mới cho tải, nhỡ khách thấy khó chịu bảo 'không tin nhau à' thì sao?"*
-   - **Trả lời:** *"Dạ chúng em giải quyết triệt để điểm tâm lý này bằng UX: Khách hàng vẫn được **xem và phát thử trọn vẹn 100% bố cục ảnh/video trực tuyến** ngay trên giao diện trang trọng mang tên thương hiệu của Freelancer (chỉ có lớp vân bảo vệ chống lấy file gốc in ấn/đăng tải thương mại), kèm lời nhắn lịch sự tự động: 'Mời anh/chị kiểm tra bản hoàn thiện và hoàn tất thanh toán để hệ thống tự động xuất file gốc độ phân giải tối đa'. Nó giống hệt trải nghiệm tải ảnh stock chuyên nghiệp trên Canva/Shutterstock nên khách hàng cảm thấy làm việc với người rất chuyên nghiệp chứ không hề phản cảm."*
-2. **BGK hỏi:** *"Nếu khách hàng chụp màn hình (Screenshot) hoặc bấm F12 trên trình duyệt để lấy trộm file preview không cần trả tiền thì sao?"*
-   - **Trả lời:** *"Dạ về mặt kiến trúc kỹ thuật, lớp Watermark không phải là lớp CSS phủ hờ bên ngoài mà được Backend NestJS **đốt cứng (burn-in) trực tiếp vào điểm ảnh của bản preview độ phân giải thấp**, còn file gốc nằm ở kho lưu trữ riêng tư (Private Vault) hoàn toàn không có đường dẫn công khai trên trình duyệt. Trước khi hệ thống xác nhận thanh toán thành công trong MySQL, ngay cả mở F12 cũng không tồn tại URL của file gốc, còn chụp màn hình bản preview thì dính vân chìm và độ phân giải thấp không thể sử dụng thương mại được."*
-3. **BGK hỏi:** *"Hệ thống của các em có giữ tiền của khách không? Nếu có tranh chấp chất lượng sản phẩm thì ai xử lý?"*
-   - **Trả lời:** *"Dạ hệ thống **không giữ hộ 1 đồng nào**, tiền VietQR chuyển trực tiếp vào tài khoản ngân hàng của Freelancer để tuân thủ tuyệt đối quy định của Ngân hàng Nhà nước. Để bảo vệ cả chiều người mua, hệ thống chia dự án theo các cột mốc nhỏ (ví dụ: Xem bản nháp đầy đủ trên cổng Preview thấy đúng 100% yêu cầu trong Thẻ Chốt Kèo rồi mới quét QR mở khóa file gốc cuối cùng), giúp cả hai bên đều an toàn hơn gấp nhiều lần cách chuyển khoản mù mờ qua chat hiện nay."*
+---
+
+## 7. Cấu Trúc Thuyết Trình 5 Phút & Kịch Bản Trình Diễn Thực Tế (Live Demo)
+
+### Bố cục bài thuyết trình 5 phút trước Hội đồng Giám khảo:
+- **0:00 – 0:45 (Đặt vấn đề & Số liệu thị trường):** Trình bày thực trạng 80% giao dịch dịch vụ sáng tạo nhỏ lẻ thiếu hợp đồng chuẩn hóa dẫn đến phát sinh công việc ngoài phạm vi (*Scope Creep*) và chậm thu hồi công nợ.
+- **0:45 – 1:30 (Kiến trúc Giải pháp 3 Giai đoạn):** Giới thiệu `PactVault`: **Hợp đồng điện tử SHA-256 -> Trợ lý `@bot` Quản trị Phụ lục -> Két Bàn Giao Tự Mở Khóa VietQR (0% phí hoa hồng, không giữ tiền trung gian)**.
+- **1:30 – 3:15 (TRÌNH DIỄN HỆ THỐNG TRỰC TIẾP CÙNG HỘI ĐỒNG GIÁM KHẢO):**
+  - Hiển thị mã QR dẫn tới Phòng giao dịch thực tế và mời **thành viên Hội đồng Giám khảo** truy cập trực tiếp trên điện thoại cá nhân (vai trò Khách hàng).
+  - Trên màn hình điều hành, khách hàng gửi yêu cầu `@bot bổ sung 02 banner kích thước 9:16` -> Hệ thống tự động ghi nhận vào hàng đợi phụ lục, Freelancer gửi báo giá `+2.000đ` (mức phí minh họa trực tiếp) và nâng cấp lên **Hợp đồng v2.0**.
+  - Trên điện thoại của Giám khảo hiển thị bản xem trước đã đóng dấu Watermark kèm mẫu soi nét 1:1 và mã **VietQR 2.000đ**. Khi Giám khảo quét mã thanh toán qua ứng dụng Ngân hàng -> Chỉ sau **2–3 giây**, hệ thống đối soát Webhook thời gian thực và tự động mở khóa tệp gốc độ phân giải cao ngay trên màn hình.
+- **3:15 – 4:15 (Lợi thế cạnh tranh & Hiệu quả tài chính):** Đối chiếu mô hình với các nền tảng hiện hữu, trình bày biên lợi nhuận gộp 93% và kết quả kiểm thử thực tế đa ngành nghề.
+- **4:15 – 5:00 (Tầm nhìn & Tác động xã hội):** Kiến tạo chuẩn mực giao dịch số minh bạch, văn minh và bảo vệ công bằng quyền lợi cho lực lượng lao động sáng tạo trẻ Việt Nam.
+
+### Giải đáp 3 Câu hỏi Phản biện Trọng tâm của Hội đồng Giám khảo:
+1. **Câu hỏi 1:** *"Việc khóa tệp gốc cho đến khi quét mã QR thanh toán có gây tâm lý thiếu thoải mái cho khách hàng không?"*
+   - **Phản hồi:** *"Hệ thống được thiết kế theo chuẩn trải nghiệm Studio quốc tế: Khách hàng vẫn được **xem toàn cảnh bố cục bản xem trước, bật kính lúp kiểm chứng mẫu điểm ảnh gốc 1:1 và kiểm tra danh mục bên trong gói `.ZIP`** trước khi mở cổng thanh toán. Toàn bộ thông điệp trên giao diện đều chuẩn mực, minh bạch như quy trình tải tài nguyên bản quyền trên các nền tảng thiết kế chuyên nghiệp, giúp gia tăng sự tin cậy cho cả hai phía."*
+2. **Câu hỏi 2:** *"Nếu người dùng sử dụng công cụ F12 DevTools trên trình duyệt để tìm đường dẫn tải tệp gốc khi chưa thanh toán thì hệ thống ngăn chặn thế nào?"*
+   - **Phản hồi:** *"Về kiến trúc bảo mật, lớp Watermark không phải là lớp phủ CSS trên giao diện mà được Backend NestJS **kết xuất trực tiếp (burn-in) vào điểm ảnh của bản xem trước**, trong khi tệp gốc được lưu trữ tách biệt hoàn toàn tại thư mục bảo mật `private-vault/` nằm ngoài phạm vi truy cập công khai. Khi trạng thái thanh toán trên MySQL chưa hoàn tất, máy chủ tuyệt đối không cấp chữ ký `HMAC-SHA256` để mở luồng tải tệp gốc."*
+3. **Câu hỏi 3:** *"Nền tảng có giữ tiền trung gian không và cơ chế bảo vệ người mua khi sản phẩm chưa đạt cam kết hoạt động ra sao?"*
+   - **Phản hồi:** *"Hệ thống **không giữ tiền trung gian**, khoản thanh toán VietQR chuyển thẳng vào tài khoản ngân hàng của người thực hiện để tuân thủ tuyệt đối quy định pháp luật tài chính. Đồng thời, quyền lợi người mua được bảo vệ bởi 4 lớp kiểm soát: nghiệm thu mẫu nét thật 1:1 trước khi mở mã QR, cơ chế báo lỗi giao sai cam kết không bị trừ lượt sửa miễn phí, chức năng đóng băng phòng khiếu nại kèm xuất Hồ sơ bằng chứng pháp lý `SHA-256`, và chỉ số uy tín thực thi hiển thị công khai trên đầu hợp đồng."*

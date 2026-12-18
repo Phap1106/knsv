@@ -21,12 +21,12 @@ const vi: LandingDict = {
   },
   theme: { toggle: 'Chế độ hiển thị', light: 'Giao diện sáng', dark: 'Giao diện tối' },
   hero: {
-    eyebrow: 'NỀN TẢNG PHÒNG GIAO DỊCH ĐÔI · HỢP ĐỒNG SỐ · VIETQR TỰ ĐỘNG',
-    title: 'Hợp đồng số, chống sửa chùa & thu tiền VietQR tự động.',
+    eyebrow: 'NỀN TẢNG PHÒNG GIAO DỊCH ĐÔI · HỢP ĐỒNG ĐIỆN TỬ · VIETQR TỰ ĐỘNG',
+    title: 'Hợp đồng điện tử, quản trị phạm vi & thanh toán VietQR tự động.',
     subtitleBefore:
-      'Từ dòng tin nhắn chốt việc vội vàng đến bản Hợp đồng SHA-256 sang trọng, trợ lý',
+      'Từ yêu cầu trao đổi ban đầu đến bản Hợp đồng SHA-256 chuẩn mực, trợ lý',
     subtitleAfter:
-      'chống sửa chùa và két tệp gốc tự mở khóa ngay khi khách quét VietQR.',
+      'kiểm soát phát sinh minh bạch và két tệp gốc tự mở khóa ngay khi khách quét VietQR.',
     cta: 'Bắt đầu miễn phí ngay',
     roomPlaceholder: 'Mã phòng 6 số...',
     roomButton: 'Khách vào phòng',
@@ -105,10 +105,10 @@ const vi: LandingDict = {
     {
       id: 'bot',
       pill: 'Phụ lục @bot',
-      eyebrow: 'ANTI-SCOPE CREEP · TRỢ LÝ @BOT TIẾNG VIỆT',
-      headline: 'Chấm dứt tinh tế cảnh "nhờ sửa thêm miễn phí".',
+      eyebrow: 'SCOPE GOVERNANCE · TRỢ LÝ @BOT TIẾNG VIỆT',
+      headline: 'Chuẩn hóa mọi yêu cầu phát sinh thành phụ lục minh bạch.',
       description:
-        'Trợ lý @bot hiểu trọn vẹn tiếng Việt không dấu, viết tắt ("1tr8", "2 củ rưỡi", "tk them banner"). Khi khách gõ @bot nhờ thêm việc, hệ thống tự tách thành Thẻ Báo Giá Phụ Lục lịch sự.',
+        'Trợ lý @bot phân tích chính xác tiếng Việt không dấu và từ viết tắt ("1tr8", "2tr5", "tk them banner"). Khi khách gõ @bot yêu cầu thêm hạng mục, hệ thống tự khởi tạo Thẻ Báo Giá Phụ Lục chuẩn mực.',
       bullets: [
         'Tự động chào & tóm tắt tiến độ ngắn gọn mỗi khi khách quay lại link phòng',
         'Phân biệt thông minh câu hỏi tiến độ thường với yêu cầu phát sinh hạng mục mới',
@@ -121,11 +121,11 @@ const vi: LandingDict = {
       eyebrow: 'DUAL-SAFE VAULT · KIỂM ĐỊNH TRƯỚC KHI TRẢ TIỀN',
       headline: 'Bảo vệ tệp gốc Freelancer và niềm tin Khách hàng.',
       description:
-        'Freelancer không sợ gửi file gốc trước rồi bị bùng tiền; Khách hàng không sợ chuyển tiền xong mới phát hiện ảnh vỡ nét hay file .ZIP rỗng 0KB.',
+        'Bảo vệ quyền sở hữu tệp gốc của Freelancer trước khi tất toán, đồng thời giúp Khách hàng kiểm chứng chất lượng điểm ảnh thực tế và tính toàn vẹn của gói tệp .ZIP.',
       bullets: [
         'Tự động đóng dấu Watermark chéo bảo vệ bản xem trước toàn cảnh',
         'Trích xuất mẫu cắt Pixel gốc 1:1 không làm mờ để khách kiểm chứng độ sắc nét',
-        'Quét cấu trúc ruột gói nén .ZIP để cảnh báo ngay tệp 0KB giả mạo',
+        'Quét cấu trúc gói nén .ZIP để cảnh báo sớm tệp rỗng 0KB hoặc lỗi định dạng',
       ],
     },
   ],
@@ -142,7 +142,7 @@ const vi: LandingDict = {
     ],
     freelancerSteps: [
       { step: 'Bước 01', title: 'Dán tin nhắn Zalo → Hợp đồng', desc: 'AI tự động bóc tách giá tiền tiếng Việt, tiền cọc, deadline và hạng mục bàn giao chỉ trong 2 giây.' },
-      { step: 'Bước 02', title: '@bot tự gom việc phát sinh', desc: 'Khách nhắn @bot nhờ làm thêm việc sẽ tự chuyển thành Task chờ báo giá thay vì sửa chùa miễn phí.' },
+      { step: 'Bước 02', title: '@bot chuẩn hóa việc phát sinh', desc: 'Yêu cầu bổ sung hạng mục qua @bot được tự động ghi nhận thành phụ lục báo giá minh bạch theo hợp đồng.' },
       { step: 'Bước 03', title: 'Tải file vào két Watermark', desc: 'Hệ thống tự đóng dấu chéo bảo vệ, trích xuất mẫu soi nét 1:1 và khóa tệp gốc an toàn trong két.' },
       { step: 'Bước 04', title: 'Tiền về ngân hàng tự mở khóa', desc: 'Đối soát tự động qua SePay Webhook hoặc xác nhận 1 chạm trên Dashboard quản lý đa dự án.' },
     ],

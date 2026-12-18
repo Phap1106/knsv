@@ -126,7 +126,9 @@ async function runV4BotAndTrustUseCases() {
   const checkAfterNormal = await httpJson(`/api/deals/${deal.id}`, { headers: authHeaders });
   assertCond(
     (checkAfterNormal.body.taskQueue || []).length === 0 &&
-      !checkAfterNormal.body.messages.some((m) => m.senderRole === 'BOT'),
+      !checkAfterNormal.body.messages.some(
+        (m) => m.senderRole === 'BOT' && m.botTriggerMode !== 'PROACTIVE',
+      ),
     'UC12-NO-BOT-ON-NORMAL',
     'Tin nhắn thường không có @bot thì Bot hoàn toàn giữ yên lặng, không tạo Task rác',
   );
@@ -140,7 +142,9 @@ async function runV4BotAndTrustUseCases() {
     }),
   });
   const afterQa = await httpJson(`/api/deals/${deal.id}`, { headers: authHeaders });
-  const botQaReply = afterQa.body.messages.find((m) => m.senderRole === 'BOT');
+  const botQaReply = [...(afterQa.body.messages || [])]
+    .reverse()
+    .find((m) => m.senderRole === 'BOT' && m.botTriggerMode !== 'PROACTIVE');
   assertCond(
     Boolean(botQaReply) && (afterQa.body.taskQueue || []).length === 0,
     'UC12-BOT-QA-DISTINCTION',
@@ -286,7 +290,7 @@ async function runV4BotAndTrustUseCases() {
       zipFile.technicalMeta?.zipFileCount === 1 &&
       zipFile.technicalMeta?.isSuspiciousEmptyArchive === false,
     'UC14-ZIP-MANIFEST-PROOF',
-    'Kiểm định cấu trúc ruột tệp nén .ZIP không phải tệp rỗng 0KB lừa đảo',
+    'Kiểm định cấu trúc ruột tệp nén .ZIP không chứa tệp rỗng 0KB không hợp lệ',
   );
 
   // Khách báo sản phẩm sai cam kết (WRONG_DELIVERABLE) -> Không bị trừ lượt sửa miễn phí!

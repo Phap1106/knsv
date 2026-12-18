@@ -14,7 +14,7 @@ function main() {
   const shieldUtil = requireBackend('./dist/files/shield-preview.service.js');
   const receiptUtil = requireBackend('./dist/payments/receipt-forensics.util.js');
 
-  // 1. Kiểm thử quy đổi tiền tệ tiếng Việt viết tắt / từ lóng / không dấu
+  // 1. Kiểm thử quy đổi tiền tệ tiếng Việt viết tắt / không dấu / biểu đạt thông dụng
   assertCond(
     slangUtil.parseSingleVietnameseMoneyToken('1tr2') === 1_200_000 &&
       slangUtil.parseSingleVietnameseMoneyToken('2 cu ruoi') === 2_500_000 &&
@@ -97,7 +97,7 @@ function main() {
     'Phân biệt chuẩn xác câu hỏi tiến độ/lượt sửa viết tắt với lệnh yêu cầu thêm Task mới',
   );
 
-  // 4. Kiểm thử kiểm định ruột tệp .ZIP (Chống tệp 0 KB lừa đảo)
+  // 4. Kiểm thử kiểm định cấu trúc tệp .ZIP (Cảnh báo tệp rỗng 0 KB không hợp lệ)
   const validZip = zipUtil.inspectZipArchiveBuffer(
     createMinimalZipBuffer('banner-final.png', 'NON_EMPTY_BINARY_PAYLOAD'),
   );
@@ -109,7 +109,7 @@ function main() {
       validZip.isSuspiciousEmptyArchive === false &&
       emptyFileZip.hasZeroByteFile === true,
     'UNIT-ZIP-INSPECTOR',
-    'Phát hiện chính xác tệp 0 KB giả mạo bên trong gói .ZIP',
+    'Phát hiện chính xác tệp 0 KB không hợp lệ bên trong gói .ZIP',
   );
 
   // 5. Kiểm thử mã hóa PIN AES-256-GCM & Chữ ký bất biến SHA-256 của Hợp đồng

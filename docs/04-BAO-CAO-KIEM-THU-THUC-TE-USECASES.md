@@ -1,10 +1,10 @@
 # BÁO CÁO KIỂM THỬ THỰC TẾ TOÀN DIỆN PACTVAULT v5.0 (323/323 PASS — 100%)
 
 - **Tổng hợp các bộ kiểm thử tự động & giao diện:**
-  1. `tests/run-v5-22jobs-realistic-suite.mjs` (**`251/251 PASS`** — Đóng vai **5 Freelancer Studios × 22 Khách hàng Việt Nam** thuộc 22 ngành nghề thực tế; chat tiếng Việt không dấu, viết tắt, từ lóng tiền tệ; Bot chào đón & báo cáo tiến độ nhanh khi khách quay lại link dự án; duyệt báo giá 1 chạm nâng lên Hợp đồng `v2.0` / `v3.0`).
+  1. `tests/run-v5-22jobs-realistic-suite.mjs` (**`251/251 PASS`** — Đóng vai **5 Freelancer Studios × 22 Khách hàng Việt Nam** thuộc 22 ngành nghề thực tế; hội thoại tiếng Việt không dấu, viết tắt và biểu đạt tiền tệ thực tế; Bot chào đón & báo cáo tiến độ nhanh khi khách quay lại link dự án; duyệt báo giá 1 chạm nâng lên Hợp đồng `v2.0` / `v3.0`).
   2. `tests/run-v4-bot-and-trust-usecases.mjs` (**`24/24 PASS`** — Luồng `@bot` bắt Task chờ, thương lượng giá hai chiều, Upload QR cá nhân xóa `EXIF/GPS` sang `WebP` & 4 lớp Bảo vệ Khách hàng).
   3. `tests/run-all-usecases.mjs` (**`42/42 PASS`** — Bảo mật PIN phòng, giới hạn `maxParticipants` chống spam, niêm phong `SHA-256`, chống Prompt Injection, `Sharp Burn-in Watermark`, SePay VietQR mở khóa 3 giây & nâng cấp gói `PRO`/`STUDIO`).
-  4. `tests/run-unit-checks.mjs` (**`6/6 PASS`** — Kiểm thử đơn vị bộ giải nghĩa tiếng Việt không dấu/từ lóng tiền tệ, phân loại `@bot`, kiểm định ruột `.ZIP`, mã hóa `AES-256-GCM` & chữ ký `SHA-256`).
+  4. `tests/run-unit-checks.mjs` (**`6/6 PASS`** — Kiểm thử đơn vị bộ chuẩn hóa tiếng Việt không dấu & quy đổi tiền tệ, phân loại `@bot`, kiểm định cấu trúc `.ZIP`, mã hóa `AES-256-GCM` & chữ ký `SHA-256`).
   5. `tests/run-ci-quality-gate.mjs` (**`PASS 100%`** — Toàn bộ `96/96` tệp nguồn & kiểm thử đều **`< 500` dòng/tệp**, `0` rò rỉ khóa bí mật).
   6. **Kiểm thử Giao diện Trình duyệt Trực tiếp (`http://localhost:3000`):** **`5/5 Chặng PASS 100%`** (Đăng ký & Tạo phòng nhanh từ chip mẫu viết tắt → Khách vào lần 1 xem thẻ Bot 20% & ký 1 chạm → Khách chat `@bot` không dấu & dùng chip hỏi tiến độ → Freelancer báo giá nhanh → Khách quay lại link lần 3 thấy thẻ chào mừng quay lại & bấm Đồng ý nâng lên Hợp đồng v2.0 ngay đầu trang).
 

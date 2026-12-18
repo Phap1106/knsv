@@ -104,8 +104,8 @@ export default function IosDualPhoneFreelancerScreen({
           </div>
           <p className="mt-1 text-[9px] leading-snug text-[#475467] dark:text-[#CBD5E1]">
             {isVi
-              ? 'Tự gom thành hạng mục tính phí riêng, chấm dứt sửa chùa miễn phí.'
-              : 'Auto-converted into a billable quote card — zero unpaid scope creep.'}
+              ? 'Tự động ghi nhận thành hạng mục bổ sung, bảo vệ chặt chẽ phạm vi hợp đồng.'
+              : 'Auto-converted into a billable quote card — clear scope governance.'}
           </p>
           <div className="mt-2 rounded-xl bg-[#16A34A] py-1.5 text-center text-[9.5px] font-semibold text-white">
             {isVi ? 'Đồng bộ sang HĐ Khách →' : 'Sync to Client Contract →'}
@@ -158,8 +158,8 @@ export default function IosDualPhoneFreelancerScreen({
           </div>
           <p className="mt-1 text-[8.5px] leading-snug text-[#667085] dark:text-[#94A3B8]">
             {isVi
-              ? 'Không sợ gửi file gốc trước bị bùng tiền; khách vẫn kiểm chứng được độ nét thật.'
-              : 'Never risk sending raw files unpaid while giving clients full 1:1 confidence.'}
+              ? 'Bảo vệ quyền sở hữu tệp gốc trước khi tất toán; khách vẫn kiểm chứng được độ nét 1:1.'
+              : 'Protect raw master files prior to settlement while giving clients full 1:1 proof.'}
           </p>
         </div>
       </div>

@@ -129,7 +129,7 @@ export default function QuotaPaywallModal({
                 primary: true,
                 perks: [
                   'Không giới hạn số phòng giao dịch',
-                  'Không giới hạn lượt AI bóc tách & đỡ lời',
+                  'Không giới hạn lượt AI bóc tách & đối chiếu phạm vi',
                   'Tối đa 20 người tham gia / phòng',
                 ],
               },

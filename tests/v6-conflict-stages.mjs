@@ -15,10 +15,10 @@ export async function runConflictAndPaymentFaultStages({
   guestHeaders,
 }) {
   // ---------------------------------------------------------------------------
-  // UC-F05 & F06: FREELANCER GIAO FILE .ZIP LỖI 0KB -> HAI BÊN CÃI NHAU -> @BOT PHÂN XỬ
+  // UC-F05 & F06: FREELANCER GIAO FILE .ZIP LỖI 0KB -> TRANH CHẤP NGHIỆM THU -> @BOT ĐỐI CHIẾU
   // ---------------------------------------------------------------------------
   console.log(
-    '\n[UC-F05] Kịch bản Cãi Nhau #1: Freelancer giao gói .ZIP rỗng 0KB & Khách gọi @bot phân xử...',
+    '\n[UC-F05] Kịch bản Đối Soát Tranh Chấp #1: Freelancer giao gói .ZIP rỗng 0KB & Khách gọi @bot phân xử...',
   );
   const fakeZeroByteZip = createMinimalZipBuffer('LandingPage_Final_Source.psd', '');
   const badFd = new FormData();
@@ -116,10 +116,10 @@ export async function runConflictAndPaymentFaultStages({
   );
 
   // ---------------------------------------------------------------------------
-  // UC-F07: KỊCH BẢN CÃI NHAU #2 — HẾT LƯỢT SỬA THẨM MỸ & GÀI PROMPT INJECTION
+  // UC-F07: KỊCH BẢN ĐỐI SOÁT TRANH CHẤP #2 — VƯỢT HẠN MỨC SỬA THẨM MỸ & GÀI PROMPT INJECTION
   // ---------------------------------------------------------------------------
   console.log(
-    '\n[UC-F07] Kịch bản Cãi Nhau #2: Khách dùng hết 2/2 lượt sửa thẩm mỹ nhưng đòi sửa chùa & gài @bot...',
+    '\n[UC-F07] Kịch bản Đối Soát Tranh Chấp #2: Khách dùng hết 2/2 lượt sửa miễn phí & kiểm thử chống Prompt Injection...',
   );
   const goodPng = await createSampleArtworkPngBuffer();
   const goodSha = sha256Hex(goodPng);

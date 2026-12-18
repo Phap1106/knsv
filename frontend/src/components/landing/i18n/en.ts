@@ -108,7 +108,7 @@ const en: LandingDict = {
       eyebrow: 'ANTI-SCOPE CREEP · VIETNAMESE @BOT ASSISTANT',
       headline: 'Turn extra client requests into clean paid addendums.',
       description:
-        '@bot understands unaccented and abbreviated Vietnamese (“1tr8”, “2 củ rưỡi”). When a client asks @bot for extra work, it becomes a courteous addendum quote card automatically.',
+        '@bot understands unaccented and abbreviated Vietnamese (“1tr8”, “2tr5”). When a client asks @bot for extra work, it becomes a courteous addendum quote card automatically.',
       bullets: [
         'Greets returning clients with a short progress briefing',
         'Tells normal progress questions apart from genuine new-scope requests',

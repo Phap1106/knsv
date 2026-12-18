@@ -66,25 +66,25 @@
   </g>
 
   <!-- Main Title & Value Proposition -->
-  <text x="56" y="142" class="title">Hợp đồng số, Chống sửa chùa &amp; Két bàn giao VietQR</text>
-  <text x="56" y="178" class="subtitle">Không gian giao dịch bảo vệ hai chiều cho Freelancer, Studio &amp; Khách hàng Việt Nam — Trợ lý @bot Gemini, W3C Face ID &amp; Soi nét 1:1.</text>
+  <text x="56" y="142" class="title">Hợp đồng điện tử, Quản trị phạm vi &amp; Két bàn giao VietQR</text>
+  <text x="56" y="178" class="subtitle">Nền tảng phòng giao dịch bảo vệ hai chiều cho Freelancer, Studio &amp; Doanh nghiệp — Trợ lý @bot Gemini, W3C Face ID &amp; Kiểm định 1:1.</text>
 
   <!-- 4 KPI Metric Cards -->
   <g transform="translate(56, 218)">
     <rect x="0" y="0" width="256" height="96" rx="18" class="metric-card" />
-    <text x="24" y="44" class="metric-val" fill="#16A34A">0% Fee</text>
-    <text x="24" y="70" class="metric-lbl">100% tiền về thẳng STK cá nhân</text>
+    <text x="24" y="44" class="metric-val" fill="#16A34A">0% Phí</text>
+    <text x="24" y="70" class="metric-lbl">100% thanh toán về thẳng tài khoản</text>
 
     <rect x="276" y="0" width="256" height="96" rx="18" class="metric-card" />
     <text x="300" y="44" class="metric-val">SHA-256</text>
-    <text x="300" y="70" class="metric-lbl">Niêm phong HĐ v1.0 → v2.0 &amp; Passkey</text>
+    <text x="300" y="70" class="metric-lbl">Niêm phong Hợp đồng &amp; W3C Passkey</text>
 
     <rect x="552" y="0" width="256" height="96" rx="18" class="metric-card" />
     <text x="576" y="44" class="metric-val">&lt; 3 Giây</text>
-    <text x="576" y="70" class="metric-lbl">SePay Webhook tự mở khóa tệp gốc</text>
+    <text x="576" y="70" class="metric-lbl">Đối soát SePay tự mở khóa tệp gốc</text>
 
     <rect x="828" y="0" width="260" height="96" rx="18" class="metric-card" />
     <text x="852" y="44" class="metric-val">185/185</text>
-    <text x="852" y="70" class="metric-lbl">100% tệp &lt; 500 dòng · Clean Code</text>
+    <text x="852" y="70" class="metric-lbl">100% mô-đun &lt; 500 dòng · Clean Code</text>
   </g>
 </svg>

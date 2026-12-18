@@ -1,52 +1,52 @@
-# ⚡ TUYỂN TẬP OPEN SOURCE CLONE GIAO DIỆN DÙNG NGAY & LỘ TRÌNH CODE MVP 4 TUẦN
+# ⚡ NGHIÊN CỨU KIẾN TRÚC THAM CHIẾU GIẤY PHÉP MỞ (MIT/BSD) & LỘ TRÌNH PHÁT TRIỂN 4 TUẦN
 
-Để không phải ngồi tự vẽ CSS từng nút bấm từ con số 0 mà vẫn có **giao diện đạt chuẩn SaaS quốc tế, mượt trên điện thoại Zalo và 100% SẠCH BẢN QUYỀN khi mang đi thi cũng như thương mại hóa**, dưới đây là bộ 4 kho mã nguồn mở tốt nhất trên GitHub khớp hoàn toàn với stack **Next.js + React + Tailwind CSS** và **NestJS + MySQL** của anh.
+Tài liệu này tổng hợp các mẫu kiến trúc giao diện và khung hệ thống mã nguồn mở đạt chuẩn **giấy phép thương mại tự do (`MIT` / `BSD-2-Clause`)**, tương thích hoàn toàn với nền tảng **Next.js + React + Tailwind CSS** và **NestJS + MySQL** của dự án **PactVault**.
 
 ---
 
-## 1. Quy Tắc Vàng Tránh Bị "Đánh Bản Quyền" Khi Clone Open Source Đi Thi
+## 1. Nguyên Tắc Tuân Thủ Bản Quyền Phần Mềm Khi Thương Mại Hóa
 
-> **CẢNH BÁO QUAN TRỌNG:**
-> Trên GitHub có một số dự án chia sẻ tài liệu/hợp đồng rất nổi tiếng dùng Next.js như `mfts/papermark` hay `documenso/documenso`, nhưng họ gắn giấy phép **`AGPL-3.0`**. Nếu anh copy mã nguồn `AGPL-3.0` vào sản phẩm thương mại đóng mã nguồn sẽ **vi phạm giấy phép bản quyền**!
+> **LƯU Ý PHÁP LÝ QUAN TRỌNG:**
+> Nhiều dự án quản lý tài liệu trên GitHub sử dụng giấy phép **`AGPL-3.0`** (yêu cầu mở toàn bộ mã nguồn phái sinh khi triển khai dịch vụ mạng). Việc sao chép mã nguồn `AGPL-3.0` vào sản phẩm thương mại đóng sẽ gây rủi ro vi phạm bản quyền sở hữu trí tuệ.
 >
-> 👉 **Giải pháp an toàn 100%:** Toàn bộ **4 kho mã nguồn mở được chọn lọc dưới đây đều mang giấy phép `MIT` hoặc `BSD-2-Clause`** — cho phép anh **clone về chỉnh sửa, đổi giao diện thương hiệu riêng, đem đi thi và bán thương mại thu tiền hợp pháp 100%** mà không có bất kỳ ràng buộc mở mã nguồn nào!
+> 👉 **Định hướng tuân thủ 100%:** Toàn bộ **4 kiến trúc tham chiếu dưới đây đều mang giấy phép `MIT` hoặc `BSD-2-Clause`** — hợp pháp hoàn toàn cho mục đích nghiên cứu, tùy biến thương hiệu độc lập, dự thi khởi nghiệp và vận hành thương mại.
 
 ---
 
-## 2. Top 4 Kho Open Source Đánh Giá Cao Nhất Để Clone Giao Diện & Khung Hệ Thống
+## 2. 4 Kiến Trúc Tham Chiếu Tiêu Biểu Cho Giao Diện & Khung Hệ Thống
 
-### ① Giao diện Bước 1 ("Thẻ Chốt Kèo 30 Giây" Split-Screen cực mượt)
-- **Repository:** **`al1abb/invoify`** *(~5.000+ GitHub Stars — Giấy phép: **MIT**)*
-- **Link clone:** `git clone https://github.com/al1abb/invoify.git`
-- **Tech stack sẵn có:** `Next.js (App Router) + React + TypeScript + Tailwind CSS + shadcn/ui + React Hook Form + Zod`.
-- **Vì sao giao diện này được đánh giá cực cao:**
-  - Thiết kế **Split-Screen 2 cột thời gian thực**: Cột bên trái là Form nhập/chỉnh thông tin, cột bên phải là **Thẻ Xem Trước (Live Preview Card)** cực kỳ sang trọng, sạch sẽ, tự co giãn đẹp mắt trên màn hình điện thoại và hỗ trợ xuất PDF nét căng.
-- **Cách lấy về dùng ngay cho `KèoChuẩn AI`:**
-  - Giữ nguyên bố cục Split-Screen và bộ UI Card của `Invoify`, chỉ thêm **1 ô Textarea ở trên cùng**: *"Dán đoạn tin nhắn Zalo của khách vào đây -> Bấm nút [AI Tách Kèo 30s]"*.
-  - Khi Backend NestJS trả JSON về, gọi hàm `form.reset(aiExtractedData)` của `react-hook-form` có sẵn trong `Invoify` -> Toàn bộ Thẻ Chốt Kèo bên phải tự động nhảy số tiền, hạng mục, số lần sửa miễn phí mượt như phép thuật!
-
----
-
-### ② Khung Quản Trị Dashboard & Quản Lý Danh Sách Kèo Cho Freelancer
-- **Repository:** **`Kiranism/next-shadcn-dashboard-starter`** *(~4.000+ GitHub Stars — Giấy phép: **MIT**)*
-- **Link clone:** `git clone https://github.com/Kiranism/next-shadcn-dashboard-starter.git`
-- **Tech stack sẵn có:** `Next.js 15 App Router + React + Tailwind CSS + shadcn/ui + TanStack Table + Recharts`.
-- **Vì sao nên dùng làm bộ khung chính cho `frontend/`:**
-  - Đã tối ưu sẵn toàn bộ trải nghiệm Sidebar thu gọn, Mobile Bottom/Drawer Menu, Dark/Light Mode, Thẻ thống kê doanh thu (*"Tổng tiền đã chốt tháng này"*, *"Số tiền AI giúp thu thêm từ sửa phát sinh"*), và Bảng quản lý trạng thái Kèo (`Chờ khách xác nhận` / `Đang làm` / `Chờ quét QR mở khóa` / `Đã hoàn tất`).
+### ① Giao diện Giai đoạn 1 (Biểu mẫu Khởi tạo Hợp đồng Split-Screen)
+- **Repository tham chiếu:** **`al1abb/invoify`** *(~5.000+ GitHub Stars — Giấy phép: **MIT**)*
+- **Địa chỉ:** `https://github.com/al1abb/invoify`
+- **Tech stack:** `Next.js (App Router) + React + TypeScript + Tailwind CSS + shadcn/ui + React Hook Form + Zod`.
+- **Giá trị kiến trúc:**
+  - Bố cục **Split-Screen 2 cột thời gian thực**: Cột trái là biểu mẫu cấu hình điều khoản, cột phải là **Bản Xem Trước Hợp Đồng (Live Contract Preview)** hiển thị chuẩn xác trên cả máy tính và thiết bị di động.
+- **Hướng tích hợp vào `PactVault`:**
+  - Bổ sung khung nhập yêu cầu giao dịch ở đầu quy trình: *"Dán nội dung trao đổi yêu cầu -> Nhấn [AI Chuẩn hóa Hợp đồng]"*.
+  - Khi Backend NestJS trả dữ liệu JSON đã cấu trúc, biểu mẫu tự động điền đầy đủ giá trị hợp đồng, hạng mục bàn giao và số lượt chỉnh sửa miễn phí để người dùng rà soát tức thì.
 
 ---
 
-### ③ Giao Diện Bước 3 (Kéo-Thả Upload File & Trang Public Nhận File Cho Khách Hàng)
-Kết hợp 2 kho MIT/BSD chuyên biệt cho trải nghiệm truyền tải file đỉnh cao:
+### ② Khung Quản Trị Workspace & Danh Sách Dự Án Cho Freelancer / Studio
+- **Repository tham chiếu:** **`Kiranism/next-shadcn-dashboard-starter`** *(~4.000+ GitHub Stars — Giấy phép: **MIT**)*
+- **Địa chỉ:** `https://github.com/Kiranism/next-shadcn-dashboard-starter`
+- **Tech stack:** `Next.js App Router + React + Tailwind CSS + shadcn/ui + TanStack Table + Recharts`.
+- **Giá trị kiến trúc:**
+  - Chuẩn hóa hệ thống điều hướng Sidebar thu gọn, ngăn kéo Mobile Drawer, chế độ Sáng/Tối đồng bộ, thẻ chỉ số doanh thu (*"Tổng giá trị hợp đồng"*, *"Doanh thu phụ lục phát sinh"*), và bảng theo dõi vòng đời Phòng giao dịch (`Chờ ký xác nhận` / `Đang thực hiện` / `Chờ nghiệm thu & tất toán` / `Đã mở khóa bàn giao`).
 
-1. **Component Upload Kéo-Thả hiện đại:** **`sadmann7/file-uploader`** *(~1.400+ Stars — Giấy phép: **MIT**)*
-   - **Link clone:** `git clone https://github.com/sadmann7/file-uploader.git`
-   - **Stack:** `Next.js + React + Tailwind CSS + shadcn/ui + react-dropzone`.
-   - **Lấy dùng ngay:** Khu vực kéo thả ảnh/video/file thiết kế có thanh tiến trình `%` mượt mà, kiểm tra dung lượng file và hiển thị thumbnail ngay lập tức.
-2. **UX Trang Cổng Nhận File Công Khai (`/d/:slug`):** **`stonith404/pingvin-share`** *(hoặc nhánh cộng đồng `smp46/pingvin-share-x` — Giấy phép: **BSD-2-Clause**, dùng đúng cặp **Next.js + NestJS**!)*
-   - **Link tham khảo/clone UI:** `git clone https://github.com/stonith404/pingvin-share.git`
-   - **Vì sao UX cực hợp:** Trang nhận file của `Pingvin Share` nổi tiếng vì sự tối giản tuyệt đối cho người nhận không rành công nghệ (mở link trên Zalo điện thoại là thấy ngay danh sách tệp rõ ràng, không rối mắt).
-   - **Cách nâng cấp thành độc bản `KèoChuẩn AI`:** Đặt khung **Preview Ảnh/Video đã đóng Watermark** ở nửa trên màn hình + Đặt **Thẻ Mã VietQR Động & Trạng Thái "Đang chờ thanh toán... Tự động mở khóa sau 3 giây"** ở nửa dưới màn hình!
+---
+
+### ③ Giao Diện Giai Đoạn 3 (Tải Tệp Bàn Giao & Cổng Nghiệm Thu Khách Hàng)
+Kết hợp 2 mẫu thiết kế chuẩn MIT/BSD tối ưu cho truyền tải và kiểm định tệp dung lượng lớn:
+
+1. **Vùng Tải Tệp Kéo-Thả (Drag & Drop):** **`sadmann7/file-uploader`** *(~1.400+ Stars — Giấy phép: **MIT**)*
+   - **Địa chỉ:** `https://github.com/sadmann7/file-uploader`
+   - **Stack:** `Next.js + React + Tailwind CSS + react-dropzone`.
+   - **Ứng dụng:** Vùng kéo thả ảnh, video và gói nén `.ZIP` hiển thị thanh tiến trình trực quan, kiểm tra định dạng và sinh ảnh thu nhỏ tức thì.
+2. **Trải nghiệm Cổng Nhận Tệp Tinh Gọn (`/room/:code`):** **`stonith404/pingvin-share`** *(Giấy phép: **BSD-2-Clause**, kiến trúc **Next.js + NestJS**)*
+   - **Địa chỉ:** `https://github.com/stonith404/pingvin-share`
+   - **Giá trị UX:** Tối giản tối đa thao tác cho khách hàng mở đường dẫn trên điện thoại mà không yêu cầu cài đặt ứng dụng.
+   - **Nâng cấp độc bản trên `PactVault`:** Tích hợp **Khung Kiểm Định Bản Xem Trước Burn-in Watermark + Kính Lúp Soi Nét 1:1** cùng **Thẻ Đối Soát Hybrid VietQR tự động mở khóa tệp gốc sau 3 giây**.
 
 ---
 
@@ -54,8 +54,8 @@ Kết hợp 2 kho MIT/BSD chuyên biệt cho trải nghiệm truyền tải file
 - **Repository:** **`brocoders/nestjs-boilerplate`** *(~4.400+ GitHub Stars — Giấy phép: **MIT**)*
 - **Link clone:** `git clone https://github.com/brocoders/nestjs-boilerplate.git`
 - **Tech stack sẵn có:** `NestJS + TypeScript + TypeORM + JWT Auth (Email & Google Login) + File Upload (Local / S3-compatible R2) + Swagger API Docs + Docker`.
-- **Cách cấu hình sang MySQL trong 2 phút:**
-  - Bộ khung này dùng `TypeORM` chuẩn của NestJS. Anh chỉ cần cài `npm install mysql2` và đổi biến môi trường trong `.env`:
+- **Cách cấu hình kết nối MySQL 8.0:**
+  - Bộ khung sử dụng `TypeORM` chuẩn của NestJS. Cài đặt `npm install mysql2` và khai báo biến môi trường trong `.env`:
     ```env
     DATABASE_TYPE=mysql
     DATABASE_HOST=localhost
@@ -64,19 +64,19 @@ Kết hợp 2 kho MIT/BSD chuyên biệt cho trải nghiệm truyền tải file
     DATABASE_PASSWORD=secret
     DATABASE_NAME=keochuan_ai
     ```
-  - Toàn bộ hệ thống Đăng ký, Đăng nhập, Refresh Token, Phân quyền, Upload File và tài liệu Swagger đã chạy sẵn 100%!
+  - Toàn bộ phân hệ Đăng ký, Đăng nhập, Phân quyền, Tải tệp và tài liệu API hoạt động đồng bộ 100%.
 
 ---
 
-## 3. Bản Đồ Lắp Ráp Giao Diện (UI Assembly Map)
+## 3. Sơ Đồ Tích Hợp Kiến Trúc Giao Diện (UI Architecture Map)
 
 ```mermaid
 flowchart LR
-    R1["Kiranism/next-shadcn-dashboard<br/>(MIT)"] -->|"Lấy Layout, Sidebar,<br/>Bảng quản lý & Thống kê"| M1["Khung Chính Frontend<br/>(/dashboard)"]
-    R2["al1abb/invoify<br/>(MIT)"] -->|"Lấy Split-Screen Form<br/>& Live Preview Card"| M2["Bước 1: Tạo Thẻ Chốt Kèo 30s<br/>(/dashboard/deals/new)"]
-    R3["sadmann7/file-uploader<br/>(MIT)"] -->|"Lấy Drag-Drop Zone<br/>& Progress Bar"| M3["Bước 3: Khu Upload Sản Phẩm<br/>(/dashboard/deals/[id])"]
-    R4["pingvin-share UI + VietQR Card<br/>(BSD-2)"] -->|"Lấy Bố cục Trang Nhận File<br/>tối giản trên Mobile"| M4["Cổng Khách Hàng Mở Từ Zalo<br/>(/d/[slug])"]
-    R5["brocoders/nestjs-boilerplate<br/>(MIT)"] -->|"Chuyển DB sang MySQL +<br/>Thêm AI, Sharp & Socket.io"| M5["Backend NestJS + MySQL<br/>(/api & WebSocket)"]
+    R1["Kiranism/next-shadcn-dashboard<br/>(MIT)"] -->|"Bố cục Workspace, Sidebar<br/>& Thống kê doanh thu"| M1["Không Gian Freelancer<br/>(/dashboard)"]
+    R2["al1abb/invoify<br/>(MIT)"] -->|"Biểu mẫu Split-Screen<br/>& Bản xem trước Hợp đồng"| M2["Giai đoạn 1: Khởi Tạo Hợp Đồng<br/>(/dashboard/deals/new)"]
+    R3["sadmann7/file-uploader<br/>(MIT)"] -->|"Kéo-thả tệp bàn giao<br/>& Thanh tiến trình"| M3["Giai đoạn 3: Kho Tệp Watermark<br/>(/dashboard/deals/[id])"]
+    R4["pingvin-share UI + VietQR<br/>(BSD-2)"] -->|"Cổng nghiệm thu tinh gọn<br/>trên trình duyệt di động"| M4["Phòng Giao Dịch Khách Hàng<br/>(/room/[code])"]
+    R5["brocoders/nestjs-boilerplate<br/>(MIT)"] -->|"MySQL 8.0 + Gemini AI,<br/>Sharp C++ & Socket.io"| M5["Backend NestJS + MySQL<br/>(/api & WebSocket)"]
 ```
 
 ---
@@ -91,7 +91,7 @@ npm install react-hook-form @hookform/resolvers zod
 npm install @tanstack/react-query axios sonner
 npm install -D @types/canvas-confetti
 ```
-- `framer-motion` + `canvas-confetti`: Tạo hiệu ứng **ổ khóa bật mở + tung pháo giấy chúc mừng** ngay khoảnh khắc khách quét VietQR xong (cực kỳ ăn điểm cảm xúc khi Demo trước Ban Giám Khảo!).
+- `framer-motion` + `canvas-confetti`: Tạo chuyển động phản hồi trực quan ngay thời điểm giao dịch VietQR hoàn tất đối soát và mở khóa kho tệp gốc.
 - `socket.io-client`: Lắng nghe sự kiện `PAYMENT_CONFIRMED` từ NestJS trong thời gian thực (< 3 giây).
 - `sonner`: Hiển thị thông báo Toast hiện đại, mượt mà.
 
@@ -109,22 +109,22 @@ npm install -D @types/fluent-ffmpeg @types/multer
 
 ---
 
-## 5. Lộ Trình Thực Thi MVP Trong 4 Tuần (Sẵn Sàng Mang Đi Thi & Thu Tiền)
+## 5. Lộ Trình Phát Triển Sản Phẩm Trong 4 Tuần
 
-### 🗓️ Tuần 1: Dựng Khung Monorepo + Database MySQL + Bước 1 (Chốt Kèo 30 Giây)
-- Khởi tạo `backend/` từ `brocoders/nestjs-boilerplate`, kết nối **MySQL 8.0** qua Docker và chạy script tạo 5 bảng cốt lõi (`users`, `deals`, `scope_requests`, `deliverable_files`, `payment_transactions`).
-- Khởi tạo `frontend/` từ `Kiranism/next-shadcn-dashboard-starter` + ghép màn hình Split-Screen Card từ `al1abb/invoify`.
-- Tích hợp API `POST /api/ai/extract-deal` (dùng Gemini 2.5 Flash Structured JSON) -> Hoàn thành luồng: **Dán đoạn chat -> Ra Thẻ Chốt Kèo -> Copy link gửi Zalo -> Khách bấm Xác nhận**.
+### 🗓️ Tuần 1: Khởi Tạo Kiến Trúc Monorepo + Cơ Sở Dữ Liệu MySQL + Giai Đoạn 1 (Hợp Đồng Điện Tử)
+- Thiết lập `backend/` trên nền NestJS + TypeORM, kết nối **MySQL 8.0** qua Docker và khởi tạo lược đồ cơ sở dữ liệu chuẩn hóa (`users`, `deals`, `scope_requests`, `deliverable_files`, `payment_transactions`).
+- Thiết lập `frontend/` với Next.js App Router và tích hợp biểu mẫu xem trước hợp đồng trực tiếp.
+- Tích hợp API trích xuất yêu cầu bằng Google Gemini Structured JSON -> Hoàn thiện luồng: **Nhập nội dung trao đổi -> Sinh Hợp đồng SHA-256 -> Cấp mã phòng & PIN -> Khách hàng ký xác nhận**.
 
-### 🗓️ Tuần 2: Bước 2 (AI Đỡ Lời Chống Sửa Chùa) + Bước 3 (Kho Khóa Watermark)
-- Xây dựng màn hình **AI Đỡ Lời**: Dán tin nhắn khách -> Hiển thị nhãn cảnh báo (`Trong phạm vi` / `Vượt số lần sửa` / `Ngoài thỏa thuận`) + Nút **Copy 1 chạm câu trả lời khéo léo** kèm link duyệt phụ phí.
-- Xây dựng `FilesModule` trên NestJS với `sharp` đốt cứng watermark chéo lên ảnh thiết kế & tách 2 kho lưu trữ (`public-previews` và `private-vault`). Ghép component `sadmann7/file-uploader` lên Frontend.
+### 🗓️ Tuần 2: Giai Đoạn 2 (Trợ Lý `@bot` Quản Trị Phụ Lục) + Giai Đoạn 3 (Két Bảo Vệ Watermark)
+- Phát triển luồng **Trợ lý `@bot` trong khung trò chuyện**: Tự động phân loại câu hỏi tra cứu điều khoản và yêu cầu phát sinh hạng mục mới để lập Thẻ Báo Giá Phụ Lục (`v2.0+`).
+- Xây dựng `FilesModule` trên NestJS với `sharp` đốt cứng watermark chéo lên ảnh thiết kế, trích xuất mẫu soi nét 1:1 và tách biệt 2 kho lưu trữ (`public-previews` và `private-vault`).
 
-### 🗓️ Tuần 3: VietQR Auto-Unlock 3 Giây (SePay/PayOS Webhook + Socket.io)
-- Sinh mã **VietQR chuẩn NAPAS** tự động điền sẵn số tài khoản của Freelancer, đúng số tiền cần thanh toán và mã nội dung `KCxxxxxx`.
-- Viết Webhook `POST /api/webhooks/sepay` có khóa chống trùng giao dịch MySQL + bắn sự kiện qua `Socket.io` lên trang `/d/[slug]`.
-- Thiết kế nút dự phòng **"Xác nhận đã nhận tiền thủ công"** cho chủ kèo + hiệu ứng mở khóa pháo giấy `canvas-confetti` mượt 100% trên cả iPhone và Android.
+### 🗓️ Tuần 3: Đối Soát VietQR Mở Khóa 3 Giây (SePay Webhook + Socket.io)
+- Sinh mã **Hybrid VietQR chuẩn NAPAS** điền sẵn tài khoản ngân hàng của Freelancer, số tiền cần thanh toán và mã định danh `PVxxxxxx`.
+- Xây dựng Webhook `POST /api/webhooks/sepay` đảm bảo tính nguyên tử (ACID) chống trùng giao dịch trên MySQL và đồng bộ trạng thái tức thì qua `Socket.io`.
+- Bổ sung chức năng **"Xác nhận thanh toán trực tiếp"** cho chủ phòng trên Dashboard kèm thông báo đẩy thời gian thực trên cả iOS, Android và Desktop.
 
-### 🗓️ Tuần 4: Đóng Gói Thương Hiệu, Kéo 50–100 User Thật & Luyện Live Demo Đi Thi
-- Triển khai Frontend lên Vercel, Backend NestJS + MySQL lên VPS/Railway + Cloudflare R2 (gói Free 10GB đủ chạy hàng trăm kèo đầu tiên tốn **0đ**!).
-- Đưa cho 30–50 bạn sinh viên Thiết kế, Chụp ảnh kỷ yếu, Edit video dùng giao dịch thật để lấy **số liệu thực tế (Traction)** và **feedback người dùng thật** gắn thẳng vào Hồ sơ dự thi & Slide thuyết trình.
+### 🗓️ Tuần 4: Chuẩn Hóa Giao Diện Thương Mại, Kiểm Thử E2E & Triển Khai Thực Tế
+- Triển khai Frontend trên Vercel, Backend NestJS + MySQL trên hạ tầng Cloud + lưu trữ đối tượng Cloudflare R2.
+- Hoàn thiện bộ kiểm thử tự động toàn diện (Unit Crypto + 22 kịch bản ngành nghề thực tế) và thu thập dữ liệu vận hành thực tế phục vụ Hội đồng Đánh giá.
