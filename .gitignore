@@ -21,8 +21,9 @@ storage/
 backend/storage/
 backend/*.sqlite
 
-# Temporary references, logs & OS metadata
+# Temporary references, video production scratch, logs & OS metadata
 _opensource_refs/
+video-production/
 .DS_Store
 Thumbs.db
 *.log
