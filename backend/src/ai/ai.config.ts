@@ -17,23 +17,44 @@ export interface AiRuntimeConfig {
   rateLimitPerMinute: number;
 }
 
+function resolveCleanApiKey(raw: string): string {
+  const trimmed = (raw || '').trim();
+  if (!trimmed) return '';
+  if (/^(your_|paste_|change_me)/i.test(trimmed)) return '';
+  return trimmed;
+}
+
 export function loadAiConfigFromEnv(): AiRuntimeConfig {
-  const rawProvider = (process.env.AI_PROVIDER || 'openai-compatible')
+  const rawProvider = (process.env.AI_PROVIDER || 'google')
     .trim()
     .toLowerCase();
   const provider: SupportedAiProvider =
-    rawProvider === 'google' ? 'google' : 'openai-compatible';
+    rawProvider === 'openai-compatible' ? 'openai-compatible' : 'google';
 
   const defaultBaseUrl =
     provider === 'google'
       ? 'https://generativelanguage.googleapis.com/v1beta'
       : 'http://localhost:20128/v1';
 
+  const defaultModel =
+    provider === 'google'
+      ? 'gemini-3.5-flash-lite'
+      : 'oc/deepseek-v4.1-flash-free';
+
+  const rawKey =
+    provider === 'google'
+      ? process.env.GEMINI_API_KEY ||
+        process.env.GOOGLE_GENERATIVE_AI_API_KEY ||
+        process.env.GOOGLE_API_KEY ||
+        process.env.AI_API_KEY ||
+        ''
+      : process.env.AI_API_KEY || '';
+
   return {
     provider,
     baseUrl: (process.env.AI_BASE_URL || defaultBaseUrl).trim(),
-    modelId: (process.env.AI_MODEL || 'oc/deepseek-v4.1-flash-free').trim(),
-    apiKey: (process.env.AI_API_KEY || '').trim(),
+    modelId: (process.env.AI_MODEL || defaultModel).trim(),
+    apiKey: resolveCleanApiKey(rawKey),
     timeoutMs: Math.max(3000, parseInt(process.env.AI_TIMEOUT_MS || '30000', 10)),
     maxOutputTokens: Math.max(
       512,
@@ -81,8 +102,12 @@ export function createConfiguredLanguageModel(
 export function getPublicAiConfigSummary() {
   const cfg = loadAiConfigFromEnv();
   return {
-    sdk: 'Vercel AI SDK (ai@7.x)',
+    sdk:
+      cfg.provider === 'google'
+        ? 'Google Gemini AI (@ai-sdk/google)'
+        : 'Vercel AI SDK (ai@7.x)',
     provider: cfg.provider,
+    envKeyName: cfg.provider === 'google' ? 'GEMINI_API_KEY' : 'AI_API_KEY',
     endpoint: cfg.baseUrl,
     model: cfg.modelId,
     isCloudKeyConfigured: Boolean(cfg.apiKey),

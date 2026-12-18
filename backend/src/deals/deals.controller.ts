@@ -100,7 +100,13 @@ export class DealsController {
   postOwnerMessage(
     @Req() req: any,
     @Param('id') id: string,
-    @Body() body: { content: string; addonScopeRequestId?: string },
+    @Body()
+    body: {
+      content: string;
+      addonScopeRequestId?: string;
+      replyToMessageId?: string | null;
+      autoBotEnabled?: boolean;
+    },
   ) {
     return this.roomChatService.postOwnerMessage(req.user.sub, id, body);
   }
@@ -240,9 +246,22 @@ export class DealsController {
   postGuestMessage(
     @Param('roomCode') roomCode: string,
     @Headers('x-room-token') roomToken: string | undefined,
-    @Body() body: { content: string },
+    @Body()
+    body: {
+      content: string;
+      replyToMessageId?: string | null;
+      autoBotEnabled?: boolean;
+    },
   ) {
-    return this.guestPortalService.postGuestMessage(roomCode, roomToken, body?.content);
+    return this.guestPortalService.postGuestMessage(
+      roomCode,
+      roomToken,
+      body?.content,
+      {
+        replyToMessageId: body?.replyToMessageId || null,
+        autoBotEnabled: body?.autoBotEnabled,
+      },
+    );
   }
 
   @Post('public/rooms/:roomCode/change-requests')

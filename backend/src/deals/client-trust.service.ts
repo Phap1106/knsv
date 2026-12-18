@@ -14,6 +14,7 @@ import { RoomMessage } from '../entities/room-message.entity';
 import { RoomParticipant } from '../entities/room-participant.entity';
 import { User } from '../entities/user.entity';
 import { RealtimeGateway } from '../realtime/realtime.gateway';
+import { SmartNotificationService } from '../notifications/smart-notification.service';
 
 @Injectable()
 export class ClientTrustService {
@@ -31,6 +32,7 @@ export class ClientTrustService {
     @InjectRepository(User)
     private readonly userRepo: Repository<User>,
     private readonly realtimeGateway: RealtimeGateway,
+    private readonly smartNotificationService: SmartNotificationService,
   ) {}
 
   /**
@@ -66,6 +68,19 @@ export class ClientTrustService {
       'PREVIEW_ACCEPTED',
       { previewAcceptedAt: deal.previewAcceptedAt, dealStatus: deal.dealStatus },
     );
+
+    await this.smartNotificationService.notifyCounterpart({
+      dealId: deal.id,
+      roomCode: deal.roomCode,
+      ownerUserId: deal.userId,
+      targetRole: 'OWNER',
+      category: 'PREVIEW_ACCEPTED',
+      priority: 'CRITICAL',
+      senderName: participant.displayName,
+      title: `🤖 @bot [Phòng #${deal.roomCode}] Khách đã nghiệm thu sản phẩm đạt yêu cầu!`,
+      body: `${participant.displayName} đã xác nhận bản xem trước đạt yêu cầu và mở cổng mã QR thanh toán.`,
+      deepLinkPath: `/dashboard/deals/${deal.id}`,
+    });
   }
 
   /**
@@ -132,6 +147,19 @@ export class ClientTrustService {
       'REVISION_REQUESTED',
       { dealStatus: deal.dealStatus, usedRevisions: deal.usedRevisions },
     );
+
+    await this.smartNotificationService.notifyCounterpart({
+      dealId: deal.id,
+      roomCode: deal.roomCode,
+      ownerUserId: deal.userId,
+      targetRole: 'OWNER',
+      category: 'REVISION_REQUESTED',
+      priority: 'CRITICAL',
+      senderName: participant.displayName,
+      title: `🤖 @bot [Phòng #${deal.roomCode}] Yêu cầu chỉnh sửa sản phẩm`,
+      body: `[${badgeText}] ${reason.slice(0, 140)}`,
+      deepLinkPath: `/dashboard/deals/${deal.id}`,
+    });
 
     return record;
   }

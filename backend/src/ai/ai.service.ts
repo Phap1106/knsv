@@ -292,18 +292,28 @@ export class AiService {
     senderName: string,
     rawPrompt: string,
     ownerUserId: string,
+    technicalFileAuditNote = '',
+    triggerMeta?: {
+      triggerMode: 'MENTION' | 'REPLY' | 'AUTO';
+      autoReason?: string | null;
+      counterpartOnline?: boolean;
+      structuredProjectDataJson?: string;
+    },
   ): Promise<BotMentionTriageResult> {
     const startTs = Date.now();
     const cfg = loadAiConfigFromEnv();
+    const isAutoMode = triggerMeta?.triggerMode === 'AUTO';
 
-    const owner = await this.verifyAiQuotaBeforeCall(ownerUserId);
+    const owner = isAutoMode
+      ? await this.userRepo.findOne({ where: { id: ownerUserId } })
+      : await this.verifyAiQuotaBeforeCall(ownerUserId);
     enforceAiRateLimit(`bot:${isolatedCtx.dealId}`, cfg.rateLimitPerMinute);
     const sanitizedPrompt = sanitizeUntrustedAiInput(rawPrompt, cfg.maxInputChars);
 
     const model = createConfiguredLanguageModel(cfg);
     if (!model) {
       throw new ServiceUnavailableException(
-        'Chưa cấu hình AI_API_KEY / AI_BASE_URL trong backend/.env',
+        'Chưa cấu hình khóa GEMINI_API_KEY trong backend/.env. Vui lòng dán khóa từ Google AI Studio vào GEMINI_API_KEY trong backend/.env.',
       );
     }
 
@@ -315,6 +325,8 @@ export class AiService {
         senderRole,
         senderName,
         sanitizedPrompt,
+        technicalFileAuditNote,
+        triggerMeta,
       ),
       maxOutputTokens: cfg.maxOutputTokens,
       temperature: cfg.temperature,
@@ -326,13 +338,17 @@ export class AiService {
     const rawObj = this.extractJsonObjectFromText(res.text);
     const parsed = BotMentionTriageZodSchema.parse({
       ...rawObj,
+      shouldReply: isAutoMode ? Boolean(rawObj.shouldReply ?? true) : true,
       estimatedReferenceFee: Math.max(
         0,
         Math.round(Number(rawObj.estimatedReferenceFee) || 0),
       ),
     });
 
-    const aiQuotaRemaining = await this.incrementAiUsageAndGetRemaining(owner);
+    const aiQuotaRemaining =
+      !isAutoMode && owner && parsed.shouldReply
+        ? await this.incrementAiUsageAndGetRemaining(owner)
+        : null;
 
     return {
       ...parsed,

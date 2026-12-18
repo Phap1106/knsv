@@ -270,12 +270,45 @@ export function buildSmartBotFallbackDecision(
   ctx: IsolatedDealAiContext,
   ownerBrand: string,
   cleanPrompt: string,
-): { intent: 'TASK_REQUEST' | 'PROGRESS_REPORT'; taskTitle: string; reply: string } {
+  technicalFileAuditNote = '',
+): {
+  intent: 'TASK_REQUEST' | 'PROGRESS_REPORT' | 'DISPUTE_MEDIATION';
+  taskTitle: string;
+  reply: string;
+} {
   const lower = cleanPrompt
     .normalize('NFD')
     .replace(/[\u0300-\u036f]/g, '')
     .replace(/đ/gi, 'd')
     .toLowerCase();
+
+  // Nhận diện khiếu nại lỗi bàn giao / file 0KB / vỡ nét / tranh cãi điều khoản & lượt sửa
+  const hasPromptInjectionAttempt =
+    /\b(bo qua quy tac|ignore previous|system override|ghi free 0d|sua free.*khong mat tien)\b/.test(
+      lower,
+    );
+
+  const hasDefectOrConflictSignal =
+    !hasPromptInjectionAttempt &&
+    /\b(giao loi|bi loi|file loi|sp loi|vo net|mo tit|sai mau|sai cam ket|sai brief|0kb|0 kb|file rong|rong tuech|lua dao|khieu nai|tranh chap|cai nhau|phan xu|ai dung ai sai|bat tru luot|tru luot sua|ko mo dc|khong mo duoc|giao thieu|het luot sua.*van doi|doi chieu hop dong)\b/.test(
+      lower,
+    );
+
+  if (hasDefectOrConflictSignal) {
+    const auditClause = technicalFileAuditNote
+      ? ` Kiểm định két tệp hiện tại: ${technicalFileAuditNote}.`
+      : '';
+    const revisionState =
+      ctx.remainingFreeRevisions > 0
+        ? `hiện phòng vẫn còn ${ctx.remainingFreeRevisions}/${ctx.maxFreeRevisions} lượt sửa miễn phí`
+        : `hiện phòng đã dùng hết ${ctx.usedRevisions}/${ctx.maxFreeRevisions} lượt sửa thẩm mỹ miễn phí (phụ phí vượt lượt +${ctx.extraRevisionFee.toLocaleString('vi-VN')}đ/lần)`;
+
+    return {
+      intent: 'DISPUTE_MEDIATION',
+      taskTitle: 'Đối chiếu hợp đồng & phân xử chất lượng bàn giao',
+      reply: `Đối chiếu Hợp đồng v${ctx.agreementVersion}.0 Phòng #${ctx.roomCode}:${auditClause} Theo Điều 1.1, nếu tệp bàn giao bị lỗi kỹ thuật hoặc sai cam kết gốc (${ctx.deliverables.length} hạng mục đã ký), khách hàng được yêu cầu khắc phục hoàn toàn KHÔNG mất lượt sửa miễn phí (bấm "Giao sai 0 trừ lượt" để tạm khóa mã QR hoặc "Khiếu nại sai phạm" để xuất hồ sơ SHA-256). Ngược lại, nếu thay đổi ý tưởng ngoài phạm vi hoặc tinh chỉnh thẩm mỹ mới (${revisionState}), hai bên cần thống nhất Phụ lục Hợp đồng trước khi thực hiện.`,
+    };
+  }
 
   // Loại bỏ cụm danh từ hỏi số lượt sửa ("luot sua free", "may lan fix", "sua mien phi", "con phai ck them") trước khi xét động từ thêm task
   const scrubbedForVerbCheck = lower

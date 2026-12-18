@@ -78,6 +78,16 @@ export class OwnerRoomsService {
       );
     }
 
+    if (
+      (user.slaLateConfirmCount || 0) >= 3 &&
+      user.paymentQrMode === 'UPLOADED_QR' &&
+      !user.sepayApiToken
+    ) {
+      throw new ForbiddenException(
+        'Tài khoản đã vi phạm SLA xác nhận thanh toán quá 15 phút từ 3 lần trở lên ở chế độ QR thủ công. Vui lòng liên kết SePay API tự động để tiếp tục tạo phòng mới.',
+      );
+    }
+
     const activePaid = this.authService.isPaidPlanActive(user);
     if (!activePaid && user.roomsCreatedCount >= user.freeRoomsLimit) {
       throw new HttpException(
@@ -260,17 +270,46 @@ export class OwnerRoomsService {
 
     const enriched = await Promise.all(
       deals.map(async (d) => {
-        const [activeParticipants, roomTasks] = await Promise.all([
-          this.participantRepo.count({
-            where: { dealId: d.id, isBlocked: false },
-          }),
-          this.scopeRepo.find({ where: { dealId: d.id } }),
-        ]);
+        const [roomParticipants, roomTasks, filesCount, openDisputesCount, lastMsg] =
+          await Promise.all([
+            this.participantRepo.find({
+              where: { dealId: d.id, isBlocked: false },
+            }),
+            this.scopeRepo.find({
+              where: { dealId: d.id },
+              order: { createdAt: 'DESC' },
+            }),
+            this.fileRepo.count({ where: { dealId: d.id } }),
+            this.disputeRepo.count({
+              where: { dealId: d.id, status: 'OPEN' },
+            }),
+            this.roomChatService.getLatestMessagePreview(d.id),
+          ]);
+        const activeParticipants = roomParticipants.length;
+        const clientVisitsCount = roomParticipants.reduce(
+          (sum, p) => sum + Math.max(1, Number(p.visitCount || 1)),
+          0,
+        );
         const waitingTasksCount = roomTasks.filter(
           (t) =>
             t.addonStatus === 'WAITING_FREELANCER' ||
-            t.addonStatus === 'NEGOTIATING',
+            t.addonStatus === 'NEGOTIATING' ||
+            t.addonStatus === 'CLIENT_REQUESTED',
         ).length;
+        const pendingQuotesCount = roomTasks.filter(
+          (t) => t.addonStatus === 'PENDING',
+        ).length;
+        const activeTasksSummary = roomTasks
+          .filter((t) => t.addonStatus !== 'NONE' && t.addonStatus !== 'DECLINED')
+          .slice(0, 5)
+          .map((t) => ({
+            id: t.id,
+            title: t.addedDeliverable || t.requestedItemSummary,
+            status: t.addonStatus,
+            fee: t.suggestedFee || 0,
+            creationMode: t.creationMode || 'MANUAL',
+            createdAt: t.createdAt,
+          }));
         const totalAmount = d.baseAmount + d.extraAmount;
         return {
           id: d.id,
@@ -279,12 +318,18 @@ export class OwnerRoomsService {
           inviteToken: d.inviteToken,
           maxParticipants: d.maxParticipants,
           activeParticipants,
+          clientVisitsCount,
+          filesCount,
+          openDisputesCount,
           waitingTasksCount,
+          pendingQuotesCount,
+          activeTasksSummary,
           agreementVersion: d.agreementVersion || 1,
           publicSlug: d.publicSlug,
           paymentCode: d.paymentCode,
           title: d.title,
           clientName: d.clientName,
+          deadlineDays: d.deadlineDays,
           dealStatus: d.dealStatus,
           usedRevisions: d.usedRevisions,
           maxFreeRevisions: d.maxFreeRevisions,
@@ -294,7 +339,11 @@ export class OwnerRoomsService {
           totalAmount,
           remainingAmount: Math.max(0, totalAmount - d.paidAmount),
           clientConfirmedAt: d.clientConfirmedAt,
+          previewAcceptedAt: d.previewAcceptedAt,
           clientTransferNotifiedAt: d.clientTransferNotifiedAt,
+          lastMessageText: lastMsg.lastMessageText,
+          lastMessageSenderName: lastMsg.lastMessageSenderName,
+          lastMessageAt: lastMsg.lastMessageAt,
           createdAt: d.createdAt,
         };
       }),
@@ -358,6 +407,9 @@ export class OwnerRoomsService {
       ownerTrust: {
         completedDealsCount: user?.completedDealsCount || 0,
         openDisputesCount: user?.openDisputesCount || 0,
+        ratingAvg: Number(user?.ratingAvg || 0),
+        ratingCount: user?.ratingCount || 0,
+        slaLateConfirmCount: user?.slaLateConfirmCount || 0,
       },
       clientContact: deal.clientContact,
       deliverables: deal.deliverables,

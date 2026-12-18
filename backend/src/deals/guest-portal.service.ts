@@ -82,6 +82,9 @@ export class GuestPortalService {
       ownerTrust: {
         completedDealsCount: user?.completedDealsCount || 0,
         openDisputesCount: user?.openDisputesCount || 0,
+        ratingAvg: Number(user?.ratingAvg || 0),
+        ratingCount: user?.ratingCount || 0,
+        slaLateConfirmCount: user?.slaLateConfirmCount || 0,
       },
       requiresPin: true,
     };
@@ -238,9 +241,9 @@ export class GuestPortalService {
     return this.buildAuthenticatedGuestRoomPayload(deal, updatedParticipant);
   }
 
-  async postGuestMessage(roomCode: string, roomToken: string | undefined, content: string) {
+  async postGuestMessage(roomCode: string, roomToken: string | undefined, content: string, opts?: { replyToMessageId?: string | null; autoBotEnabled?: boolean }) {
     const { deal, participant } = await this.verifyActiveParticipantGuest(roomCode, roomToken);
-    return this.roomChatService.postParticipantMessage(deal, participant, content);
+    return this.roomChatService.postParticipantMessage(deal, participant, content, null, opts);
   }
 
   async confirmRoomAgreement(
@@ -265,6 +268,14 @@ export class GuestPortalService {
         deal.id,
         `${participant.displayName} đã ký xác nhận điện tử. Thỏa thuận được niêm phong bất biến SHA-256 (${deal.agreementHash.slice(0, 12)}...).`,
       );
+      await this.roomChatService.notifyDealMilestone({
+        deal,
+        targetRole: 'OWNER',
+        category: 'CONTRACT_APPROVED',
+        senderName: participant.displayName,
+        body: `${participant.displayName} đã ký xác nhận hợp đồng dự án.`,
+        deepLinkPath: `/dashboard/deals/${deal.id}`,
+      });
     }
 
     this.realtimeGateway.emitRoomEvent(deal.roomCode, deal.publicSlug, 'DEAL_CONFIRMED', {
@@ -293,6 +304,14 @@ export class GuestPortalService {
       'CLIENT_NOTIFIED_TRANSFER',
       { clientTransferNotifiedAt: deal.clientTransferNotifiedAt },
     );
+    await this.roomChatService.notifyDealMilestone({
+      deal,
+      targetRole: 'OWNER',
+      category: 'PAYMENT_NOTIFIED',
+      senderName: participant.displayName,
+      body: `${participant.displayName} vừa báo đã chuyển khoản (${deal.paymentCode}).`,
+      deepLinkPath: `/dashboard/deals/${deal.id}`,
+    });
 
     return { notified: true, clientTransferNotifiedAt: deal.clientTransferNotifiedAt };
   }
@@ -435,6 +454,9 @@ export class GuestPortalService {
       ownerTrust: {
         completedDealsCount: user?.completedDealsCount || 0,
         openDisputesCount: user?.openDisputesCount || 0,
+        ratingAvg: Number(user?.ratingAvg || 0),
+        ratingCount: user?.ratingCount || 0,
+        slaLateConfirmCount: user?.slaLateConfirmCount || 0,
       },
       deliverables: deal.deliverables || [],
       outOfScope: deal.outOfScope || [],

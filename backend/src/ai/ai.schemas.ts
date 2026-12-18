@@ -38,16 +38,30 @@ export const ScopeGuardrailZodSchema = z.object({
 export type ScopeGuardrailSchemaType = z.infer<typeof ScopeGuardrailZodSchema>;
 
 export const BotMentionTriageZodSchema = z.object({
-  intent: z.enum(['TASK_REQUEST', 'CONTRACT_QA', 'PROGRESS_REPORT']),
-  taskTitle: boundedString(3, 240),
-  scopeClassification: z.enum([
-    'OUT_OF_SCOPE',
-    'IN_SCOPE',
-    'REVISION_LIMIT_EXCEEDED',
+  shouldReply: z.boolean().default(true),
+  intent: z.enum([
+    'TASK_REQUEST',
+    'CONTRACT_QA',
+    'PROGRESS_REPORT',
+    'DISPUTE_MEDIATION',
+    'CONVERSATIONAL_HELPER',
   ]),
-  estimatedReferenceFee: z.number().int().min(0).max(500_000_000),
-  analysisNote: boundedString(6, 1000),
-  botChatReply: boundedString(12, 1500),
+  taskTitle: z
+    .string()
+    .default('')
+    .transform((s) => s.trim().slice(0, 240)),
+  scopeClassification: z
+    .enum(['OUT_OF_SCOPE', 'IN_SCOPE', 'REVISION_LIMIT_EXCEEDED'])
+    .default('IN_SCOPE'),
+  estimatedReferenceFee: z.number().int().min(0).max(500_000_000).default(0),
+  analysisNote: z
+    .string()
+    .default('')
+    .transform((s) => s.trim().slice(0, 1000)),
+  botChatReply: z
+    .string()
+    .default('')
+    .transform((s) => s.trim().slice(0, 1500)),
 });
 
 export type BotMentionTriageSchemaType = z.infer<

@@ -13,6 +13,7 @@ import { RoomParticipant } from '../entities/room-participant.entity';
 import { User } from '../entities/user.entity';
 import { RealtimeGateway } from '../realtime/realtime.gateway';
 import { computeCanonicalAgreementHash } from './room-security.util';
+import { SmartNotificationService } from '../notifications/smart-notification.service';
 
 @Injectable()
 export class ChangeOrdersService {
@@ -26,6 +27,7 @@ export class ChangeOrdersService {
     @InjectRepository(User)
     private readonly userRepo: Repository<User>,
     private readonly realtimeGateway: RealtimeGateway,
+    private readonly smartNotificationService: SmartNotificationService,
   ) {}
 
   /**
@@ -140,6 +142,18 @@ export class ChangeOrdersService {
       'NEW_ROOM_MESSAGE',
       { changeOrderId: sr.id },
     );
+    await this.smartNotificationService.notifyCounterpart({
+      dealId: deal.id,
+      roomCode: deal.roomCode,
+      ownerUserId: deal.userId,
+      targetRole: 'CLIENT',
+      category: 'QUOTE_SENT',
+      priority: 'CRITICAL',
+      senderName: user?.brandName || user?.fullName || 'Chủ phòng',
+      title: `🤖 @bot [Phòng #${deal.roomCode}] Báo giá Hợp đồng v${nextVersion}.0`,
+      body: chatText.slice(0, 180),
+      deepLinkPath: `/room/${deal.roomCode}`,
+    });
 
     return { task: sr };
   }
@@ -282,6 +296,18 @@ export class ChangeOrdersService {
         'NEW_ROOM_MESSAGE',
         { changeOrderId: sr.id },
       );
+      await this.smartNotificationService.notifyCounterpart({
+        dealId: deal.id,
+        roomCode: deal.roomCode,
+        ownerUserId: deal.userId,
+        targetRole: 'CLIENT',
+        category: 'QUOTE_SENT',
+        priority: 'CRITICAL',
+        senderName: user?.brandName || user?.fullName || 'Chủ phòng',
+        title: `Báo giá phụ lục mới`,
+        body: chatText.slice(0, 160),
+        deepLinkPath: `/room/${deal.roomCode}`,
+      });
     }
 
     return { scopeRequest: sr };
@@ -421,6 +447,18 @@ export class ChangeOrdersService {
         dealStatus: deal.dealStatus,
       },
     );
+    await this.smartNotificationService.notifyCounterpart({
+      dealId: deal.id,
+      roomCode: deal.roomCode,
+      ownerUserId: deal.userId,
+      targetRole: 'OWNER',
+      category: 'CONTRACT_APPROVED',
+      priority: 'CRITICAL',
+      senderName: deal.clientName,
+      title: `🤖 @bot [Phòng #${deal.roomCode}] Khách đã duyệt Hợp đồng v${deal.agreementVersion}.0`,
+      body: `Task "${taskLabel}" (${detailTags}) đã được duyệt và tái niêm phong SHA-256.`,
+      deepLinkPath: `/dashboard/deals/${deal.id}`,
+    });
 
     return { addon: sr, deal };
   }
