@@ -73,3 +73,20 @@ npm run ci:verify
 # Chạy trọn bộ Kiểm thử E2E Thực tế (v3 Core + v4 Trust + v5 22 Jobs Việt Nam)
 npm run test:e2e
 ```
+
+---
+
+## 5. Đóng Gói & Triển Khai Nhanh Bằng Docker (Giới Hạn Bộ Nhớ Chống Tràn)
+
+Hệ thống đã được đóng gói multi-stage cho cả 3 dịch vụ (`mysql:8.0`, `backend`, `frontend`) với tổng trần RAM mặc định **`1,664 MB` (~1.6 GB)**:
+- **`mysql`:** `mem_limit: 768m` · `--innodb-buffer-pool-size=192M` · `--performance-schema=OFF` · bind nội bộ `127.0.0.1:3306`.
+- **`backend`:** `mem_limit: 512m` · `NODE_OPTIONS=--max-old-space-size=384` · non-root `pactvault` · volume `backend_storage:/app/storage`.
+- **`frontend`:** `mem_limit: 384m` · Next.js standalone · `NODE_OPTIONS=--max-old-space-size=256` · non-root `nextjs`.
+- **Log rotation:** `json-file` (`max-size: 10m`, `max-file: 3`) tránh tràn ổ đĩa.
+
+```bash
+cp .env.docker.example .env   # (Tuỳ chọn: điền GEMINI_API_KEY, đổi giới hạn RAM)
+docker compose up -d --build
+```
+
+Chi tiết kiến trúc, tùy chỉnh RAM theo cấu hình máy (4–16 GB), chế độ lai dev (`docker-compose.dev.yml`) và xử lý sự cố xem tại **[docs/06-HUONG-DAN-DOCKER.md](./docs/06-HUONG-DAN-DOCKER.md)**.

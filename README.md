@@ -108,8 +108,22 @@ flowchart LR
 ## 🚀 3. Hướng Dẫn Khởi Chạy Nhanh Cho Giám Khảo & Developer
 
 ### Yêu cầu môi trường
-- **Node.js** `>= 20.x` (khuyến nghị `v22 LTS`) & **npm**
-- **MySQL** `8.0+` (có thể khởi chạy 1 lệnh qua `docker compose up -d` từ tệp [docker-compose.yml](./docker-compose.yml) có sẵn)
+- **Node.js** `>= 20.x` (khuyến nghị `v22 LTS`) & **npm** *(hoặc chỉ cần **Docker Desktop** nếu chạy Cách 0 bên dưới)*
+- **MySQL** `8.0+` (đã tích hợp sẵn trong [docker-compose.yml](./docker-compose.yml))
+
+### Cách 0 — Chạy trọn bộ bằng Docker (Khuyên dùng • 1 lệnh • Giới hạn RAM chống tràn)
+
+Toàn bộ stack (`MySQL 8.0` + `NestJS Backend` + `Next.js 14 Frontend`) được đóng gói multi-stage với trần bộ nhớ an toàn **`~1.6 GB RAM`** (`mysql ≤ 768 MB`, `backend ≤ 512 MB`, `frontend ≤ 384 MB`), giới hạn CPU/PID, `NODE_OPTIONS` và log rotation (`10m × 3`):
+
+```bash
+# (Tuỳ chọn) Sao chép cấu hình để điền GEMINI_API_KEY / đổi giới hạn RAM
+cp .env.docker.example .env
+
+# Build & khởi chạy cả 3 container tự động theo thứ tự healthcheck
+docker compose up -d --build
+```
+
+> Xem hướng dẫn đầy đủ về giới hạn bộ nhớ, backup, chế độ dev lai & xử lý lỗi tại **[docs/06-HUONG-DAN-DOCKER.md](./docs/06-HUONG-DAN-DOCKER.md)**.
 
 ### Bước 1 — Cài đặt thư viện & Khởi tạo cấu hình
 ```bash
@@ -157,7 +171,11 @@ Mã nguồn được phân tách theo kiến trúc **Modular Domain-Driven Monor
 ```text
 pactvault/
 ├── .github/workflows/             # Pipeline CI/CD tự động (MySQL 8.0 E2E) & Semantic Release
+├── docker-compose.yml             # Stack Docker đầy đủ 3 service kèm giới hạn RAM/CPU/PID & log rotation
+├── docker-compose.dev.yml         # Override gọn nhẹ (512 MB) khi chỉ chạy MySQL trong Docker
+├── .env.docker.example            # Mẫu biến môi trường & cấu hình giới hạn tài nguyên Docker
 ├── backend/                       # NestJS 10 + TypeORM + MySQL 8.0 + Sharp + Socket.io
+│   ├── Dockerfile                 # Multi-stage production (node:20-bookworm-slim, Sharp, non-root)
 │   ├── database/mysql_schema.sql  # Lược đồ CSDL chuẩn hóa cho toàn bộ bảng giao dịch
 │   └── src/
 │       ├── ai/                    # Cấu hình Google Gemini / Vercel AI SDK, Prompts & Ngữ nghĩa Tiếng Việt
@@ -170,6 +188,7 @@ pactvault/
 │       ├── realtime/              # Cổng WebSocket (Socket.io) đồng bộ phòng & tài khoản tức thì
 │       └── reviews/               # Đánh giá 5 sao kèm bằng chứng & Trọng tài kháng cáo tự động
 ├── frontend/                      # Next.js 14 App Router + React 18 + TypeScript + Tailwind CSS 3.4
+│   ├── Dockerfile                 # Multi-stage Next.js standalone (node:20-alpine, non-root)
 │   ├── public/                    # Phim Demo 1080p (VI/EN), Service Worker (sw.js) & Tài nguyên tĩnh
 │   └── src/
 │       ├── app/                   # Các tuyến trang: Trang chủ (/), Dashboard (/dashboard/*), Phòng (/room/*)
@@ -228,6 +247,7 @@ npm run test:e2e
 - 📘 **[PACTVAULT-DOCUMENTATION.md](./PACTVAULT-DOCUMENTATION.md)** — Đặc tả kiến trúc v6.0, luồng `@bot` Gemini, W3C Face ID & 4 lớp bảo vệ hai chiều.
 - 🕒 **[CHANGELOG.md](./CHANGELOG.md)** — Nhật ký phát hành chi tiết từ `v1.0.0` đến `v6.0.0 Commercial Edition`.
 - 📊 **[docs/04-BAO-CAO-KIEM-THU-THUC-TE-USECASES.md](./docs/04-BAO-CAO-KIEM-THU-THUC-TE-USECASES.md)** — Báo cáo kiểm thử thực tế đa ngành nghề & E2E assertions.
+- 🐳 **[docs/06-HUONG-DAN-DOCKER.md](./docs/06-HUONG-DAN-DOCKER.md)** — Hướng dẫn triển khai Docker trọn bộ, giới hạn RAM/CPU/PID chống tràn bộ nhớ & xử lý sự cố.
 - 🚀 **[docs/01-KE-HOACH-KHOI-NGHIEP-DI-THI.md](./docs/01-KE-HOACH-KHOI-NGHIEP-DI-THI.md)** — Kế hoạch khởi nghiệp, mô hình doanh thu & tuân thủ pháp lý.
 - 🏛️ **[docs/02-KIEN-TRUC-MVP-NEXTJS-NESTJS-MYSQL.md](./docs/02-KIEN-TRUC-MVP-NEXTJS-NESTJS-MYSQL.md)** — Thiết kế cơ sở dữ liệu MySQL & kiến trúc bảo mật kho tệp.
 

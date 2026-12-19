@@ -1,0 +1,15 @@
+.git
+node_modules
+dist
+.next
+.next-dev
+storage
+backend/storage
+video-production
+docs
+tests
+*.log
+.env
+backend/.env
+frontend/.env
+frontend/.env.local

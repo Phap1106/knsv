@@ -1,25 +1,165 @@
+# ==============================================================================
+# PactVault v6.0 — Full-Stack Docker Compose (MySQL 8.0 + NestJS + Next.js)
+# Includes strict RAM, CPU, PID, Node heap & log-rotation limits to prevent OOM
+# Total default memory ceiling: 768m + 512m + 384m = 1,664 MB (~1.6 GB RAM)
+#
+# Quickstart:
+#   docker compose up -d --build
+# MySQL-only mode (for local hot-reload development):
+#   docker compose up -d mysql
+# ==============================================================================
+
+x-logging: &default-logging
+  driver: json-file
+  options:
+    max-size: "10m"
+    max-file: "3"
+
 services:
   mysql:
     image: mysql:8.0
-    container_name: keochuan_mysql
+    container_name: pactvault_mysql
     restart: unless-stopped
     environment:
-      MYSQL_ROOT_PASSWORD: rootpassword
-      MYSQL_DATABASE: keochuan_ai
-      MYSQL_USER: keochuan
-      MYSQL_PASSWORD: keochuan_pass
+      MYSQL_ROOT_PASSWORD: ${MYSQL_ROOT_PASSWORD:-rootpassword}
+      MYSQL_DATABASE: ${MYSQL_DATABASE:-keochuan_ai}
+      MYSQL_USER: ${MYSQL_USER:-keochuan}
+      MYSQL_PASSWORD: ${MYSQL_PASSWORD:-keochuan_pass}
     ports:
-      - "3306:3306"
+      - "127.0.0.1:${MYSQL_PORT:-3306}:3306"
     command:
       - --character-set-server=utf8mb4
       - --collation-server=utf8mb4_unicode_ci
+      - --innodb-buffer-pool-size=${MYSQL_INNODB_POOL:-192M}
+      - --innodb-log-buffer-size=16M
+      - --max-connections=80
+      - --performance-schema=OFF
     volumes:
       - mysql_data:/var/lib/mysql
+      - ./backend/database/mysql_schema.sql:/docker-entrypoint-initdb.d/01-schema.sql:ro
+    networks:
+      - pactvault_net
+    mem_limit: ${MYSQL_MEM_LIMIT:-768m}
+    memswap_limit: ${MYSQL_MEM_LIMIT:-768m}
+    mem_reservation: 256m
+    cpus: ${MYSQL_CPU_LIMIT:-1.0}
+    pids_limit: 256
+    logging: *default-logging
     healthcheck:
-      test: ["CMD", "mysqladmin", "ping", "-h", "localhost", "-uroot", "-prootpassword"]
+      test: ["CMD", "mysqladmin", "ping", "-h", "127.0.0.1", "-u", "root", "-p${MYSQL_ROOT_PASSWORD:-rootpassword}"]
       interval: 5s
       timeout: 5s
-      retries: 10
+      retries: 15
+      start_period: 15s
+
+  backend:
+    build:
+      context: ./backend
+      dockerfile: Dockerfile
+    container_name: pactvault_backend
+    restart: unless-stopped
+    depends_on:
+      mysql:
+        condition: service_healthy
+    environment:
+      NODE_ENV: production
+      PORT: 4000
+      FRONTEND_URL: ${FRONTEND_URL:-http://localhost:3000}
+      NODE_OPTIONS: "--max-old-space-size=${BACKEND_NODE_HEAP_MB:-384}"
+      DB_MODE: mysql
+      MYSQL_HOST: mysql
+      MYSQL_PORT: 3306
+      MYSQL_USER: ${MYSQL_USER:-keochuan}
+      MYSQL_PASSWORD: ${MYSQL_PASSWORD:-keochuan_pass}
+      MYSQL_DATABASE: ${MYSQL_DATABASE:-keochuan_ai}
+      JWT_SECRET: ${JWT_SECRET:-change_me_jwt_secret_min_32_chars_local}
+      ROOM_TOKEN_SECRET: ${ROOM_TOKEN_SECRET:-change_me_room_guest_secret_min_32_chars}
+      VAULT_SIGNING_SECRET: ${VAULT_SIGNING_SECRET:-change_me_vault_hmac_secret_min_32_chars}
+      ROOM_PIN_MAX_ATTEMPTS: ${ROOM_PIN_MAX_ATTEMPTS:-5}
+      ROOM_PIN_LOCKOUT_MS: ${ROOM_PIN_LOCKOUT_MS:-300000}
+      AI_PROVIDER: ${AI_PROVIDER:-google}
+      GEMINI_API_KEY: ${GEMINI_API_KEY:-}
+      AI_MODEL: ${AI_MODEL:-gemini-3.5-flash-lite}
+      AI_BASE_URL: ${AI_BASE_URL:-https://generativelanguage.googleapis.com/v1beta}
+      AI_TIMEOUT_MS: ${AI_TIMEOUT_MS:-30000}
+      AI_MAX_OUTPUT_TOKENS: ${AI_MAX_OUTPUT_TOKENS:-2500}
+      AI_TEMPERATURE: ${AI_TEMPERATURE:-0.15}
+      AI_MAX_RETRIES: ${AI_MAX_RETRIES:-1}
+      AI_MAX_INPUT_CHARS: ${AI_MAX_INPUT_CHARS:-4000}
+      AI_RATE_LIMIT_PER_MINUTE: ${AI_RATE_LIMIT_PER_MINUTE:-30}
+      FREE_PLAN_MAX_ROOMS: ${FREE_PLAN_MAX_ROOMS:-2}
+      FREE_PLAN_MAX_AI_CALLS: ${FREE_PLAN_MAX_AI_CALLS:-5}
+      PRO_PLAN_PRICE_VND: ${PRO_PLAN_PRICE_VND:-69000}
+      STUDIO_PLAN_PRICE_VND: ${STUDIO_PLAN_PRICE_VND:-199000}
+      PLATFORM_BANK_BIN: ${PLATFORM_BANK_BIN:-970422}
+      PLATFORM_BANK_SHORT_NAME: ${PLATFORM_BANK_SHORT_NAME:-MBBank}
+      PLATFORM_BANK_ACCOUNT_NO: ${PLATFORM_BANK_ACCOUNT_NO:-0999888777}
+      PLATFORM_BANK_ACCOUNT_NAME: ${PLATFORM_BANK_ACCOUNT_NAME:-CONG TY PACTVAULT}
+      SEPAY_WEBHOOK_TOKEN: ${SEPAY_WEBHOOK_TOKEN:-change_me_sepay_webhook_apikey}
+    ports:
+      - "${BACKEND_PORT:-4000}:4000"
+    volumes:
+      - backend_storage:/app/storage
+    networks:
+      - pactvault_net
+    mem_limit: ${BACKEND_MEM_LIMIT:-512m}
+    memswap_limit: ${BACKEND_MEM_LIMIT:-512m}
+    mem_reservation: 192m
+    cpus: ${BACKEND_CPU_LIMIT:-1.0}
+    pids_limit: 200
+    logging: *default-logging
+    security_opt:
+      - no-new-privileges:true
+    healthcheck:
+      test: ["CMD", "node", "-e", "fetch('http://127.0.0.1:4000/api/health').then(r=>process.exit(r.ok?0:1)).catch(()=>process.exit(1))"]
+      interval: 15s
+      timeout: 5s
+      retries: 5
+      start_period: 25s
+
+  frontend:
+    build:
+      context: ./frontend
+      dockerfile: Dockerfile
+      args:
+        NEXT_PUBLIC_API_URL: ${NEXT_PUBLIC_API_URL:-http://localhost:4000}
+    container_name: pactvault_frontend
+    restart: unless-stopped
+    depends_on:
+      backend:
+        condition: service_healthy
+    environment:
+      NODE_ENV: production
+      HOSTNAME: "0.0.0.0"
+      PORT: 3000
+      NEXT_PUBLIC_API_URL: ${NEXT_PUBLIC_API_URL:-http://localhost:4000}
+      NODE_OPTIONS: "--max-old-space-size=${FRONTEND_NODE_HEAP_MB:-256}"
+    ports:
+      - "${FRONTEND_PORT:-3000}:3000"
+    networks:
+      - pactvault_net
+    mem_limit: ${FRONTEND_MEM_LIMIT:-384m}
+    memswap_limit: ${FRONTEND_MEM_LIMIT:-384m}
+    mem_reservation: 128m
+    cpus: ${FRONTEND_CPU_LIMIT:-0.75}
+    pids_limit: 150
+    logging: *default-logging
+    security_opt:
+      - no-new-privileges:true
+    healthcheck:
+      test: ["CMD", "node", "-e", "fetch('http://127.0.0.1:3000/').then(r=>process.exit(r.ok?0:1)).catch(()=>process.exit(1))"]
+      interval: 15s
+      timeout: 5s
+      retries: 5
+      start_period: 20s
 
 volumes:
   mysql_data:
+    name: pactvault_mysql_data
+  backend_storage:
+    name: pactvault_backend_storage
+
+networks:
+  pactvault_net:
+    name: pactvault_network
+    driver: bridge

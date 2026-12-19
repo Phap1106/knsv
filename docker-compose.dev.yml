@@ -1,0 +1,22 @@
+# ==============================================================================
+# PactVault v6.0 — Local Development Compose Override (Compact RAM Profile)
+# Use when developing Backend/Frontend locally with hot reload and running ONLY
+# MySQL 8.0 inside Docker (with tight 512MB cap for laptops):
+#
+#   docker compose -f docker-compose.yml -f docker-compose.dev.yml up -d mysql
+# ==============================================================================
+
+services:
+  mysql:
+    command:
+      - --character-set-server=utf8mb4
+      - --collation-server=utf8mb4_unicode_ci
+      - --innodb-buffer-pool-size=128M
+      - --innodb-log-buffer-size=8M
+      - --max-connections=50
+      - --performance-schema=OFF
+    mem_limit: 512m
+    memswap_limit: 512m
+    mem_reservation: 128m
+    cpus: 0.75
+    pids_limit: 160
