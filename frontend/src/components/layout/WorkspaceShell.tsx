@@ -10,12 +10,14 @@ import {
   CreditCard,
   ExternalLink,
   FolderPlus,
+  Gift,
   Inbox,
   Landmark,
   LogOut,
   Menu,
   Receipt,
   Settings,
+  Shield,
   Users,
   X,
 } from 'lucide-react';
@@ -28,8 +30,9 @@ import SidebarChatThreadsSection, {
 import { apiFetch } from '@/lib/http';
 import {
   clearAuthSession,
-  getAuthToken,
   getCachedUser,
+  logoutCurrentSession,
+  SESSION_CHANGED_EVENT,
   updateCachedUser,
 } from '@/lib/session';
 import { useUserAccountRealtime } from '@/lib/use-realtime';
@@ -119,23 +122,33 @@ export default function WorkspaceShell({
   }, [onProfileRefreshed, router]);
 
   useEffect(() => {
-    if (!getAuthToken()) {
-      router.replace('/login');
-      return;
-    }
-    const cached = getCachedUser();
-    if (cached) setUser(cached);
-    refreshProfile().finally(() => setCheckingAuth(false));
-  }, [refreshProfile, router]);
+    let active = true;
+    setCheckingAuth(true);
+    refreshProfile().finally(() => {
+      if (active) setCheckingAuth(false);
+    });
+    return () => {
+      active = false;
+    };
+  }, [refreshProfile]);
+
+  useEffect(() => {
+    const syncCached = () => {
+      const cached = getCachedUser();
+      if (cached) setUser(cached);
+    };
+    window.addEventListener(SESSION_CHANGED_EVENT, syncCached);
+    return () => window.removeEventListener(SESSION_CHANGED_EVENT, syncCached);
+  }, []);
 
   useUserAccountRealtime(user?.id, () => {
     refreshProfile();
   });
 
-  if (checkingAuth && !user) {
+  if (checkingAuth || !user) {
     return (
       <div className="flex min-h-screen items-center justify-center bg-white text-sm text-[#64748B] dark:bg-[#0B0C10] dark:text-[#858BA0]">
-        Đang mở không gian làm việc PactVault...
+        Đang xác thực phiên bảo mật với máy chủ PactVault...
       </div>
     );
   }
@@ -189,6 +202,12 @@ export default function WorkspaceShell({
           icon: CreditCard,
           active: pathname === '/dashboard/billing',
         },
+        {
+          label: 'Giới thiệu & Hoa hồng',
+          href: '/dashboard/referrals',
+          icon: Gift,
+          active: pathname === '/dashboard/referrals',
+        },
       ],
     },
     {
@@ -217,6 +236,21 @@ export default function WorkspaceShell({
         },
       ],
     },
+    ...(user?.role === 'ADMIN'
+      ? [
+          {
+            heading: 'QUẢN TRỊ HỆ THỐNG',
+            items: [
+              {
+                label: 'Trung tâm Admin',
+                href: '/admin',
+                icon: Shield,
+                active: Boolean(pathname?.startsWith('/admin')),
+              },
+            ],
+          },
+        ]
+      : []),
   ];
 
   const needsBankNotice = Boolean(user && !user.isBankConfigured);
@@ -357,14 +391,16 @@ export default function WorkspaceShell({
             Powered by <strong className="font-semibold text-[#475569] dark:text-[#94A3B8]">PactVault</strong>
           </span>
           <button
-            onClick={() => {
-              clearAuthSession();
-              router.push('/login');
+            type="button"
+            onClick={async () => {
+              await logoutCurrentSession();
+              router.replace('/login');
             }}
             title="Đăng xuất tài khoản"
-            className="inline-flex items-center gap-1 rounded-md px-1.5 py-1 text-[#64748B] transition hover:bg-[#E2E8F0]/70 hover:text-[#0F172A] dark:text-[#858BA0] dark:hover:bg-[#1B1F30] dark:hover:text-[#F5F6FA]"
+            className="inline-flex items-center gap-1 rounded-md px-2 py-1 font-medium text-[#64748B] transition hover:bg-[#FEE2E2]/70 hover:text-[#B91C1C] dark:text-[#858BA0] dark:hover:bg-[#1B1F30] dark:hover:text-[#F87171]"
           >
             <LogOut className="h-3.5 w-3.5" />
+            <span>Đăng xuất</span>
           </button>
         </div>
       </aside>

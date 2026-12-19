@@ -6,7 +6,16 @@ import {
   ConnectedSocket,
   OnGatewayDisconnect,
 } from '@nestjs/websockets';
+import { InjectRepository } from '@nestjs/typeorm';
+import { JwtService } from '@nestjs/jwt';
 import { Server, Socket } from 'socket.io';
+import { Repository } from 'typeorm';
+import { User } from '../entities/user.entity';
+import {
+  AUTH_COOKIE_NAME,
+  extractCookieValue,
+  verifyJwtAndActiveDbUser,
+} from '../auth/auth-cookie.util';
 
 interface SocketPresenceRecord {
   socketId: string;
@@ -20,12 +29,19 @@ interface SocketPresenceRecord {
 
 @WebSocketGateway({
   cors: {
-    origin: '*',
+    origin: true,
+    credentials: true,
   },
 })
 export class RealtimeGateway implements OnGatewayDisconnect {
   @WebSocketServer()
   server: Server;
+
+  constructor(
+    private readonly jwtService: JwtService,
+    @InjectRepository(User)
+    private readonly userRepo: Repository<User>,
+  ) {}
 
   private readonly presenceBySocket = new Map<string, SocketPresenceRecord>();
   private readonly lastReadAtByRoomRole = new Map<string, string>();
@@ -39,12 +55,13 @@ export class RealtimeGateway implements OnGatewayDisconnect {
   }
 
   @SubscribeMessage('JOIN_DEAL_ROOM')
-  handleJoinDealRoom(
+  async handleJoinDealRoom(
     @MessageBody()
     payload: {
       roomCode?: string;
       slug?: string;
       userId?: string;
+      authToken?: string;
       viewerRole?: 'OWNER' | 'CLIENT';
       isFocused?: boolean;
       activeView?: 'CHAT' | 'ROOM';
@@ -52,6 +69,8 @@ export class RealtimeGateway implements OnGatewayDisconnect {
     @ConnectedSocket() client: Socket,
   ) {
     const joinedRooms: string[] = [];
+    let verifiedUserId: string | undefined;
+
     if (payload?.roomCode) {
       const r = `room:${payload.roomCode}`;
       client.join(r);
@@ -63,16 +82,37 @@ export class RealtimeGateway implements OnGatewayDisconnect {
       joinedRooms.push(s);
     }
     if (payload?.userId) {
-      const u = `user:${payload.userId}`;
-      client.join(u);
-      joinedRooms.push(u);
+      const cookieTok = extractCookieValue(
+        client?.handshake?.headers?.cookie,
+        AUTH_COOKIE_NAME,
+      );
+      const fallbackTok =
+        payload.authToken ||
+        (typeof client?.handshake?.auth?.token === 'string'
+          ? client.handshake.auth.token
+          : null);
+      try {
+        const { dbUser } = await verifyJwtAndActiveDbUser(
+          this.jwtService,
+          this.userRepo,
+          cookieTok || fallbackTok,
+        );
+        if (dbUser.id === payload.userId) {
+          verifiedUserId = dbUser.id;
+          const u = `user:${dbUser.id}`;
+          client.join(u);
+          joinedRooms.push(u);
+        }
+      } catch {
+        // Từ chối âm thầm nếu giả mạo userId qua JS Console mà không có phiên HttpOnly hợp lệ
+      }
     }
 
     this.presenceBySocket.set(client.id, {
       socketId: client.id,
       roomCode: payload?.roomCode,
-      role: payload?.viewerRole || (payload?.userId ? 'OWNER' : 'CLIENT'),
-      userId: payload?.userId,
+      role: payload?.viewerRole || (verifiedUserId ? 'OWNER' : 'CLIENT'),
+      userId: verifiedUserId,
       isFocused: payload?.isFocused !== false,
       activeView: payload?.activeView || 'ROOM',
       lastActiveAt: Date.now(),

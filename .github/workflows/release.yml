@@ -1,4 +1,4 @@
-name: PactVault Versioned Release Pipeline
+name: PactVault v7.0 Versioned Release Pipeline
 
 on:
   push:
@@ -10,7 +10,7 @@ permissions:
 
 jobs:
   release:
-    name: Build, Verify & Publish Semantic Release
+    name: Build, Verify & Publish Semantic Release (Backend + Frontend + Docs)
     runs-on: ubuntu-latest
     steps:
       - name: Checkout tagged commit
@@ -23,7 +23,7 @@ jobs:
         with:
           node-version: '22'
 
-      - name: Install dependencies & Verify Build
+      - name: Install dependencies & Run Full Quality + Unit Suite
         env:
           NEXT_PUBLIC_API_URL: http://localhost:4000
         run: |
@@ -34,11 +34,12 @@ jobs:
           npm run build
           npm run test:unit
 
-      - name: Package Release Bundle
+      - name: Package Release Bundles (v7.0+)
         run: |
           mkdir -p release-dist
           tar -czf release-dist/pactvault-${{ github.ref_name }}-backend.tar.gz -C backend dist package.json package-lock.json .env.example database
-          tar -czf release-dist/pactvault-${{ github.ref_name }}-docs.tar.gz README.md PACTVAULT-DOCUMENTATION.md CHANGELOG.md docs
+          tar -czf release-dist/pactvault-${{ github.ref_name }}-frontend.tar.gz -C frontend .next public package.json package-lock.json .env.example
+          tar -czf release-dist/pactvault-${{ github.ref_name }}-docs.tar.gz README.md PACTVAULT-DOCUMENTATION.md CHANGELOG.md docker-compose.yml .env.docker.example docs
 
       - name: Create GitHub Release
         uses: softprops/action-gh-release@v2

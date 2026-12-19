@@ -48,14 +48,21 @@ export default function SimpleNotificationBell({
 
   useEffect(() => {
     const syncState = () => {
+      const isAcc = isBotWebNotifyAcceptedLocal();
+      setAccepted(isAcc);
+      setSoundOn(isBotSoundEnabledLocal());
+      if (!isAcc) {
+        setItems([]);
+        setUnreadCount(0);
+        return;
+      }
       const snap = getNotificationFeedSnapshot();
       setItems(snap.items);
       setUnreadCount(snap.unreadCount);
-      setAccepted(isBotWebNotifyAcceptedLocal());
-      setSoundOn(isBotSoundEnabledLocal());
     };
 
     const onIncoming = () => {
+      if (!isBotWebNotifyAcceptedLocal()) return;
       syncState();
       setRinging(true);
       setTimeout(() => setRinging(false), 700);
@@ -145,11 +152,11 @@ export default function SimpleNotificationBell({
             ringing ? 'scale-110 -rotate-12 text-[#2563EB]' : ''
           }`}
         />
-        {unreadCount > 0 ? (
+        {accepted && unreadCount > 0 ? (
           <span className="absolute -right-0.5 -top-0.5 inline-flex min-w-[16px] items-center justify-center rounded-full bg-[#EF4444] px-1 py-0.5 font-mono text-[9.5px] font-bold leading-none text-white ring-2 ring-white dark:ring-[#0B0C10]">
             {unreadCount > 9 ? '9+' : unreadCount}
           </span>
-        ) : extraDotAlert ? (
+        ) : accepted && extraDotAlert ? (
           <span className="absolute right-1.5 top-1.5 h-2 w-2 rounded-full bg-[#2563EB]" />
         ) : null}
       </button>
@@ -162,49 +169,51 @@ export default function SimpleNotificationBell({
         >
           <div className="flex items-center justify-between border-b border-[#EAECF0] px-3.5 py-2.5 dark:border-[#23273A]">
             <span className="text-[13px] font-bold text-[#0F172A] dark:text-[#F5F6FA]">
-              Thông báo {unreadCount > 0 ? `(${unreadCount})` : ''}
+              Thông báo {accepted && unreadCount > 0 ? `(${unreadCount})` : ''}
             </span>
 
-            <div className="flex items-center gap-1.5">
-              <button
-                type="button"
-                onClick={handleSendTestAlert}
-                title="Kiểm tra thông báo nổi & chuông báo"
-                className="rounded-md px-1.5 py-1 text-[11px] font-medium text-[#2563EB] hover:bg-[#EFF6FF] dark:text-[#60A5FA] dark:hover:bg-[#1B1F30]"
-              >
-                Thử báo
-              </button>
-
-              <button
-                type="button"
-                onClick={handleToggleSound}
-                title={soundOn ? 'Đang bật âm chuông' : 'Đang tắt âm chuông'}
-                className="inline-flex items-center gap-1 rounded-md px-1.5 py-1 text-[11px] font-medium text-[#475569] hover:bg-[#F1F5F9] dark:text-[#CBD5E1] dark:hover:bg-[#1B1F30]"
-              >
-                {soundOn ? (
-                  <>
-                    <Volume2 className="h-3.5 w-3.5 text-[#2563EB]" />
-                    <span>Chuông</span>
-                  </>
-                ) : (
-                  <>
-                    <VolumeX className="h-3.5 w-3.5 text-[#94A3B8]" />
-                    <span>Tắt âm</span>
-                  </>
-                )}
-              </button>
-
-              {unreadCount > 0 && (
+            {accepted && (
+              <div className="flex items-center gap-1.5">
                 <button
                   type="button"
-                  onClick={() => markAllActiveSessionNotificationsRead()}
-                  className="inline-flex items-center gap-1 rounded-md px-1.5 py-1 text-[11px] font-semibold text-[#2563EB] hover:bg-[#EFF6FF] dark:text-[#60A5FA]"
+                  onClick={handleSendTestAlert}
+                  title="Kiểm tra thông báo nổi & chuông báo"
+                  className="rounded-md px-1.5 py-1 text-[11px] font-medium text-[#2563EB] hover:bg-[#EFF6FF] dark:text-[#60A5FA] dark:hover:bg-[#1B1F30]"
                 >
-                  <CheckCheck className="h-3.5 w-3.5" />
-                  <span>Đã đọc</span>
+                  Thử báo
                 </button>
-              )}
-            </div>
+
+                <button
+                  type="button"
+                  onClick={handleToggleSound}
+                  title={soundOn ? 'Đang bật âm chuông' : 'Đang tắt âm chuông'}
+                  className="inline-flex items-center gap-1 rounded-md px-1.5 py-1 text-[11px] font-medium text-[#475569] hover:bg-[#F1F5F9] dark:text-[#CBD5E1] dark:hover:bg-[#1B1F30]"
+                >
+                  {soundOn ? (
+                    <>
+                      <Volume2 className="h-3.5 w-3.5 text-[#2563EB]" />
+                      <span>Chuông</span>
+                    </>
+                  ) : (
+                    <>
+                      <VolumeX className="h-3.5 w-3.5 text-[#94A3B8]" />
+                      <span>Tắt âm</span>
+                    </>
+                  )}
+                </button>
+
+                {unreadCount > 0 && (
+                  <button
+                    type="button"
+                    onClick={() => markAllActiveSessionNotificationsRead()}
+                    className="inline-flex items-center gap-1 rounded-md px-1.5 py-1 text-[11px] font-semibold text-[#2563EB] hover:bg-[#EFF6FF] dark:text-[#60A5FA]"
+                  >
+                    <CheckCheck className="h-3.5 w-3.5" />
+                    <span>Đã đọc</span>
+                  </button>
+                )}
+              </div>
+            )}
           </div>
 
           <div className="flex items-center justify-between gap-2 border-b border-[#EAECF0] bg-[#F8FAFC] px-3.5 py-2 dark:border-[#23273A] dark:bg-[#11131B]">
@@ -244,7 +253,17 @@ export default function SimpleNotificationBell({
             </div>
           )}
 
-          {items.length === 0 ? (
+          {!accepted ? (
+            <div className="flex flex-col items-center justify-center px-4 py-7 text-center">
+              <NotificationCuteIcon category="PROMPT" size="md" />
+              <p className="mt-2.5 text-xs font-semibold text-[#0F172A] dark:text-[#F5F6FA]">
+                Thông báo đang tắt
+              </p>
+              <p className="mt-0.5 text-[11px] text-[#64748B] dark:text-[#94A3B8]">
+                Bấm &ldquo;Bật ngay&rdquo; phía trên để bắt đầu nhận thông báo khi có tin nhắn mới hoặc cập nhật dự án.
+              </p>
+            </div>
+          ) : items.length === 0 ? (
             <div className="flex flex-col items-center justify-center px-4 py-7 text-center">
               <NotificationCuteIcon category="CHAT_MESSAGE" size="md" />
               <p className="mt-2.5 text-xs font-semibold text-[#0F172A] dark:text-[#F5F6FA]">

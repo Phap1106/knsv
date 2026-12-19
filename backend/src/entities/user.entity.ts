@@ -25,8 +25,23 @@ export class User {
   @Column({ name: 'brand_name', type: 'varchar', length: 120, nullable: true })
   brandName: string;
 
+  @Column({ type: 'varchar', length: 16, default: 'USER' })
+  role: 'USER' | 'ADMIN';
+
+  @Column({ name: 'account_status', type: 'varchar', length: 20, default: 'ACTIVE' })
+  accountStatus: 'ACTIVE' | 'SUSPENDED';
+
+  @Column({ name: 'session_version', type: 'int', default: 1 })
+  sessionVersion: number;
+
   @Column({ name: 'plan_tier', type: 'varchar', length: 20, default: 'FREE' })
   planTier: 'FREE' | 'PRO' | 'STUDIO';
+
+  @Column({ name: 'plan_source', type: 'varchar', length: 24, default: 'DEFAULT' })
+  planSource: 'DEFAULT' | 'PAID' | 'ADMIN_GRANT' | 'REFERRAL_REWARD';
+
+  @Column({ name: 'plan_grant_note', type: 'varchar', length: 255, nullable: true })
+  planGrantNote: string | null;
 
   @Column({ name: 'plan_expires_at', type: 'datetime', nullable: true })
   planExpiresAt: Date;
@@ -99,6 +114,21 @@ export class User {
 
   @Column({ name: 'sepay_api_token', type: 'varchar', length: 191, nullable: true })
   sepayApiToken: string;
+
+  @Column({ name: 'referral_code', type: 'varchar', length: 24, unique: true, nullable: true })
+  referralCode: string | null;
+
+  @Column({ name: 'referred_by_user_id', type: 'varchar', length: 36, nullable: true })
+  referredByUserId: string | null;
+
+  @Column({ name: 'signup_ip', type: 'varchar', length: 64, nullable: true })
+  signupIp: string | null;
+
+  @Column({ name: 'commission_balance', type: 'int', default: 0 })
+  commissionBalance: number;
+
+  @Column({ name: 'total_commission_earned', type: 'int', default: 0 })
+  totalCommissionEarned: number;
 
   @CreateDateColumn({ name: 'created_at' })
   createdAt: Date;

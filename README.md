@@ -5,7 +5,7 @@
 <br />
 
 [![CI/CD Pipeline](https://github.com/Phap1106/knsv/actions/workflows/ci.yml/badge.svg)](https://github.com/Phap1106/knsv/actions/workflows/ci.yml)
-[![Release v6.0.0](https://img.shields.io/badge/Release-v6.0.0-0071E3?style=flat-square&logo=github)](https://github.com/Phap1106/knsv/releases)
+[![Release v7.0.0](https://img.shields.io/badge/Release-v7.0.0-0071E3?style=flat-square&logo=github)](https://github.com/Phap1106/knsv/releases)
 [![Next.js 14](https://img.shields.io/badge/Frontend-Next.js%2014%20App%20Router-111318?style=flat-square&logo=next.js)](./frontend)
 [![NestJS 10](https://img.shields.io/badge/Backend-NestJS%2010%20%2B%20Socket.io-E0234E?style=flat-square&logo=nestjs)](./backend)
 [![MySQL 8.0](https://img.shields.io/badge/Database-MySQL%208.0-00758F?style=flat-square&logo=mysql)](./backend/database/mysql_schema.sql)

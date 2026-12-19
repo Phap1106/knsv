@@ -226,7 +226,20 @@ export default function ClientVaultSidebar({
               <p className="text-xs leading-relaxed text-[#15803D]">
                 <strong>Đã thanh toán đủ 100%.</strong> Toàn bộ tệp gốc không đóng dấu đã mở khóa:
               </p>
-              {(room.files || []).map((f: any) => (
+              {(room.files || [])
+                .filter(
+                  (f: any, _idx: number, arr: any[]) =>
+                    !(
+                      arr.some(
+                        (other) =>
+                          !other.technicalMeta?.hasZeroByteFile &&
+                          !other.technicalMeta?.isSuspiciousEmptyArchive,
+                      ) &&
+                      (f.technicalMeta?.hasZeroByteFile ||
+                        f.technicalMeta?.isSuspiciousEmptyArchive)
+                    ),
+                )
+                .map((f: any) => (
                 <button
                   key={f.id}
                   type="button"

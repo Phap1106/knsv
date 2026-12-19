@@ -6,11 +6,14 @@ import {
   Body,
   Param,
   Req,
+  Res,
   Headers,
   UseGuards,
   HttpCode,
   HttpStatus,
 } from '@nestjs/common';
+import { Response } from 'express';
+import { attachHttpOnlyAuthCookie } from './auth-cookie.util';
 import {
   FaceIdService,
   FaceIdEnrollInput,
@@ -54,8 +57,13 @@ export class FaceIdController {
 
   @Post('public/faceid/owner/verify')
   @HttpCode(HttpStatus.OK)
-  verifyOwner(@Body() body: FaceIdVerifyInput) {
-    return this.faceIdService.verifyOwnerFaceId(body);
+  async verifyOwner(
+    @Body() body: FaceIdVerifyInput,
+    @Res({ passthrough: true }) res: Response,
+  ) {
+    const verified = await this.faceIdService.verifyOwnerFaceId(body);
+    attachHttpOnlyAuthCookie(res, verified.accessToken, true);
+    return verified;
   }
 
   // ===== LUỒNG KHÁCH HÀNG (CLIENT ROOM) =====

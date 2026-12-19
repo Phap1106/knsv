@@ -3,13 +3,14 @@
 import React, { useEffect, useState } from 'react';
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
-import { ArrowUpRight, KeyRound, Moon, Sun } from 'lucide-react';
+import { ArrowUpRight, KeyRound, LogOut, Moon, Sun } from 'lucide-react';
 import BrandLogo from '@/components/brand/BrandLogo';
 import SimpleNotificationBell from '@/components/notifications/SimpleNotificationBell';
 import {
+  fetchVerifiedBackendSession,
   getActiveCookieSessionSummary,
-  getAuthToken,
   getCachedUser,
+  logoutCurrentSession,
   SESSION_CHANGED_EVENT,
 } from '@/lib/session';
 import { useSystemTheme } from '@/lib/theme.util';
@@ -27,13 +28,13 @@ export default function PublicHeader({
 
   useEffect(() => {
     const sync = () => {
-      if (getAuthToken()) setUser(getCachedUser());
-      else setUser(null);
+      setUser(getCachedUser());
       setHasActiveCookieSession(
         getActiveCookieSessionSummary().hasAnyActiveSession,
       );
     };
     sync();
+    void fetchVerifiedBackendSession();
     window.addEventListener(SESSION_CHANGED_EVENT, sync);
     return () => window.removeEventListener(SESSION_CHANGED_EVENT, sync);
   }, []);
@@ -79,13 +80,24 @@ export default function PublicHeader({
           </Link>
 
           {user ? (
-            <Link
-              href="/dashboard"
-              className="inline-flex shrink-0 items-center gap-1.5 whitespace-nowrap rounded-lg bg-[#111318] px-3 py-1.5 text-xs font-medium text-white transition hover:bg-[#262932] sm:px-4 sm:py-2 sm:text-sm"
-            >
-              <span>Không gian của tôi</span>
-              <ArrowUpRight className="h-3.5 w-3.5" />
-            </Link>
+            <>
+              <Link
+                href={user.role === 'ADMIN' ? '/admin' : '/dashboard'}
+                className="inline-flex shrink-0 items-center gap-1.5 whitespace-nowrap rounded-lg bg-[#111318] px-3 py-1.5 text-xs font-medium text-white transition hover:bg-[#262932] sm:px-4 sm:py-2 sm:text-sm"
+              >
+                <span>Không gian của tôi</span>
+                <ArrowUpRight className="h-3.5 w-3.5" />
+              </Link>
+              <button
+                type="button"
+                onClick={() => void logoutCurrentSession()}
+                title="Đăng xuất"
+                className="inline-flex shrink-0 items-center gap-1 rounded-lg px-2 py-1.5 text-xs font-medium text-[#B91C1C] hover:bg-[#FEF2F2] sm:px-2.5 sm:py-2"
+              >
+                <LogOut className="h-3.5 w-3.5" />
+                <span className="hidden sm:inline">Đăng xuất</span>
+              </button>
+            </>
           ) : (
             <>
               <Link

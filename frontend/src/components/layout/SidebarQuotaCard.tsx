@@ -22,11 +22,13 @@ export default function SidebarQuotaCard({
             Gói {user.planTier}
           </span>
           <span className="rounded-full bg-[#EFF6FF] px-2 py-0.5 font-mono text-[10px] font-semibold text-[#2563EB] dark:bg-[#1E293B] dark:text-[#93C5FD]">
-            Unlimited
+            {user.planSource === 'ADMIN_GRANT' ? 'Admin Free' : 'Unlimited'}
           </span>
         </div>
         <p className="mt-1 text-[11px] leading-snug text-[#64748B] dark:text-[#94A3B8]">
-          Không giới hạn số phòng & lượt gọi @bot.
+          {user.planSource === 'ADMIN_GRANT'
+            ? 'Gói do Quản trị viên cấp miễn phí.'
+            : 'Không giới hạn số phòng & lượt gọi @bot.'}
         </p>
       </Link>
     );
@@ -88,10 +90,10 @@ export default function SidebarQuotaCard({
 
       <Link
         href="/dashboard/billing"
-        className="mt-2.5 flex w-full items-center justify-center gap-1 rounded-lg bg-[#2563EB] px-2.5 py-1.5 text-[11px] font-semibold text-white transition hover:bg-[#1D4ED8]"
+        className="mt-2.5 flex w-full items-center justify-center gap-1.5 whitespace-nowrap rounded-lg bg-[#2563EB] px-3 py-1.5 text-[11.5px] font-semibold text-white transition hover:bg-[#1D4ED8]"
       >
-        <Sparkles className="h-3 w-3" />
-        <span>Nâng cấp Pro • 69.000đ</span>
+        <Sparkles className="h-3.5 w-3.5 shrink-0" />
+        <span>Nâng cấp gói Pro</span>
       </Link>
     </div>
   );

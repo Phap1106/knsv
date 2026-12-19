@@ -12,6 +12,16 @@ import { AuthController } from './auth/auth.controller';
 import { FaceIdService } from './auth/faceid.service';
 import { FaceIdController } from './auth/faceid.controller';
 import { JwtAuthGuard } from './auth/jwt-auth.guard';
+import { AdminGuard } from './auth/admin.guard';
+import { AdminBootstrapService } from './auth/admin-bootstrap.service';
+import { HumanGuardService } from './auth/human-guard.service';
+import { EmailDeliveryService } from './auth/email-delivery.service';
+import { PasswordResetService } from './auth/password-reset.service';
+import { ReferralsService } from './referrals/referrals.service';
+import { ReferralsController } from './referrals/referrals.controller';
+import { AdminService } from './admin/admin.service';
+import { AdminFinanceService } from './admin/admin-finance.service';
+import { AdminController } from './admin/admin.controller';
 import { AiService } from './ai/ai.service';
 import { AiController } from './ai/ai.controller';
 import { getPublicAiConfigSummary } from './ai/ai.config';
@@ -31,6 +41,8 @@ import { ShieldPreviewService } from './files/shield-preview.service';
 import { FilesController } from './files/files.controller';
 import { PaymentsService } from './payments/payments.service';
 import { PaymentReconciliationService } from './payments/payment-reconciliation.service';
+import { SePayPgService } from './payments/sepay-pg.service';
+import { SubscriptionOrdersCleanupService } from './payments/subscription-orders-cleanup.service';
 import { PaymentsController } from './payments/payments.controller';
 import { SmartNotificationService } from './notifications/smart-notification.service';
 import { NotificationsController } from './notifications/notifications.controller';
@@ -47,7 +59,7 @@ export class HealthController {
     return {
       status: 'ok',
       service:
-        'PactVault Backend v6.0 (MySQL Live • Multi-Channel @bot Push • ShieldStream v2 • <15m Auto-Reconcile • 5-Star Reviews & AI Arbitration)',
+        'PactVault Backend v7.0 (MySQL Live • SePay PG • Admin RBAC & Pay-on-Conversion Affiliate • HttpOnly Session Guard • ShieldStream v2)',
       databaseEngine: ACTIVE_DB_ENGINE,
       aiSdk: {
         sdk: ai.sdk,
@@ -79,6 +91,8 @@ export class HealthController {
     HealthController,
     AuthController,
     FaceIdController,
+    ReferralsController,
+    AdminController,
     AiController,
     DealsController,
     ChatExtensionsController,
@@ -89,6 +103,14 @@ export class HealthController {
   ],
   providers: [
     JwtAuthGuard,
+    AdminGuard,
+    AdminBootstrapService,
+    HumanGuardService,
+    EmailDeliveryService,
+    PasswordResetService,
+    ReferralsService,
+    AdminService,
+    AdminFinanceService,
     RealtimeGateway,
     SmartNotificationService,
     AuthService,
@@ -108,6 +130,8 @@ export class HealthController {
     ShieldPreviewService,
     PaymentsService,
     PaymentReconciliationService,
+    SePayPgService,
+    SubscriptionOrdersCleanupService,
     DealReviewsService,
     ReviewArbitrationService,
   ],

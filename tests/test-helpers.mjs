@@ -1,4 +1,5 @@
 import crypto from 'node:crypto';
+import fs from 'node:fs';
 import { createRequire } from 'node:module';
 
 const requireFromBackend = createRequire(
@@ -8,13 +9,23 @@ const requireFromFrontend = createRequire(
   new URL('../frontend/package.json', import.meta.url),
 );
 
+const dotenv = requireFromBackend('dotenv');
+const backendEnvPath = new URL('../backend/.env', import.meta.url);
+const parsedBackendEnv = fs.existsSync(backendEnvPath)
+  ? dotenv.parse(fs.readFileSync(backendEnvPath, 'utf8'))
+  : {};
+
 export const mysql = requireFromBackend('mysql2/promise');
 export const sharp = requireFromBackend('sharp');
 export const { io } = requireFromFrontend('socket.io-client');
 
 export const API_BASE = process.env.TEST_API_URL || 'http://localhost:4000';
 export const SEPAY_TOKEN =
-  process.env.SEPAY_WEBHOOK_TOKEN || 'sepay_live_keochuan_2026';
+  process.env.SEPAY_WEBHOOK_TOKEN ||
+  process.env.SEPAY_PG_SECRET_KEY ||
+  parsedBackendEnv.SEPAY_PG_SECRET_KEY ||
+  parsedBackendEnv.SEPAY_WEBHOOK_TOKEN ||
+  'sepay_live_keochuan_2026';
 
 export const resultsLedger = [];
 
@@ -29,6 +40,12 @@ export function assertCond(condition, stepCode, description, details = '') {
 
 export async function httpJson(path, options = {}) {
   const headers = { ...(options.headers || {}) };
+  if (
+    process.env.CI_AUTOMATED_E2E_TOKEN &&
+    !headers['x-pactvault-ci-token']
+  ) {
+    headers['x-pactvault-ci-token'] = process.env.CI_AUTOMATED_E2E_TOKEN;
+  }
   if (!(options.body instanceof FormData) && !headers['Content-Type']) {
     headers['Content-Type'] = 'application/json';
   }

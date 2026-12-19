@@ -97,13 +97,13 @@ export default function FaceIdQuickLoginButton({
   return (
     <div className="mt-4">
       <div className="relative flex items-center py-1">
-        <div className="flex-grow border-t border-[#E5E2DA]" />
-        <span className="mx-3 shrink-0 text-[11px] font-medium text-[#8C887E]">
+        <div className="flex-grow border-t border-[#d8e3f0]" />
+        <span className="mx-3 shrink-0 text-[11.5px] font-medium text-[#687e9b]">
           {role === 'CLIENT' && hints.length > 1
             ? `chọn phòng đã bật ${capability.biometricLabel} trên máy này`
             : `hoặc mở nhanh bằng ${capability.biometricLabel} thiết bị`}
         </span>
-        <div className="flex-grow border-t border-[#E5E2DA]" />
+        <div className="flex-grow border-t border-[#d8e3f0]" />
       </div>
 
       {role === 'OWNER' ? (
@@ -111,10 +111,10 @@ export default function FaceIdQuickLoginButton({
           type="button"
           disabled={Boolean(verifyingId)}
           onClick={handleTriggerOwner}
-          className="mt-2.5 flex w-full items-center justify-between gap-2 rounded-xl border border-[#BFDBFE] bg-[#EFF6FF]/85 px-4 py-3 text-left text-xs font-semibold text-[#1E3A8A] transition hover:border-[#93C5FD] hover:bg-[#DBEAFE]/80 disabled:opacity-60"
+          className="mt-2.5 flex w-full items-center justify-between gap-2 rounded-[12px] border border-[#cedbeb] bg-[#f2f8ff] px-4 py-3 text-left text-xs font-semibold text-[#10284b] transition hover:border-[#2375ef] hover:bg-[#eaf4ff] disabled:opacity-60"
         >
           <span className="flex min-w-0 items-center gap-2.5">
-            <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-[#1D4ED8] text-white shadow-xs">
+            <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-[#1464df] text-white shadow-xs">
               {verifyingId === 'OWNER' ? (
                 <Loader2 className="h-4 w-4 animate-spin" />
               ) : (

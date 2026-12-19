@@ -13,6 +13,13 @@ function main() {
   const vapidUtil = requireBackend('./dist/notifications/vapid-webpush.util.js');
   const shieldUtil = requireBackend('./dist/files/shield-preview.service.js');
   const receiptUtil = requireBackend('./dist/payments/receipt-forensics.util.js');
+  const emailMod = requireBackend('./dist/auth/email-delivery.service.js');
+  const pwdResetMod = requireBackend('./dist/auth/password-reset.service.js');
+  const bootMod = requireBackend('./dist/auth/admin-bootstrap.service.js');
+  const refMod = requireBackend('./dist/referrals/referrals.service.js');
+  const filePolicyMod = requireBackend('./dist/files/plan-file-limits.util.js');
+  const humanGuardMod = requireBackend('./dist/auth/human-guard.service.js');
+  const authCookieMod = requireBackend('./dist/auth/auth-cookie.util.js');
 
   // 1. Kiểm thử quy đổi tiền tệ tiếng Việt viết tắt / không dấu / biểu đạt thông dụng
   assertCond(
@@ -193,6 +200,172 @@ function main() {
         'UNIT-FAKE-BILL-DUP-HASH',
         'Phát hiện chính xác biên lai giả dùng lại ảnh cũ qua mã băm SHA-256',
       );
+
+      const mailer = new emailMod.EmailDeliveryService();
+      const tpl = mailer.buildPasswordResetTemplate({
+        toEmail: 'user@pactvault.vn',
+        toName: 'Minh Khôi',
+        sessionId: 'sess-1',
+        code8: '84729103',
+        resetUrl: 'http://localhost:3000/r/k8M4p9X2q7VnR3tZ',
+        expiresInMinutes: 15,
+        expiresAt: new Date(Date.now() + 900_000),
+        triggeredBy: 'ADMIN',
+      });
+      const unwrappedShortGmail = pwdResetMod.extractCleanResetToken(
+        'https://www.google.com/url?q=http://localhost:3000/r/k8M4p9X2q7VnR3tZ%3Fcopy%3D1&source=gmail',
+      );
+      assertCond(
+        tpl.html.includes('8472 9103') &&
+          tpl.html.includes('localhost:3000/r/k8M4p9X2q7VnR3tZ') &&
+          tpl.html.includes('Sao chép Link') &&
+          tpl.html.includes('mật khẩu cũ') &&
+          unwrappedShortGmail === 'k8M4p9X2q7VnR3tZ',
+        'UNIT-8DIGIT-RESET-EMAIL',
+        'Sinh Email Link rút gọn /r/... kèm nút Sao chép Link & cam kết bảo toàn mật khẩu cũ',
+      );
+
+      let starterBlockedDocx = false;
+      let starterBlocked20MbZip = false;
+      let proAllowedDocx = false;
+      let proBlockedPsd = false;
+      let studioAllowedPsd = false;
+      let blockedExe = false;
+      try {
+        filePolicyMod.scanAndEnforcePlanUploadLimits({
+          tier: 'FREE',
+          fileName: 'contract.docx',
+          actualBytes: 2 * 1024 * 1024,
+          existingRoomBytes: 0,
+          existingRoomFilesCount: 0,
+        });
+      } catch {
+        starterBlockedDocx = true;
+      }
+      try {
+        filePolicyMod.scanAndEnforcePlanUploadLimits({
+          tier: 'FREE',
+          fileName: 'oversized.zip',
+          actualBytes: 20 * 1024 * 1024,
+          existingRoomBytes: 0,
+          existingRoomFilesCount: 0,
+        });
+      } catch {
+        starterBlocked20MbZip = true;
+      }
+      proAllowedDocx =
+        filePolicyMod.scanAndEnforcePlanUploadLimits({
+          tier: 'PRO',
+          fileName: 'contract.docx',
+          actualBytes: 40 * 1024 * 1024,
+          existingRoomBytes: 0,
+          existingRoomFilesCount: 0,
+        }).tier === 'PRO';
+      try {
+        filePolicyMod.scanAndEnforcePlanUploadLimits({
+          tier: 'PRO',
+          fileName: 'master.psd',
+          actualBytes: 40 * 1024 * 1024,
+          existingRoomBytes: 0,
+          existingRoomFilesCount: 0,
+        });
+      } catch {
+        proBlockedPsd = true;
+      }
+      studioAllowedPsd =
+        filePolicyMod.scanAndEnforcePlanUploadLimits({
+          tier: 'STUDIO',
+          fileName: 'master.psd',
+          actualBytes: 180 * 1024 * 1024,
+          existingRoomBytes: 0,
+          existingRoomFilesCount: 0,
+        }).tier === 'STUDIO';
+      try {
+        filePolicyMod.scanAndEnforcePlanUploadLimits({
+          tier: 'STUDIO',
+          fileName: 'malware.exe',
+          actualBytes: 1024,
+          existingRoomBytes: 0,
+          existingRoomFilesCount: 0,
+        });
+      } catch {
+        blockedExe = true;
+      }
+      assertCond(
+        starterBlockedDocx &&
+          starterBlocked20MbZip &&
+          proAllowedDocx &&
+          proBlockedPsd &&
+          studioAllowedPsd &&
+          blockedExe,
+        'UNIT-PLAN-FILE-SIZE-AND-FORMAT-SCANNER',
+        'Quét chính xác dung lượng byte thực tế & định dạng tệp theo 3 gói Starter / Pro / Studio và chặn tệp .EXE',
+      );
+
+      const refCode = bootMod.buildRandomReferralCode();
+      const masked = refMod.maskEmailForPrivacy('nguyenkhoi@studio.vn');
+      const ledgerSample = [
+        { amount: 69000, status: 'PAID', isRevenueCounted: true, orderSource: 'SEPAY' },
+        { amount: 0, status: 'PAID', isRevenueCounted: false, orderSource: 'ADMIN_GRANT' },
+        { amount: 69000, status: 'PAID', isRevenueCounted: false, orderSource: 'COMMISSION_WALLET' },
+      ];
+      const realRevenue = ledgerSample
+        .filter((o) => o.status === 'PAID' && o.isRevenueCounted && o.orderSource === 'SEPAY')
+        .reduce((s, o) => s + o.amount, 0);
+      const refSvcProbe = new refMod.ReferralsService(null, null, null, null);
+      const refPolicy = refSvcProbe.getPolicyConfig();
+      assertCond(
+        /^PV[A-Z2-9]{6}$/.test(refCode) &&
+          masked === 'ngu***@studio.vn' &&
+          realRevenue === 69000 &&
+          refPolicy.firstOrderDiscountPercent === 10 &&
+          refPolicy.firstOrderBonusDays === 7 &&
+          !('inviteeBonusRooms' in refPolicy),
+        'UNIT-REFERRAL-AND-REVENUE-ISOLATION',
+        'Chống buff REF bằng email ảo (0 thưởng khi đăng ký free, chỉ mở -10% & +7 ngày & 20% hoa hồng khi trả phí thực)',
+      );
+
+      const hg = new humanGuardMod.HumanGuardService();
+      const ch = hg.createOrSkipChallenge('127.0.0.1', 'old.trust.token');
+      let blockedEmptyCaptcha = false;
+      try {
+        hg.verifyHumanGuardOrThrow('127.0.0.1', { humanTrustToken: 'old.trust.token' });
+      } catch {
+        blockedEmptyCaptcha = true;
+      }
+      assertCond(
+        ch.required === true &&
+          Boolean(ch.challengeId) &&
+          String(ch.svgDataUrl).startsWith('data:image/svg+xml;base64,') &&
+          blockedEmptyCaptcha,
+        'UNIT-ANTI-SPAM-SVG-CAPTCHA',
+        'Captcha SVG phép tính bắt buộc xác thực mới trên Login/Register/Forgot Password và chặn bỏ qua',
+      );
+
+      const parsedCookie = authCookieMod.extractCookieValue(
+        'other=1; pv_auth_token=jwt_real_cookie_123; theme=light',
+        'pv_auth_token',
+      );
+      let blockedTamperConflict = false;
+      try {
+        authCookieMod.extractRequestAuthToken(
+          {
+            headers: {
+              cookie: 'pv_auth_token=jwt_real_cookie_123',
+              authorization: 'Bearer injected_hacker_js_token_999',
+            },
+          },
+          true,
+        );
+      } catch {
+        blockedTamperConflict = true;
+      }
+      assertCond(
+        parsedCookie === 'jwt_real_cookie_123' && blockedTamperConflict,
+        'UNIT-HTTPONLY-ANTI-TAMPER-SESSION',
+        'Trích xuất chuẩn xác HttpOnly Cookie pv_auth_token và chặn đứng hành vi chèn Bearer token giả xung đột',
+      );
+
       console.log(
         `\n[UNIT SUITE PASSED]: ${resultsLedger.length}/${resultsLedger.length} CHECKS GREEN!`,
       );

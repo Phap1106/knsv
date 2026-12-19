@@ -1,10 +1,4 @@
-import {
-  Injectable,
-  BadRequestException,
-  UnauthorizedException,
-  HttpException,
-  HttpStatus,
-} from '@nestjs/common';
+import { Injectable, BadRequestException, ForbiddenException, UnauthorizedException, HttpException, HttpStatus } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
 import { Repository } from 'typeorm';
 import { JwtService } from '@nestjs/jwt';
@@ -12,11 +6,14 @@ import * as bcrypt from 'bcryptjs';
 import * as crypto from 'crypto';
 import { User } from '../entities/user.entity';
 import { SubscriptionOrder } from '../entities/subscription-order.entity';
+import { HumanGuardService } from './human-guard.service';
+import { buildRandomReferralCode } from './admin-bootstrap.service';
+import { ReferralsService } from '../referrals/referrals.service';
 import {
-  buildVietQrImageUrl,
-  randomNumericString,
-  stripVietnameseDiacritics,
-} from '../common/shared.util';
+  buildBillingPlansCatalog,
+  getPlanFilePolicy,
+} from '../files/plan-file-limits.util';
+import { buildVietQrImageUrl, randomNumericString, stripVietnameseDiacritics } from '../common/shared.util';
 
 const loginAttemptMap = new Map<string, { count: number; lockedUntil: number }>();
 
@@ -28,6 +25,8 @@ export class AuthService {
     @InjectRepository(SubscriptionOrder)
     private readonly subOrderRepo: Repository<SubscriptionOrder>,
     private readonly jwtService: JwtService,
+    private readonly humanGuardService: HumanGuardService,
+    private readonly referralsService: ReferralsService,
   ) {}
 
   private generateUserWebhookKey(): string {
@@ -48,9 +47,16 @@ export class AuthService {
       email: user.email,
       fullName: user.fullName,
       brandName: user.brandName,
+      role: user.role || 'USER',
+      accountStatus: user.accountStatus || 'ACTIVE',
       planTier: effectiveTier,
+      planSource: activePaid ? user.planSource || 'PAID' : 'DEFAULT',
+      planGrantNote: activePaid ? user.planGrantNote || null : null,
       planExpiresAt: user.planExpiresAt,
       isUnlimited: activePaid,
+      referralCode: user.referralCode || null,
+      commissionBalance: Number(user.commissionBalance || 0),
+      totalCommissionEarned: Number(user.totalCommissionEarned || 0),
       quota: {
         freeRoomsLimit: user.freeRoomsLimit,
         roomsCreatedCount: user.roomsCreatedCount,
@@ -62,6 +68,12 @@ export class AuthService {
         aiCallsRemaining: activePaid
           ? null
           : Math.max(0, user.freeAiLimit - user.aiCallsUsedCount),
+      },
+      filePolicy: {
+        maxSingleFileMb: getPlanFilePolicy(effectiveTier).maxSingleFileMb,
+        maxRoomTotalMb: getPlanFilePolicy(effectiveTier).maxRoomTotalMb,
+        maxFilesPerRoom: getPlanFilePolicy(effectiveTier).maxFilesPerRoom,
+        allowedFormatsSummary: getPlanFilePolicy(effectiveTier).allowedFormatsSummary,
       },
       bankBin: user.bankBin,
       bankShortName: user.bankShortName,
@@ -87,7 +99,13 @@ export class AuthService {
 
   private signToken(user: User) {
     return this.jwtService.sign(
-      { sub: user.id, email: user.email, fullName: user.fullName, role: 'FREELANCER' },
+      {
+        sub: user.id,
+        email: user.email,
+        fullName: user.fullName,
+        role: user.role || 'USER',
+        ver: Number(user.sessionVersion || 1),
+      },
       {
         secret: process.env.JWT_SECRET || 'keochuan_jwt_prod_secret_2026_mysql_real',
         expiresIn: '7d',
@@ -95,16 +113,26 @@ export class AuthService {
     );
   }
 
-  async register(dto: {
-    email: string;
-    password: string;
-    fullName: string;
-    brandName?: string;
-    bankShortName?: string;
-    bankBin?: string;
-    bankAccountNo?: string;
-    bankAccountName?: string;
-  }) {
+  async register(
+    dto: {
+      email: string;
+      password: string;
+      fullName: string;
+      brandName?: string;
+      bankShortName?: string;
+      bankBin?: string;
+      bankAccountNo?: string;
+      bankAccountName?: string;
+      referralCode?: string;
+      challengeId?: string;
+      captchaAnswer?: string;
+      humanTrustToken?: string;
+      honeypot?: string;
+    },
+    ip = '127.0.0.1',
+    ciRunnerToken?: string,
+  ) {
+    const { humanTrustToken } = this.humanGuardService.verifyHumanGuardOrThrow(ip, dto || {}, ciRunnerToken);
     if (!dto?.email || !dto?.password || !dto?.fullName) {
       throw new BadRequestException('Vui lòng điền đầy đủ Họ tên, Email và Mật khẩu');
     }
@@ -136,13 +164,23 @@ export class AuthService {
       parseInt(process.env.FREE_PLAN_MAX_AI_CALLS || '5', 10),
     );
 
+    let personalRefCode = buildRandomReferralCode();
+    while (await this.userRepo.findOne({ where: { referralCode: personalRefCode } })) {
+      personalRefCode = buildRandomReferralCode();
+    }
+
     const user = this.userRepo.create({
       id: crypto.randomUUID(),
       email,
       passwordHash,
       fullName: cleanFullName,
       brandName: dto.brandName?.trim() || `${cleanFullName} Studio`,
+      role: 'USER',
+      accountStatus: 'ACTIVE',
+      sessionVersion: 1,
       planTier: 'FREE',
+      planSource: 'DEFAULT',
+      planGrantNote: null,
       planExpiresAt: null,
       freeRoomsLimit,
       roomsCreatedCount: 0,
@@ -156,16 +194,36 @@ export class AuthService {
         : stripVietnameseDiacritics(cleanFullName).toUpperCase(),
       userWebhookKey: this.generateUserWebhookKey(),
       sepayApiToken: null,
+      referralCode: personalRefCode,
+      signupIp: ip,
     });
     await this.userRepo.save(user);
 
+    if (dto.referralCode) {
+      await this.referralsService.applyReferralOnRegister(user, dto.referralCode, ip);
+    }
+    const freshUser = (await this.userRepo.findOne({ where: { id: user.id } })) || user;
+
     return {
-      accessToken: this.signToken(user),
-      user: this.sanitizeUser(user),
+      accessToken: this.signToken(freshUser),
+      user: this.sanitizeUser(freshUser),
+      humanTrustToken,
     };
   }
 
-  async login(dto: { email: string; password: string }, ip = '0.0.0.0') {
+  async login(
+    dto: {
+      email: string;
+      password: string;
+      challengeId?: string;
+      captchaAnswer?: string;
+      humanTrustToken?: string;
+      honeypot?: string;
+    },
+    ip = '0.0.0.0',
+    ciRunnerToken?: string,
+  ) {
+    const { humanTrustToken } = this.humanGuardService.verifyHumanGuardOrThrow(ip, dto || {}, ciRunnerToken);
     if (!dto?.email || !dto?.password) {
       throw new BadRequestException('Vui lòng nhập đầy đủ Email và Mật khẩu');
     }
@@ -182,6 +240,7 @@ export class AuthService {
 
     const user = await this.userRepo.findOne({ where: { email } });
     if (!user || !(await bcrypt.compare(dto.password, user.passwordHash))) {
+      this.humanGuardService.recordSuspiciousOrFailedAttempt(ip);
       const prevCount = lockInfo ? lockInfo.count : 0;
       const nextCount = prevCount + 1;
       loginAttemptMap.set(lockKey, {
@@ -190,12 +249,26 @@ export class AuthService {
       });
       throw new UnauthorizedException('Email hoặc mật khẩu không chính xác');
     }
+    if (user.accountStatus === 'SUSPENDED') {
+      throw new ForbiddenException(
+        'Tài khoản đã bị Quản trị viên tạm khóa. Vui lòng liên hệ bộ phận hỗ trợ.',
+      );
+    }
+    await this.referralsService.ensureUserHasReferralCode(user);
 
     loginAttemptMap.delete(lockKey);
     return {
       accessToken: this.signToken(user),
       user: this.sanitizeUser(user),
+      humanTrustToken,
     };
+  }
+
+  async logout(userId: string) {
+    if (userId) {
+      await this.userRepo.increment({ id: userId }, 'sessionVersion', 1);
+    }
+    return { loggedOut: true };
   }
 
   async issueSessionForUserId(userId: string) {
@@ -274,11 +347,30 @@ export class AuthService {
     const user = await this.userRepo.findOne({ where: { id: userId } });
     if (!user) throw new UnauthorizedException('Không tìm thấy người dùng');
 
-    const orders = await this.subOrderRepo.find({
+    const ttlMs =
+      Math.max(1, Number(process.env.UPGRADE_ORDER_TTL_MINUTES || 15)) * 60 * 1000;
+    const nowMs = Date.now();
+
+    const rawOrders = await this.subOrderRepo.find({
       where: { userId },
       order: { createdAt: 'DESC' },
-      take: 10,
+      take: 15,
     });
+
+    const orders: SubscriptionOrder[] = [];
+    for (const ord of rawOrders) {
+      const expMs = ord.expiresAt
+        ? new Date(ord.expiresAt).getTime()
+        : new Date(ord.createdAt).getTime() + ttlMs;
+      if (ord.status === 'PENDING' && expMs <= nowMs) {
+        ord.status = 'CANCELLED';
+        await this.subOrderRepo.save(ord);
+      }
+      if (!ord.expiresAt) {
+        ord.expiresAt = new Date(expMs);
+      }
+      orders.push(ord);
+    }
 
     const proPrice = parseInt(process.env.PRO_PLAN_PRICE_VND || '69000', 10);
     const studioPrice = parseInt(process.env.STUDIO_PLAN_PRICE_VND || '199000', 10);
@@ -289,40 +381,12 @@ export class AuthService {
 
     return {
       user: this.sanitizeUser(user),
-      plans: [
-        {
-          id: 'FREE',
-          name: 'Khởi đầu (Miễn phí có hạn)',
-          priceVnd: 0,
-          features: [
-            `Tối đa ${user.freeRoomsLimit} Phòng giao dịch miễn phí`,
-            `Tối đa ${user.freeAiLimit} lượt gọi AI cấu trúc & đối chiếu phạm vi`,
-            'Bảo vệ mã PIN phòng & đóng băng thỏa thuận SHA-256',
-          ],
-        },
-        {
-          id: 'PRO',
-          name: 'Nghề Tự Do (Pro)',
-          priceVnd: proPrice,
-          durationDays: 30,
-          features: [
-            'Không giới hạn số Phòng giao dịch & số người tham gia tối đa 20 người/phòng',
-            'Không giới hạn số lượt gọi AI cấu trúc & đối chiếu phạm vi trong khung chat',
-            'Tự động mở khóa file gốc 3 giây qua SePay VietQR cá nhân',
-          ],
-        },
-        {
-          id: 'STUDIO',
-          name: 'Studio & Agency',
-          priceVnd: studioPrice,
-          durationDays: 30,
-          features: [
-            'Mọi quyền lợi gói Pro + Mở rộng tối đa 50 người tham gia/phòng',
-            'Hỗ trợ tệp dung lượng lớn & thương hiệu Studio riêng',
-            'Ưu tiên tốc độ xử lý Watermark & báo cáo đối soát',
-          ],
-        },
-      ],
+      plans: buildBillingPlansCatalog({
+        freeRoomsLimit: user.freeRoomsLimit,
+        freeAiLimit: user.freeAiLimit,
+        proPrice,
+        studioPrice,
+      }),
       platformBank: {
         bankBin: platBin,
         bankShortName: platShort,
@@ -349,10 +413,37 @@ export class AuthService {
     const user = await this.userRepo.findOne({ where: { id: userId } });
     if (!user) throw new UnauthorizedException('Không tìm thấy người dùng');
 
-    const amount =
+    const baseAmount =
       targetPlan === 'STUDIO'
         ? parseInt(process.env.STUDIO_PLAN_PRICE_VND || '199000', 10)
         : parseInt(process.env.PRO_PLAN_PRICE_VND || '69000', 10);
+
+    const priorPaidSepayCount = user.referredByUserId
+      ? await this.subOrderRepo.count({
+          where: { userId, status: 'PAID', orderSource: 'SEPAY' },
+        })
+      : 1;
+    const eligibleFirstRefPromo = Boolean(
+      user.referredByUserId && priorPaidSepayCount === 0,
+    );
+    const amount = eligibleFirstRefPromo
+      ? Math.round(baseAmount * 0.9)
+      : baseAmount;
+
+    // Dọn sạch các đơn nháp PENDING / CANCELLED cũ của user trước khi tạo đơn mới để không bao giờ làm phình Database
+    await this.subOrderRepo
+      .createQueryBuilder()
+      .delete()
+      .from(SubscriptionOrder)
+      .where('user_id = :userId AND status IN (:...unpaidStatuses)', {
+        userId,
+        unpaidStatuses: ['PENDING', 'CANCELLED'],
+      })
+      .execute();
+
+    const ttlMs =
+      Math.max(1, Number(process.env.UPGRADE_ORDER_TTL_MINUTES || 15)) * 60 * 1000;
+    const expiresAt = new Date(Date.now() + ttlMs);
 
     let upgradeCode = `UPG${randomNumericString(6)}`;
     while (await this.subOrderRepo.findOne({ where: { upgradeCode } })) {
@@ -366,6 +457,12 @@ export class AuthService {
       upgradeCode,
       amount,
       status: 'PENDING',
+      orderSource: 'SEPAY',
+      isRevenueCounted: true,
+      adminNote: eligibleFirstRefPromo
+        ? 'Ưu đãi mã giới thiệu đơn đầu (-10% & +07 ngày)'
+        : null,
+      expiresAt,
     });
     await this.subOrderRepo.save(order);
 

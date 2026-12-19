@@ -9,8 +9,15 @@ import {
   DeviceBiometricCapability,
   getLocalPasskeyHints,
 } from '@/lib/faceid-crypto-store';
+import {
+  isFloatingDialogSlotActive,
+  releaseFloatingDialogSlot,
+  requestFloatingDialogSlot,
+  subscribeFloatingDialogQueue,
+} from '@/lib/ui-dialog-queue.util';
 
 const PIN_TOAST_PREFIX = 'pv_pin_login_toast_';
+const FACEID_SLOT_ID = 'client-room-faceid-invite';
 export const CLIENT_FACEID_CHANGED_EVENT = 'pv-client-faceid-changed';
 
 export function markRoomPinLoginJustSucceeded(roomCode: string) {
@@ -51,6 +58,25 @@ export default function ClientFaceIdToast({
   const [notice, setNotice] = useState<{ ok: boolean; text: string } | null>(
     null,
   );
+  const [, setQueueTick] = useState(0);
+
+  useEffect(() => {
+    return subscribeFloatingDialogQueue(() => setQueueTick((n) => n + 1));
+  }, []);
+
+  useEffect(() => {
+    if (showInviteToast) {
+      requestFloatingDialogSlot(FACEID_SLOT_ID, 'FACEID_PROMPT');
+    } else {
+      releaseFloatingDialogSlot(FACEID_SLOT_ID);
+    }
+    return () => {
+      releaseFloatingDialogSlot(FACEID_SLOT_ID);
+    };
+  }, [showInviteToast]);
+
+  const canRenderInviteToast =
+    showInviteToast && isFloatingDialogSlotActive(FACEID_SLOT_ID);
 
   useEffect(() => {
     detectDeviceBiometricSupport().then(setCapability);
@@ -93,10 +119,10 @@ export default function ClientFaceIdToast({
   }, [roomCode, roomToken]);
 
   useEffect(() => {
-    if (!showInviteToast) return;
+    if (!canRenderInviteToast) return;
     const timer = setTimeout(() => setShowInviteToast(false), 14000);
     return () => clearTimeout(timer);
-  }, [showInviteToast]);
+  }, [canRenderInviteToast]);
 
   useEffect(() => {
     if (!notice) return;
@@ -143,7 +169,7 @@ export default function ClientFaceIdToast({
 
   return (
     <>
-      {showInviteToast && (
+      {canRenderInviteToast && (
         <div
           role="status"
           aria-live="polite"

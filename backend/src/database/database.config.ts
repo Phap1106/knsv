@@ -13,6 +13,9 @@ import { PaymentClaim } from '../entities/payment-claim.entity';
 import { DealReview } from '../entities/deal-review.entity';
 import { ReviewAppeal } from '../entities/review-appeal.entity';
 import { FaceIdCredential } from '../entities/faceid-credential.entity';
+import { PasswordResetToken } from '../entities/password-reset-token.entity';
+import { ReferralReward } from '../entities/referral-reward.entity';
+import { ReferralPayout } from '../entities/referral-payout.entity';
 
 export const ALL_ENTITIES = [
   User,
@@ -29,6 +32,9 @@ export const ALL_ENTITIES = [
   DealReview,
   ReviewAppeal,
   FaceIdCredential,
+  PasswordResetToken,
+  ReferralReward,
+  ReferralPayout,
 ];
 
 export const ACTIVE_DB_ENGINE = 'mysql';

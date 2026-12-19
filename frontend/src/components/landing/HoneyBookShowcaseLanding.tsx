@@ -2,10 +2,13 @@
 
 import React, { useEffect, useState } from 'react';
 import Link from 'next/link';
-import { ArrowRight, Check, KeyRound, Sparkles } from 'lucide-react';
+import { ArrowRight, Check, KeyRound, LogOut, Sparkles } from 'lucide-react';
 import BrandLogo from '@/components/brand/BrandLogo';
 import PublicFooter from '@/components/layout/PublicFooter';
-import { getAuthToken } from '@/lib/session';
+import {
+  fetchVerifiedBackendSession,
+  logoutCurrentSession,
+} from '@/lib/session';
 import HoneyBookHeroStage from './HoneyBookHeroStage';
 import HoneyBookSplitShowcase from './HoneyBookSplitShowcase';
 import LandingLiveDemoSection from './LandingLiveDemoSection';
@@ -16,10 +19,16 @@ import { LandingI18nProvider, useLandingI18n } from './i18n/LandingI18nContext';
 function LandingShell() {
   const { t } = useLandingI18n();
   const { theme, isDark, setTheme } = useLandingTheme();
-  const [hasSession, setHasSession] = useState(false);
+  const [sessionRole, setSessionRole] = useState<'USER' | 'ADMIN' | null>(null);
 
   useEffect(() => {
-    setHasSession(Boolean(getAuthToken()));
+    let active = true;
+    fetchVerifiedBackendSession().then((u) => {
+      if (active) setSessionRole(u ? (u.role === 'ADMIN' ? 'ADMIN' : 'USER') : null);
+    });
+    return () => {
+      active = false;
+    };
   }, []);
 
   const navLinks = [
@@ -74,14 +83,28 @@ function LandingShell() {
               <span>{t.nav.enterRoom}</span>
             </Link>
 
-            {hasSession ? (
-              <Link
-                href="/dashboard"
-                className="inline-flex items-center gap-1.5 whitespace-nowrap rounded-full bg-lp-ink px-3.5 py-2 text-xs font-semibold text-lp-inverse transition hover:bg-lp-ink-hover sm:px-5 sm:py-2.5 sm:text-[13px]"
-              >
-                <span>{t.nav.workspace}</span>
-                <ArrowRight className="h-3.5 w-3.5" />
-              </Link>
+            {sessionRole ? (
+              <>
+                <Link
+                  href={sessionRole === 'ADMIN' ? '/admin' : '/dashboard'}
+                  className="inline-flex items-center gap-1.5 whitespace-nowrap rounded-full bg-lp-ink px-3.5 py-2 text-xs font-semibold text-lp-inverse transition hover:bg-lp-ink-hover sm:px-5 sm:py-2.5 sm:text-[13px]"
+                >
+                  <span>{t.nav.workspace}</span>
+                  <ArrowRight className="h-3.5 w-3.5" />
+                </Link>
+                <button
+                  type="button"
+                  onClick={async () => {
+                    await logoutCurrentSession();
+                    setSessionRole(null);
+                  }}
+                  title="Đăng xuất tài khoản"
+                  className="inline-flex items-center gap-1 whitespace-nowrap rounded-full px-2.5 py-2 text-xs font-semibold text-[#B91C1C] transition hover:bg-[#FEF2F2]"
+                >
+                  <LogOut className="h-3.5 w-3.5" />
+                  <span className="hidden sm:inline">Đăng xuất</span>
+                </button>
+              </>
             ) : (
               <>
                 <Link

@@ -21,6 +21,7 @@ export function acquireSharedSocket(): Socket {
     sharedSocket = io(API_BASE, {
       transports: ['websocket'],
       upgrade: false,
+      withCredentials: true,
       reconnectionDelay: 1500,
       reconnectionDelayMax: 6000,
     });

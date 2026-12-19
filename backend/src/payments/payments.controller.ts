@@ -41,10 +41,15 @@ export class PaymentsController {
   @Post('webhooks/sepay')
   @HttpCode(HttpStatus.OK)
   async handleGlobalSepayWebhook(
-    @Body() payload: SePayWebhookPayload,
+    @Body() payload: any,
     @Headers('authorization') authHeader?: string,
+    @Headers('x-secret-key') xSecretKey?: string,
   ) {
-    return this.paymentsService.handleGlobalSepayWebhook(payload, authHeader);
+    return this.paymentsService.handleGlobalSepayWebhook(
+      payload,
+      authHeader,
+      xSecretKey,
+    );
   }
 
   @UseGuards(JwtAuthGuard)

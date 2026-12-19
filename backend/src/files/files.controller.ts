@@ -18,6 +18,7 @@ import { FileInterceptor } from '@nestjs/platform-express';
 import { Response } from 'express';
 import { FilesService } from './files.service';
 import { ShieldPreviewService } from './shield-preview.service';
+import { SYSTEM_HARD_MAX_UPLOAD_BYTES } from './plan-file-limits.util';
 import { JwtAuthGuard } from '../auth/jwt-auth.guard';
 import { AuthService } from '../auth/auth.service';
 
@@ -33,7 +34,7 @@ export class FilesController {
   @Post('deals/:dealId/files')
   @UseInterceptors(
     FileInterceptor('file', {
-      limits: { fileSize: 50 * 1024 * 1024 },
+      limits: { fileSize: SYSTEM_HARD_MAX_UPLOAD_BYTES + 1024 * 1024 },
     }),
   )
   async uploadFile(
@@ -47,6 +48,7 @@ export class FilesController {
       dealId,
       file,
       profile.brandName || profile.fullName,
+      profile.planTier,
     );
   }
 

@@ -15,7 +15,6 @@ import {
   Users,
 } from 'lucide-react';
 import WorkspaceShell from '@/components/layout/WorkspaceShell';
-import HoneyBookShowcaseLanding from '@/components/landing/HoneyBookShowcaseLanding';
 import WayfrontActivityChart from '@/components/dashboard/WayfrontActivityChart';
 import WayfrontDealsTable from '@/components/dashboard/WayfrontDealsTable';
 import {
@@ -24,7 +23,7 @@ import {
   WayfrontInvoicesSubView,
 } from '@/components/dashboard/WayfrontSubViews';
 import { ApiError, apiFetch } from '@/lib/http';
-import { clearAuthSession, getAuthToken } from '@/lib/session';
+import { clearAuthSession } from '@/lib/session';
 
 type DashboardTabId = 'projects' | 'tasks' | 'clients' | 'invoices';
 
@@ -292,38 +291,20 @@ function WayfrontDashboardInner({
 }
 
 export default function DashboardPage() {
-  const [authState, setAuthState] = useState<'checking' | 'guest' | 'authed'>(
-    'checking',
-  );
-
-  useEffect(() => {
-    setAuthState(getAuthToken() ? 'authed' : 'guest');
-  }, []);
-
-  if (authState === 'checking') {
-    return (
-      <div className="py-24 text-center text-xs text-[#64748B]">
-        Đang mở không gian PactVault...
-      </div>
-    );
-  }
-
-  if (authState === 'guest') {
-    return <HoneyBookShowcaseLanding />;
-  }
+  const router = useRouter();
 
   return (
     <Suspense
       fallback={
         <div className="py-24 text-center text-xs text-[#64748B]">
-          Đang mở bảng điều khiển công việc...
+          Đang xác thực phiên làm việc với máy chủ...
         </div>
       }
     >
       <WayfrontDashboardInner
         onUnauthenticated={() => {
           clearAuthSession();
-          setAuthState('guest');
+          router.replace('/login');
         }}
       />
     </Suspense>

@@ -4,7 +4,7 @@ import {
   BadRequestException,
 } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
-import { Repository } from 'typeorm';
+import { DataSource, Repository } from 'typeorm';
 import * as crypto from 'crypto';
 import { Deal } from '../entities/deal.entity';
 import { ScopeRequest } from '../entities/scope-request.entity';
@@ -12,12 +12,16 @@ import { RoomMessage } from '../entities/room-message.entity';
 import { RoomParticipant } from '../entities/room-participant.entity';
 import { User } from '../entities/user.entity';
 import { RealtimeGateway } from '../realtime/realtime.gateway';
-import { computeCanonicalAgreementHash } from './room-security.util';
 import { SmartNotificationService } from '../notifications/smart-notification.service';
+import {
+  applyApprovedAddonMutationToDeal,
+  formatChangeOrderSummaryTags,
+} from './change-order-format.util';
 
 @Injectable()
 export class ChangeOrdersService {
   constructor(
+    private readonly dataSource: DataSource,
     @InjectRepository(Deal)
     private readonly dealRepo: Repository<Deal>,
     @InjectRepository(ScopeRequest)
@@ -109,11 +113,12 @@ export class ChangeOrdersService {
     sr.addonStatus = 'PENDING';
     await this.scopeRepo.save(sr);
 
-    const summaryParts = [
-      fee > 0 ? `+${fee.toLocaleString('vi-VN')}đ` : 'Hỗ trợ miễn phí (0đ)',
-      extraDays > 0 ? `+${extraDays} ngày` : '',
-      extraRevs > 0 ? `+${extraRevs} lượt sửa` : '',
-    ].filter(Boolean);
+    const summaryParts = formatChangeOrderSummaryTags(
+      fee,
+      extraDays,
+      extraRevs,
+      'Hỗ trợ miễn phí (0đ)',
+    );
 
     const chatText =
       dto.note?.trim() ||
@@ -237,11 +242,12 @@ export class ChangeOrdersService {
     const status = dto.initialStatus === 'NEGOTIATING' ? 'NEGOTIATING' : 'PENDING';
     const addonToken = 'pl-' + crypto.randomBytes(5).toString('hex');
 
-    const summaryParts = [
-      fee > 0 ? `+${fee.toLocaleString('vi-VN')}đ` : 'Miễn phí (0đ)',
-      extraDays > 0 ? `+${extraDays} ngày` : '',
-      extraRevs > 0 ? `+${extraRevs} lượt sửa` : '',
-    ].filter(Boolean);
+    const summaryParts = formatChangeOrderSummaryTags(
+      fee,
+      extraDays,
+      extraRevs,
+      'Miễn phí (0đ)',
+    );
 
     const reasonNote =
       (dto.note || '').trim() ||
@@ -370,83 +376,79 @@ export class ChangeOrdersService {
    * 4. Tái niêm phong chuỗi chữ ký số SHA-256 cho Bản Hợp đồng v2, v3...
    */
   async approveChangeOrderByToken(addonToken: string) {
-    const sr = await this.scopeRepo.findOne({ where: { addonToken } });
-    if (!sr) throw new NotFoundException('Không tìm thấy phụ lục / Task báo giá');
-    const deal = await this.dealRepo.findOne({ where: { id: sr.dealId } });
-    if (!deal) throw new NotFoundException('Không tìm thấy Phòng gốc');
+    const srLookup = await this.scopeRepo.findOne({ where: { addonToken } });
+    if (!srLookup) throw new NotFoundException('Không tìm thấy phụ lục / Task báo giá');
 
-    if (sr.addonStatus === 'APPROVED') {
-      return { addon: sr, deal };
-    }
-    if (sr.addonStatus === 'WAITING_FREELANCER' || sr.addonStatus === 'NEGOTIATING') {
-      throw new BadRequestException(
-        'Task này đang chờ Chủ phòng chốt số tiền báo giá trước khi xác nhận',
-      );
-    }
+    const txRes = await this.dataSource.transaction(async (manager) => {
+      const dealRepo = manager.getRepository(Deal);
+      const scopeRepo = manager.getRepository(ScopeRequest);
+      const msgRepo = manager.getRepository(RoomMessage);
 
-    const nextVersion = (deal.agreementVersion || 1) + 1;
-    sr.addonStatus = 'APPROVED';
-    sr.approvedContractVersion = nextVersion;
-    sr.approvedAt = new Date();
-    await this.scopeRepo.save(sr);
+      // Khóa dòng bi quan (SELECT ... FOR UPDATE) trên Deal trước để chống Lost Update khi duyệt nhiều phụ lục cùng lúc
+      const deal = await dealRepo.findOne({
+        where: { id: srLookup.dealId },
+        lock: { mode: 'pessimistic_write' },
+      });
+      if (!deal) throw new NotFoundException('Không tìm thấy Phòng gốc');
 
-    const taskLabel = (sr.addedDeliverable || sr.requestedItemSummary || '').trim();
-    if (taskLabel) {
-      const currentList = Array.isArray(deal.deliverables) ? [...deal.deliverables] : [];
-      const formattedEntry = `[Hợp đồng v${nextVersion}] ${taskLabel}`;
-      if (!currentList.includes(formattedEntry)) {
-        currentList.push(formattedEntry);
-        deal.deliverables = currentList;
+      const sr = await scopeRepo.findOne({
+        where: { id: srLookup.id },
+        lock: { mode: 'pessimistic_write' },
+      });
+      if (!sr) throw new NotFoundException('Không tìm thấy phụ lục / Task báo giá');
+
+      if (sr.addonStatus === 'APPROVED') {
+        return { addon: sr, deal, alreadyApproved: true, botMsgId: null, detailTags: '', taskLabel: '' };
       }
+      if (sr.addonStatus === 'WAITING_FREELANCER' || sr.addonStatus === 'NEGOTIATING') {
+        throw new BadRequestException(
+          'Task này đang chờ Chủ phòng chốt số tiền báo giá trước khi xác nhận',
+        );
+      }
+
+      const nextVersion = (deal.agreementVersion || 1) + 1;
+      const { taskLabel, detailTags } = applyApprovedAddonMutationToDeal(
+        deal,
+        sr,
+        nextVersion,
+      );
+      await scopeRepo.save(sr);
+      await dealRepo.save(deal);
+
+      const botMsg = msgRepo.create({
+        id: crypto.randomUUID(),
+        dealId: deal.id,
+        senderRole: 'BOT',
+        senderName: 'PactVault Bot',
+        messageType: 'BOT_TASK_CAPTURED',
+        content: `Khách hàng đã đồng ý Task bổ sung "${taskLabel}" (${detailTags}). Hệ thống đã cập nhật trạng thái Đã duyệt và phát hành Bản Hợp đồng v${deal.agreementVersion}.0 kèm chữ ký số SHA-256 mới.`.slice(0, 2000),
+        addonScopeRequestId: sr.id,
+      });
+      await msgRepo.save(botMsg);
+
+      return { addon: sr, deal, alreadyApproved: false, botMsgId: botMsg.id, detailTags, taskLabel };
+    });
+
+    if (txRes.alreadyApproved) {
+      return { addon: txRes.addon, deal: txRes.deal };
     }
 
-    deal.extraAmount = (deal.extraAmount || 0) + (sr.suggestedFee || 0);
-    deal.deadlineDays = (deal.deadlineDays || 3) + (sr.addedDeadlineDays || 0);
-    deal.maxFreeRevisions =
-      (deal.maxFreeRevisions || 0) + (sr.addedFreeRevisions || 0);
-    deal.agreementVersion = nextVersion;
-
-    if (deal.clientConfirmedAt) {
-      const prevSeed = deal.agreementHash || '';
-      const baseCanonical = computeCanonicalAgreementHash(deal);
-      deal.agreementHash = crypto
-        .createHash('sha256')
-        .update(`${prevSeed}:${deal.agreementVersion}:${baseCanonical}`)
-        .digest('hex');
-    }
-
+    const { addon: sr, deal, botMsgId, detailTags, taskLabel } = txRes;
     const totalDue = deal.baseAmount + deal.extraAmount;
-    if (deal.dealStatus === 'COMPLETED_UNLOCKED' && deal.paidAmount < totalDue) {
-      deal.dealStatus = 'DELIVERED_LOCKED';
-    }
-    await this.dealRepo.save(deal);
 
-    const detailTags = [
-      sr.suggestedFee > 0 ? `+${sr.suggestedFee.toLocaleString('vi-VN')}đ` : '0đ',
-      sr.addedDeadlineDays > 0 ? `+${sr.addedDeadlineDays} ngày` : '',
-      sr.addedFreeRevisions > 0 ? `+${sr.addedFreeRevisions} lượt sửa` : '',
-    ]
-      .filter(Boolean)
-      .join(', ');
-
-    await this.emitBotNotice(
-      deal,
-      `Khách hàng đã đồng ý Task bổ sung "${taskLabel}" (${detailTags}). Hệ thống đã cập nhật trạng thái Đã duyệt và phát hành Bản Hợp đồng v${deal.agreementVersion}.0 kèm chữ ký số SHA-256 mới.`,
-      sr.id,
-    );
-
-    this.realtimeGateway.emitRoomEvent(
-      deal.roomCode,
-      deal.publicSlug,
-      'ADDON_APPROVED',
-      {
-        agreementVersion: deal.agreementVersion,
-        extraAmount: deal.extraAmount,
-        totalAmount: totalDue,
-        remainingAmount: Math.max(0, totalDue - deal.paidAmount),
-        dealStatus: deal.dealStatus,
-      },
-    );
+    this.realtimeGateway.emitRoomEvent(deal.roomCode, deal.publicSlug, 'TASK_QUEUE_UPDATED', {
+      addonScopeRequestId: sr.id,
+    });
+    this.realtimeGateway.emitRoomEvent(deal.roomCode, deal.publicSlug, 'NEW_ROOM_MESSAGE', {
+      botMessageId: botMsgId,
+    });
+    this.realtimeGateway.emitRoomEvent(deal.roomCode, deal.publicSlug, 'ADDON_APPROVED', {
+      agreementVersion: deal.agreementVersion,
+      extraAmount: deal.extraAmount,
+      totalAmount: totalDue,
+      remainingAmount: Math.max(0, totalDue - deal.paidAmount),
+      dealStatus: deal.dealStatus,
+    });
     await this.smartNotificationService.notifyCounterpart({
       dealId: deal.id,
       roomCode: deal.roomCode,

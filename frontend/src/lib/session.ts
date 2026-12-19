@@ -1,22 +1,30 @@
 import { UserProfile } from './types';
 
-const TOKEN_KEY = 'pactvault_token';
-const USER_KEY = 'pactvault_user';
+const LEGACY_TOKEN_KEY = 'pactvault_token';
+const LEGACY_USER_KEY = 'pactvault_user';
 const PARTICIPANT_KEY = 'pv_participant_key';
 
-const OWNER_SESSION_COOKIE = 'pv_owner_session';
-const OWNER_UID_COOKIE = 'pv_owner_uid';
+const LEGACY_OWNER_SESSION_COOKIE = 'pv_owner_session';
+const LEGACY_OWNER_UID_COOKIE = 'pv_owner_uid';
 const CLIENT_ROOMS_COOKIE = 'pv_client_rooms';
 const NOTIFY_CONSENT_COOKIE = 'pv_notify_consent';
 const NOTIFY_SNOOZE_COOKIE = 'pv_notify_snooze';
 
 export const SESSION_CHANGED_EVENT = 'pv-session-changed';
 
-function writeCookie(name: string, value: string, maxAgeSec: number) {
+/**
+ * Biến bộ nhớ đóng (Closure Memory) CHỈ lưu hồ sơ user sau khi Backend xác thực HttpOnly Cookie thành công.
+ * Tuyệt đối KHÔNG lưu hay đọc JWT/User từ `localStorage`/`sessionStorage`/`document.cookie` để chống hacker chèn JS.
+ */
+let verifiedMemoryUser: UserProfile | null = null;
+
+function writeCookie(name: string, value: string, maxAgeSec?: number) {
   if (typeof document === 'undefined') return;
+  const agePart =
+    typeof maxAgeSec === 'number' ? `; Max-Age=${maxAgeSec}` : '';
   document.cookie = `${name}=${encodeURIComponent(
     value,
-  )}; Path=/; Max-Age=${maxAgeSec}; SameSite=Lax`;
+  )}; Path=/${agePart}; SameSite=Lax`;
 }
 
 function readCookie(name: string): string | null {
@@ -32,55 +40,95 @@ function readCookie(name: string): string | null {
   return null;
 }
 
+function purgeLegacyClientAuthStorage() {
+  if (typeof window === 'undefined') return;
+  try {
+    localStorage.removeItem(LEGACY_TOKEN_KEY);
+    localStorage.removeItem(LEGACY_USER_KEY);
+    sessionStorage.removeItem(LEGACY_TOKEN_KEY);
+    sessionStorage.removeItem(LEGACY_USER_KEY);
+  } catch {
+    // ignore storage access errors
+  }
+  writeCookie(LEGACY_OWNER_SESSION_COOKIE, '', 0);
+  writeCookie(LEGACY_OWNER_UID_COOKIE, '', 0);
+}
+
 function emitSessionChanged() {
   if (typeof window === 'undefined') return;
   window.dispatchEvent(new Event(SESSION_CHANGED_EVENT));
 }
 
-export function getAuthToken(): string | null {
-  if (typeof window === 'undefined') return null;
-  const tok = localStorage.getItem(TOKEN_KEY);
-  if (tok && !readCookie(OWNER_SESSION_COOKIE)) {
-    const u = getCachedUser();
-    writeCookie(OWNER_SESSION_COOKIE, '1', 7 * 24 * 3600);
-    if (u?.id) writeCookie(OWNER_UID_COOKIE, u.id, 7 * 24 * 3600);
-  }
-  return tok;
-}
-
-export function setAuthSession(token: string, user: UserProfile) {
-  if (typeof window === 'undefined') return;
-  localStorage.setItem(TOKEN_KEY, token);
-  localStorage.setItem(USER_KEY, JSON.stringify(user));
-  writeCookie(OWNER_SESSION_COOKIE, '1', 7 * 24 * 3600);
-  if (user?.id) writeCookie(OWNER_UID_COOKIE, user.id, 7 * 24 * 3600);
+export function setAuthSession(
+  _token: string,
+  user: UserProfile,
+  _rememberMe = true,
+) {
+  purgeLegacyClientAuthStorage();
+  verifiedMemoryUser = user || null;
   emitSessionChanged();
 }
 
 export function updateCachedUser(user: UserProfile) {
-  if (typeof window === 'undefined') return;
-  localStorage.setItem(USER_KEY, JSON.stringify(user));
-  if (user?.id) writeCookie(OWNER_UID_COOKIE, user.id, 7 * 24 * 3600);
+  purgeLegacyClientAuthStorage();
+  verifiedMemoryUser = user || null;
+  emitSessionChanged();
 }
 
 export function getCachedUser(): UserProfile | null {
-  if (typeof window === 'undefined') return null;
-  const raw = localStorage.getItem(USER_KEY);
-  if (!raw) return null;
-  try {
-    return JSON.parse(raw);
-  } catch {
-    return null;
-  }
+  return verifiedMemoryUser;
 }
 
 export function clearAuthSession() {
-  if (typeof window === 'undefined') return;
-  localStorage.removeItem(TOKEN_KEY);
-  localStorage.removeItem(USER_KEY);
-  writeCookie(OWNER_SESSION_COOKIE, '', 0);
-  writeCookie(OWNER_UID_COOKIE, '', 0);
+  verifiedMemoryUser = null;
+  purgeLegacyClientAuthStorage();
   emitSessionChanged();
+}
+
+export async function fetchVerifiedBackendSession(): Promise<UserProfile | null> {
+  purgeLegacyClientAuthStorage();
+  if (typeof window === 'undefined') return null;
+  const apiBase =
+    process.env.NEXT_PUBLIC_API_URL || 'http://localhost:4000';
+  try {
+    const res = await fetch(`${apiBase}/api/auth/session`, {
+      method: 'GET',
+      credentials: 'include',
+      cache: 'no-store',
+    });
+    if (!res.ok) {
+      verifiedMemoryUser = null;
+      emitSessionChanged();
+      return null;
+    }
+    const data = await res.json();
+    if (data?.authenticated && data?.user?.id) {
+      verifiedMemoryUser = data.user as UserProfile;
+      emitSessionChanged();
+      return verifiedMemoryUser;
+    }
+  } catch {
+    // network error -> fail closed
+  }
+  verifiedMemoryUser = null;
+  emitSessionChanged();
+  return null;
+}
+
+export async function logoutCurrentSession(): Promise<void> {
+  clearAuthSession();
+  if (typeof window === 'undefined') return;
+  const apiBase =
+    process.env.NEXT_PUBLIC_API_URL || 'http://localhost:4000';
+  try {
+    await fetch(`${apiBase}/api/auth/logout`, {
+      method: 'POST',
+      credentials: 'include',
+    });
+  } catch {
+    // HttpOnly cookie revoke best-effort
+  }
+  clearAuthSession();
 }
 
 export function getOrCreateParticipantKey(): string {
@@ -170,17 +218,13 @@ export function setSavedGuestName(roomCode: string, name: string) {
   sessionStorage.setItem(key, name);
 }
 
-/** Kiểm tra nhanh O(1) qua Cookie xem thiết bị đang có phiên Freelancer hoặc Khách hàng còn hoạt động không. */
 export function getActiveCookieSessionSummary(): {
   hasOwnerCookie: boolean;
   ownerUserId: string | null;
   clientRoomCodes: string[];
   hasAnyActiveSession: boolean;
 } {
-  const hasOwnerToken = Boolean(getAuthToken());
-  const ownerUid = hasOwnerToken
-    ? readCookie(OWNER_UID_COOKIE) || getCachedUser()?.id || null
-    : null;
+  const ownerUid = verifiedMemoryUser?.id || null;
   const clientRoomCodes = getActiveClientRoomCodes().filter((code) =>
     Boolean(
       typeof window !== 'undefined' &&
@@ -190,12 +234,10 @@ export function getActiveCookieSessionSummary(): {
   );
 
   return {
-    hasOwnerCookie: Boolean(hasOwnerToken && ownerUid),
+    hasOwnerCookie: Boolean(ownerUid),
     ownerUserId: ownerUid,
     clientRoomCodes,
-    hasAnyActiveSession: Boolean(
-      (hasOwnerToken && ownerUid) || clientRoomCodes.length > 0,
-    ),
+    hasAnyActiveSession: Boolean(ownerUid || clientRoomCodes.length > 0),
   };
 }
 

@@ -1,7 +1,7 @@
 'use client';
 
 import React, { useEffect, useState } from 'react';
-import { useRouter } from 'next/navigation';
+import { usePathname, useRouter } from 'next/navigation';
 import { X } from 'lucide-react';
 import NotificationCuteIcon from './NotificationCuteIcon';
 import {
@@ -12,6 +12,7 @@ import {
 import {
   addIncomingNotificationToFeed,
   bindSubscriptionsForActiveCookieSessions,
+  CLEAR_TOASTS_EVENT,
   FEED_UPDATED_EVENT,
   markAllActiveSessionNotificationsRead,
   requestAndEnableDeviceNotifications,
@@ -27,18 +28,33 @@ import {
   SESSION_CHANGED_EVENT,
   snoozeNotifyPromptCookie,
 } from '@/lib/session';
+import {
+  isFloatingDialogSlotActive,
+  releaseFloatingDialogSlot,
+  requestFloatingDialogSlot,
+  subscribeFloatingDialogQueue,
+} from '@/lib/ui-dialog-queue.util';
+
+const NOTIFY_PROMPT_SLOT_ID = 'global-notify-permission-prompt';
+const ALERT_TOAST_SLOT_ID = 'global-alert-toast';
 
 /**
- * Bộ điều phối thông báo toàn cục siêu nhẹ (0 lag, 0 treo UI):
- * - Dùng chung 1 kết nối WebSocket duy nhất với toàn ứng dụng (0 kết nối thừa).
- * - Đóng popup xin quyền tức thì 0ms khi người dùng bấm "Cho phép" (không bao giờ kẹt ở "Đang bật...").
- * - Bỏ backdrop-blur nặng trên lớp phủ cố định để cuộn trang & gõ phím mượt 60–120fps.
+ * Bộ điều phối thông báo & hàng đợi hộp thoại toàn cục:
+ * - Nếu người dùng CHƯA bật thông báo: tuyệt đối không đồng bộ, không nhận và không hiển thị bất kỳ Toast thông báo nào.
+ * - Phối hợp qua hàng đợi hộp thoại đơn (1 hộp thoại nổi tại 1 thời điểm, cách nhau 1.1s), không bao giờ chồng đè với Face ID hoặc thanh bật chuông nội tuyến.
  */
 export default function GlobalSessionNotifier() {
   const router = useRouter();
-  const [showPermissionPrompt, setShowPermissionPrompt] = useState(false);
-  const [activeToast, setActiveToast] = useState<BotWebPopupPayload | null>(null);
+  const pathname = usePathname();
+  const [wantsPermissionPrompt, setWantsPermissionPrompt] = useState(false);
+  const [toastQueue, setToastQueue] = useState<BotWebPopupPayload[]>([]);
   const [sessionSig, setSessionSig] = useState('');
+  const [notifyAccepted, setNotifyAccepted] = useState(false);
+  const [, setQueueTick] = useState(0);
+
+  useEffect(() => {
+    return subscribeFloatingDialogQueue(() => setQueueTick((n) => n + 1));
+  }, []);
 
   useEffect(() => {
     const refreshSessionState = () => {
@@ -48,78 +64,148 @@ export default function GlobalSessionNotifier() {
         : '';
       setSessionSig((prev) => (prev === nextSig ? prev : nextSig));
 
+      const accepted = isBotWebNotifyAcceptedLocal();
+      setNotifyAccepted(accepted);
+      if (!accepted) {
+        setToastQueue([]);
+        releaseFloatingDialogSlot(ALERT_TOAST_SLOT_ID);
+      }
+
       const osDenied =
         typeof window !== 'undefined' &&
         'Notification' in window &&
         Notification.permission === 'denied';
 
       if (
-        isBotWebNotifyAcceptedLocal() ||
+        !summary.hasAnyActiveSession ||
+        accepted ||
         isNotifyPromptSnoozedCookie() ||
         osDenied
       ) {
-        setShowPermissionPrompt(false);
+        setWantsPermissionPrompt(false);
+        releaseFloatingDialogSlot(NOTIFY_PROMPT_SLOT_ID);
       }
     };
 
     refreshSessionState();
-
-    const promptTimer = window.setTimeout(() => {
-      const osDenied =
-        'Notification' in window && Notification.permission === 'denied';
-      if (
-        !isBotWebNotifyAcceptedLocal() &&
-        !isNotifyPromptSnoozedCookie() &&
-        !osDenied
-      ) {
-        setShowPermissionPrompt(true);
-      }
-    }, 1200);
-
     window.addEventListener(SESSION_CHANGED_EVENT, refreshSessionState);
     window.addEventListener(FEED_UPDATED_EVENT, refreshSessionState);
     return () => {
-      window.clearTimeout(promptTimer);
       window.removeEventListener(SESSION_CHANGED_EVENT, refreshSessionState);
       window.removeEventListener(FEED_UPDATED_EVENT, refreshSessionState);
     };
   }, []);
 
+  // Chỉ đề xuất hộp thoại nổi xin quyền thông báo khi có phiên làm việc thật VÀ trang hiện tại chưa có sẵn thanh bật chuông nội tuyến
+  useEffect(() => {
+    if (!sessionSig || notifyAccepted) {
+      setWantsPermissionPrompt(false);
+      releaseFloatingDialogSlot(NOTIFY_PROMPT_SLOT_ID);
+      return;
+    }
+
+    const timer = window.setTimeout(() => {
+      const osDenied =
+        'Notification' in window && Notification.permission === 'denied';
+      const hasInlineOptInBar = Boolean(
+        typeof document !== 'undefined' &&
+          document.querySelector('[data-pv-inline-notify-bar="1"]'),
+      );
+      if (
+        !isBotWebNotifyAcceptedLocal() &&
+        !isNotifyPromptSnoozedCookie() &&
+        !osDenied &&
+        !hasInlineOptInBar
+      ) {
+        setWantsPermissionPrompt(true);
+      } else {
+        setWantsPermissionPrompt(false);
+        releaseFloatingDialogSlot(NOTIFY_PROMPT_SLOT_ID);
+      }
+    }, 1400);
+
+    return () => window.clearTimeout(timer);
+  }, [sessionSig, notifyAccepted, pathname]);
+
+  useEffect(() => {
+    if (wantsPermissionPrompt) {
+      requestFloatingDialogSlot(NOTIFY_PROMPT_SLOT_ID, 'NOTIFY_PROMPT');
+    } else {
+      releaseFloatingDialogSlot(NOTIFY_PROMPT_SLOT_ID);
+    }
+    return () => {
+      if (!wantsPermissionPrompt) {
+        releaseFloatingDialogSlot(NOTIFY_PROMPT_SLOT_ID);
+      }
+    };
+  }, [wantsPermissionPrompt]);
+
   useEffect(() => {
     const onIncoming = (e: Event) => {
+      if (!isBotWebNotifyAcceptedLocal()) return;
       const detail = (e as CustomEvent<BotWebPopupPayload>).detail;
       if (detail) addIncomingNotificationToFeed(detail);
     };
     const onToast = (e: Event) => {
+      if (!isBotWebNotifyAcceptedLocal()) return;
       const detail = (e as CustomEvent<BotWebPopupPayload>).detail;
-      if (detail) setActiveToast(detail);
+      if (!detail) return;
+      setToastQueue((prev) => {
+        if (prev.some((item) => item.id === detail.id)) return prev;
+        return [...prev, detail].slice(-3);
+      });
+    };
+    const onClearToasts = () => {
+      setToastQueue([]);
+      releaseFloatingDialogSlot(ALERT_TOAST_SLOT_ID);
     };
 
     window.addEventListener('pv-notification-incoming', onIncoming);
     window.addEventListener('pv-bot-popup-toast', onToast);
+    window.addEventListener(CLEAR_TOASTS_EVENT, onClearToasts);
     return () => {
       window.removeEventListener('pv-notification-incoming', onIncoming);
       window.removeEventListener('pv-bot-popup-toast', onToast);
+      window.removeEventListener(CLEAR_TOASTS_EVENT, onClearToasts);
     };
   }, []);
 
-  useEffect(() => {
-    if (!activeToast) return;
-    const t = window.setTimeout(() => setActiveToast(null), 5000);
-    return () => window.clearTimeout(t);
-  }, [activeToast]);
+  const headToast = notifyAccepted && toastQueue.length > 0 ? toastQueue[0] : null;
 
   useEffect(() => {
-    if (!sessionSig) return;
+    if (headToast) {
+      requestFloatingDialogSlot(ALERT_TOAST_SLOT_ID, 'ALERT_TOAST');
+    } else {
+      releaseFloatingDialogSlot(ALERT_TOAST_SLOT_ID);
+    }
+  }, [headToast]);
+
+  const canRenderToast =
+    Boolean(headToast) && isFloatingDialogSlotActive(ALERT_TOAST_SLOT_ID);
+  const canRenderPermissionPrompt =
+    wantsPermissionPrompt &&
+    !notifyAccepted &&
+    isFloatingDialogSlotActive(NOTIFY_PROMPT_SLOT_ID);
+
+  useEffect(() => {
+    if (!canRenderToast || !headToast) return;
+    const t = window.setTimeout(() => {
+      setToastQueue((prev) => prev.slice(1));
+      releaseFloatingDialogSlot(ALERT_TOAST_SLOT_ID);
+    }, 4500);
+    return () => window.clearTimeout(t);
+  }, [canRenderToast, headToast]);
+
+  // Chỉ kết nối đồng bộ & lắng nghe SMART_BOT_NOTIFICATION khi người dùng ĐÃ BẬT thông báo
+  useEffect(() => {
+    if (!sessionSig || !notifyAccepted) return;
 
     const summary = getActiveCookieSessionSummary();
     if (!summary.hasAnyActiveSession) return;
 
-    // Trì hoãn đồng bộ thông báo nền 280ms để nhường 100% băng thông cho giao diện chính tải trước
     const idleSyncTimer = window.setTimeout(() => {
-      if (isBotWebNotifyAcceptedLocal()) {
-        bindSubscriptionsForActiveCookieSessions().catch(() => {});
-      }
+      if (!isBotWebNotifyAcceptedLocal()) return;
+      bindSubscriptionsForActiveCookieSessions().catch(() => {});
       syncUnreadNotificationsOnceForSession(false).catch(() => {});
     }, 280);
 
@@ -143,13 +229,18 @@ export default function GlobalSessionNotifier() {
     };
 
     const onUserEvent = (evt: any) => {
-      if (evt?.eventType === 'SMART_BOT_NOTIFICATION' && evt?.notification) {
+      if (
+        isBotWebNotifyAcceptedLocal() &&
+        evt?.eventType === 'SMART_BOT_NOTIFICATION' &&
+        evt?.notification
+      ) {
         void triggerBotWebAndOsNotification(evt.notification);
       }
     };
 
     const onDealEvent = (evt: any) => {
       if (
+        isBotWebNotifyAcceptedLocal() &&
         evt?.eventType === 'SMART_BOT_NOTIFICATION' &&
         evt?.notification?.targetRole === 'CLIENT'
       ) {
@@ -157,9 +248,7 @@ export default function GlobalSessionNotifier() {
       }
     };
 
-    if (socket.connected) {
-      joinActiveRooms();
-    }
+    if (socket.connected) joinActiveRooms();
     socket.on('connect', joinActiveRooms);
     socket.on('USER_EVENT', onUserEvent);
     socket.on('DEAL_EVENT', onDealEvent);
@@ -171,22 +260,29 @@ export default function GlobalSessionNotifier() {
       socket.off('DEAL_EVENT', onDealEvent);
       releaseSharedSocket();
     };
-  }, [sessionSig]);
+  }, [sessionSig, notifyAccepted]);
 
   const handleAllowNotifications = () => {
-    // Đóng hộp thoại tức thì 0ms — không bao giờ treo ở trạng thái "Đang bật..."
-    setShowPermissionPrompt(false);
+    setWantsPermissionPrompt(false);
+    releaseFloatingDialogSlot(NOTIFY_PROMPT_SLOT_ID);
     void requestAndEnableDeviceNotifications();
   };
 
   const handleSnoozePrompt = () => {
-    setShowPermissionPrompt(false);
+    setWantsPermissionPrompt(false);
+    releaseFloatingDialogSlot(NOTIFY_PROMPT_SLOT_ID);
     snoozeNotifyPromptCookie();
+    window.dispatchEvent(new Event(FEED_UPDATED_EVENT));
+  };
+
+  const dismissCurrentToast = () => {
+    setToastQueue((prev) => prev.slice(1));
+    releaseFloatingDialogSlot(ALERT_TOAST_SLOT_ID);
   };
 
   return (
     <>
-      {showPermissionPrompt && (
+      {canRenderPermissionPrompt && (
         <div
           role="region"
           aria-label="Xác nhận bật thông báo thiết bị"
@@ -233,25 +329,25 @@ export default function GlobalSessionNotifier() {
         </div>
       )}
 
-      {activeToast && (
+      {canRenderToast && headToast && (
         <div
           role="alert"
           onClick={() => {
-            const target = activeToast.deepLinkPath;
-            setActiveToast(null);
+            const target = headToast.deepLinkPath;
+            dismissCurrentToast();
             void markAllActiveSessionNotificationsRead();
             if (target) router.push(target);
           }}
           className="fixed left-1/2 top-4 z-[70] w-[356px] max-w-[calc(100vw-1.5rem)] -translate-x-1/2 cursor-pointer overflow-hidden rounded-2xl border border-[#E2E8F0] bg-white text-xs text-[#0F172A] shadow-lg dark:border-[#25283E] dark:bg-[#151824] dark:text-[#F5F6FA]"
         >
           <div className="flex items-start gap-3 p-3">
-            <NotificationCuteIcon category={activeToast.category} size="md" />
+            <NotificationCuteIcon category={headToast.category} size="md" />
             <div className="min-w-0 flex-1">
               <p className="line-clamp-2 text-[12.5px] font-bold leading-snug text-[#0F172A] dark:text-[#F5F6FA]">
-                {activeToast.title}
+                {headToast.title}
               </p>
               <p className="mt-0.5 line-clamp-2 text-[11.5px] leading-relaxed text-[#475569] dark:text-[#CBD5E1]">
-                {activeToast.body}
+                {headToast.body}
               </p>
             </div>
             <button
@@ -259,7 +355,7 @@ export default function GlobalSessionNotifier() {
               aria-label="Đóng thông báo"
               onClick={(e) => {
                 e.stopPropagation();
-                setActiveToast(null);
+                dismissCurrentToast();
               }}
               className="rounded-md p-1 text-[#94A3B8] hover:bg-[#F1F5F9] hover:text-[#334155] dark:hover:bg-[#1E2436]"
             >
@@ -269,7 +365,7 @@ export default function GlobalSessionNotifier() {
           <div className="h-0.5 w-full bg-[#F1F5F9] dark:bg-[#1E2233]">
             <div
               className="lp-progress h-full bg-[#2563EB]"
-              style={{ animationDuration: '5000ms' }}
+              style={{ animationDuration: '4500ms' }}
             />
           </div>
         </div>

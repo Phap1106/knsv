@@ -73,6 +73,7 @@ export function setBotSoundEnabledLocal(enabled: boolean) {
  */
 export function playBotNotificationBellChime(forcePlay = false) {
   if (typeof window === 'undefined') return;
+  if (!isBotWebNotifyAcceptedLocal()) return;
   if (!forcePlay && !isBotSoundEnabledLocal()) return;
 
   try {
@@ -172,6 +173,8 @@ export async function triggerBotWebAndOsNotification(
   options: { forceOsPopup?: boolean; skipDedupe?: boolean } = {},
 ) {
   if (typeof window === 'undefined') return;
+  // Quy tắc nghiêm ngặt: Chưa bật thông báo -> tuyệt đối không hiện Toast, không phát chuông, không hiện badge thông báo
+  if (!isBotWebNotifyAcceptedLocal()) return;
   if (!options.skipDedupe && markNotificationIdSeen(payload.id)) return;
 
   // 1. Luôn cập nhật ngay vào Chuông thông báo trong ứng dụng

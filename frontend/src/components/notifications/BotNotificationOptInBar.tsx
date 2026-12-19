@@ -7,7 +7,15 @@ import {
   FEED_UPDATED_EVENT,
   requestAndEnableDeviceNotifications,
 } from '@/lib/notification-center.util';
-import { SESSION_CHANGED_EVENT } from '@/lib/session';
+import {
+  isNotifyPromptSnoozedCookie,
+  SESSION_CHANGED_EVENT,
+  snoozeNotifyPromptCookie,
+} from '@/lib/session';
+import {
+  getActiveFloatingDialogKind,
+  subscribeFloatingDialogQueue,
+} from '@/lib/ui-dialog-queue.util';
 
 interface BotNotificationOptInBarProps {
   viewerRole: 'OWNER' | 'CLIENT';
@@ -17,7 +25,8 @@ interface BotNotificationOptInBarProps {
 }
 
 /**
- * Thanh bật nhanh thông báo trong phòng giao dịch (tự động đồng bộ với hộp thoại xin quyền toàn cục & chuông thông báo).
+ * Thanh bật nhanh thông báo nội tuyến trong phòng giao dịch:
+ * - Tự ẩn khi người dùng đã bật thông báo, đã chọn "Để sau", hoặc khi đang hiển thị một hộp thoại nổi khác (Face ID / Toast) để tránh dồn nhiều câu hỏi cùng lúc trên Mobile.
  */
 export default function BotNotificationOptInBar({
   viewerRole,
@@ -26,15 +35,20 @@ export default function BotNotificationOptInBar({
   const [accepted, setAccepted] = useState(true);
   const [loading, setLoading] = useState(false);
   const [dismissed, setDismissed] = useState(false);
+  const [deferredByOverlay, setDeferredByOverlay] = useState(false);
 
   useEffect(() => {
     const sync = () => {
       setAccepted(isBotWebNotifyAcceptedLocal());
+      setDismissed(isNotifyPromptSnoozedCookie());
+      setDeferredByOverlay(getActiveFloatingDialogKind() !== null);
     };
     sync();
+    const unsubQueue = subscribeFloatingDialogQueue(sync);
     window.addEventListener(SESSION_CHANGED_EVENT, sync);
     window.addEventListener(FEED_UPDATED_EVENT, sync);
     return () => {
+      unsubQueue();
       window.removeEventListener(SESSION_CHANGED_EVENT, sync);
       window.removeEventListener(FEED_UPDATED_EVENT, sync);
     };
@@ -46,14 +60,21 @@ export default function BotNotificationOptInBar({
     void requestAndEnableDeviceNotifications({ welcomeRoomCode: roomCode });
   };
 
-  if (accepted) {
+  const handleDismiss = () => {
+    setDismissed(true);
+    snoozeNotifyPromptCookie();
+    window.dispatchEvent(new Event(FEED_UPDATED_EVENT));
+  };
+
+  if (accepted || dismissed || deferredByOverlay) {
     return null;
   }
 
-  if (dismissed) return null;
-
   return (
-    <div className="mb-4 flex flex-wrap items-center justify-between gap-2.5 rounded-xl border border-[#EAECF0] bg-[#F8FAFC] px-3.5 py-2.5 text-xs dark:border-[#23273A] dark:bg-[#151824]">
+    <div
+      data-pv-inline-notify-bar="1"
+      className="mb-4 flex flex-wrap items-center justify-between gap-2.5 rounded-xl border border-[#EAECF0] bg-[#F8FAFC] px-3.5 py-2.5 text-xs dark:border-[#23273A] dark:bg-[#151824]"
+    >
       <div className="flex items-center gap-2 text-[#344054] dark:text-[#CBD5E1]">
         <Bell className="h-4 w-4 shrink-0 text-[#2563EB]" />
         <span>
@@ -77,9 +98,9 @@ export default function BotNotificationOptInBar({
         </button>
         <button
           type="button"
-          onClick={() => setDismissed(true)}
-          aria-label="Đóng"
-          title="Đóng"
+          onClick={handleDismiss}
+          aria-label="Để sau"
+          title="Để sau"
           className="rounded-md p-1 text-[#667085] hover:bg-[#EAECF0] hover:text-[#111318]"
         >
           <X className="h-3.5 w-3.5" />

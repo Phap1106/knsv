@@ -1,5 +1,3 @@
-import { getAuthToken } from './session';
-
 export const API_BASE =
   process.env.NEXT_PUBLIC_API_URL || 'http://localhost:4000';
 
@@ -17,16 +15,19 @@ export class ApiError extends Error {
     super(message);
     this.name = 'ApiError';
     this.statusCode = statusCode;
-    this.errorCode = errorCode;
-    this.quota = quota;
+    errorCode && (this.errorCode = errorCode);
+    quota && (this.quota = quota);
   }
 }
 
+/**
+ * Gọi API Backend sử dụng 100% HttpOnly Cookie (`credentials: 'include'`) do máy chủ ký & đối chiếu MySQL.
+ * Tuyệt đối KHÔNG đọc JWT hay quyền hạn từ `localStorage` để vô hiệu hóa hoàn toàn việc chèn mã JS giả mạo trên trình duyệt.
+ */
 export async function apiFetch<T = any>(
   path: string,
   options: RequestInit = {},
 ): Promise<T> {
-  const token = getAuthToken();
   const headers: Record<string, string> = {
     ...(options.headers as Record<string, string>),
   };
@@ -35,12 +36,9 @@ export async function apiFetch<T = any>(
     headers['Content-Type'] = 'application/json';
   }
 
-  if (token && !headers['Authorization']) {
-    headers['Authorization'] = `Bearer ${token}`;
-  }
-
   const res = await fetch(`${API_BASE}${path}`, {
     ...options,
+    credentials: 'include',
     headers,
   });
 

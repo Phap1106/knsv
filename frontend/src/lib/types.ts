@@ -20,9 +20,16 @@ export interface UserProfile {
   email: string;
   fullName: string;
   brandName: string;
+  role?: 'USER' | 'ADMIN';
+  accountStatus?: 'ACTIVE' | 'SUSPENDED';
   planTier: 'FREE' | 'PRO' | 'STUDIO';
+  planSource?: 'DEFAULT' | 'PAID' | 'ADMIN_GRANT' | 'REFERRAL_REWARD';
+  planGrantNote?: string | null;
   planExpiresAt: string | null;
   isUnlimited: boolean;
+  referralCode?: string | null;
+  commissionBalance?: number;
+  totalCommissionEarned?: number;
   quota: UserQuotaInfo;
   bankBin: string;
   bankShortName: string;

@@ -1,8 +1,8 @@
 {
   "name": "pactvault-monorepo",
-  "version": "6.0.0",
+  "version": "7.0.0",
   "private": true,
-  "description": "PactVault v6.0 — Commercial Dual-Safe Deal Room, Gemini Smart @bot, W3C Face ID Passkey, Instant Notifications & Hybrid VietQR Vault",
+  "description": "PactVault v7.0 — Commercial Dual-Safe Deal Room, SePay PG, Admin RBAC, Pay-on-Conversion Affiliate, HttpOnly Session Guard & Gemini Smart @bot",
   "license": "MIT",
   "scripts": {
     "check:quality": "node tests/run-ci-quality-gate.mjs",

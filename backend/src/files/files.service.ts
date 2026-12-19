@@ -22,6 +22,10 @@ import {
   buildGuillocheAiResistantSvg,
   generateSmartMultiFormatPreview,
 } from './shield-preview.service';
+import {
+  PlanTierId,
+  scanAndEnforcePlanUploadLimits,
+} from './plan-file-limits.util';
 import { SmartNotificationService } from '../notifications/smart-notification.service';
 
 @Injectable()
@@ -58,6 +62,7 @@ export class FilesService {
     dealId: string,
     uploaded: Express.Multer.File,
     brandName?: string,
+    effectivePlanTier: PlanTierId = 'FREE',
   ) {
     if (!uploaded || !uploaded.buffer) {
       throw new BadRequestException('Không tìm thấy dữ liệu tệp tải lên');
@@ -67,6 +72,24 @@ export class FilesService {
     if (!deal) {
       throw new NotFoundException('Không tìm thấy Phòng này hoặc bạn không có quyền');
     }
+
+    // Quét dung lượng byte thực tế của buffer & định dạng tệp theo đúng giới hạn Gói cước (chống gửi file quá nặng gây quá tải hệ thống)
+    const actualBytes = Math.max(Number(uploaded.buffer.byteLength || 0), Number(uploaded.size || 0));
+    const existingFiles = await this.fileRepo.find({
+      where: { dealId: deal.id },
+      select: ['id', 'fileSizeBytes'],
+    });
+    const existingRoomBytes = existingFiles.reduce(
+      (sum, f) => sum + Number(f.fileSizeBytes || 0),
+      0,
+    );
+    const activePolicy = scanAndEnforcePlanUploadLimits({
+      tier: effectivePlanTier,
+      fileName: uploaded.originalname,
+      actualBytes,
+      existingRoomBytes,
+      existingRoomFilesCount: existingFiles.length,
+    });
 
     const fileId = crypto.randomUUID();
     const sha256Hash = crypto
@@ -170,13 +193,15 @@ export class FilesService {
       technicalMeta = { ...technicalMeta, ...detectedRichMeta };
     }
 
-    const autoDeleteAt = new Date(Date.now() + 14 * 24 * 60 * 60 * 1000);
+    const autoDeleteAt = new Date(
+      Date.now() + activePolicy.vaultRetentionDays * 24 * 60 * 60 * 1000,
+    );
     const entity = this.fileRepo.create({
       id: fileId,
       dealId: deal.id,
       fileName: uploaded.originalname,
       mimeType: uploaded.mimetype || 'application/octet-stream',
-      fileSizeBytes: uploaded.size,
+      fileSizeBytes: actualBytes,
       fileKind,
       previewFileName,
       cropSampleFileName,

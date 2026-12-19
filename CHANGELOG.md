@@ -4,6 +4,25 @@ Tài liệu theo dõi lịch sử phát hành các phiên bản nâng cấp củ
 
 ---
 
+## [v7.0.0] — 2026-12-20
+### Startup Competition Edition: SePay Payment Gateway, Admin RBAC Suite, Pay-on-Conversion Affiliate, 3-Layer `HttpOnly` Session Guard & Blue Mountain Auth UI
+- **Cổng thanh toán SePay Payment Gateway & Tự động dọn đơn treo 15 phút:**
+  - Tích hợp SePay PG ký `HMAC-SHA256`, mở khóa gói `PRO` / `STUDIO` tự động sau `3–5 giây`, hỗ trợ đối soát thủ công qua API bằng mã giao dịch, chống chuyển khoản trùng lặp và tự động hủy đơn treo sau `15 phút` (`SubscriptionOrdersCleanupService`).
+  - Phân tầng 3 gói cước thực chất (`Starter 0đ` cố định `02` phòng & `05` lượt AI / `Freelancer Pro 69.000đ` / `Studio & Agency 199.000đ`) bằng bộ quét dung lượng byte thực tế & định dạng tệp ở Backend (`15 MB` → `80 MB` → `250 MB/tệp`, chặn tuyệt đối tệp thực thi nguy hiểm).
+- **Phân quyền Quản trị viên (`ADMIN` vs `USER`) & Sổ cái Doanh thu Thực tách bạch 100%:**
+  - Khởi tạo tự động tài khoản Admin từ biến môi trường `.env` (`AdminBootstrapService`) và bộ 4 trang quản trị phẳng (`/admin`, `/admin/users`, `/admin/finance`, `/admin/referrals`).
+  - Gói do Admin cấp miễn phí được gắn cờ `ADMIN_GRANT` (`0 đ`, `isRevenueCounted = false`), tuyệt đối không cộng trộn vào doanh thu thực thu qua SePay.
+- **Chiến dịch Affiliate / Mã giới thiệu (REF) Chống Buff Tài Khoản Ảo 100%:**
+  - Đăng ký bằng email miễn phí không cộng phòng hay lượt AI ảo; chỉ khi phát sinh thanh toán thực qua SePay mới mở khóa ưu đãi **giảm `10%` + tặng `+07` ngày (`37` ngày)** cho người mua lần đầu và trích **`20%` hoa hồng tiền mặt thực** vào Ví hoa hồng cho người giới thiệu (đổi gói ngay hoặc rút qua VietQR).
+- **Bảo mật Phiên 3 Tầng (`HttpOnly` Cookie + MySQL `sessionVersion` + Next.js Server Middleware) & Khôi phục Mật khẩu An toàn:**
+  - Phát hành `HttpOnly` Cookie `pv_auth_token` từ Backend, chống xung đột token (`Anti-Tamper`), khóa JWT trên kênh WebSocket, chặn truy cập `/dashboard` và `/admin` ngay từ tầng HTTP bằng `middleware.ts` (`HTTP 307`) và xóa bỏ lưu JWT trong `localStorage`.
+  - Quên mật khẩu gửi Email thật kèm Link rút gọn `/r/<16-ký-tự>`, nút `Sao chép Link`, mã `8` chữ số và cam kết bảo toàn 100% mật khẩu cũ nếu người dùng không bấm lưu.
+- **Giao diện Xác thực Blue Mountain, Captcha SVG Chống Spam, Trang 404 & Khóa Đồng thời:**
+  - Đồng bộ bộ giao diện Đăng nhập, Đăng ký, Quên mật khẩu, Đặt lại mật khẩu kèm Captcha SVG phép tính một lần + Honeypot và trang `404` tùy chỉnh dùng chung minh họa 3 nhân vật `team.svg`.
+  - Gia cố khóa dòng bi quan MySQL (`SELECT ... FOR UPDATE` + Idempotency) trên luồng thanh toán, lập phụ lục hợp đồng và chat phòng giao dịch cùng hàng đợi hộp thoại UI tuần tự.
+
+---
+
 ## [v6.0.0] — 2026-12-18
 ### Commercial Edition: Gemini Smart Auto-Reply `@bot`, Native W3C Face ID, Instant `0ms` Notifications & Apple Silicon iPhone 18 Dual Showcase
 - **Trợ lý `PactVault Bot ✓ AI` tự động kiểu Discord & Đọc dữ liệu cô lập theo dự án:**

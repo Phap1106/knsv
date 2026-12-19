@@ -26,10 +26,22 @@ export class SubscriptionOrder {
   amount: number;
 
   @Column({ type: 'varchar', length: 20, default: 'PENDING' })
-  status: 'PENDING' | 'PAID';
+  status: 'PENDING' | 'PAID' | 'CANCELLED';
+
+  @Column({ name: 'order_source', type: 'varchar', length: 24, default: 'SEPAY' })
+  orderSource: 'SEPAY' | 'ADMIN_GRANT' | 'COMMISSION_WALLET';
+
+  @Column({ name: 'is_revenue_counted', type: 'boolean', default: true })
+  isRevenueCounted: boolean;
+
+  @Column({ name: 'admin_note', type: 'varchar', length: 255, nullable: true })
+  adminNote: string | null;
 
   @Column({ name: 'gateway_tx_id', type: 'varchar', length: 120, nullable: true })
   gatewayTxId: string;
+
+  @Column({ name: 'expires_at', type: 'datetime', nullable: true })
+  expiresAt: Date | null;
 
   @Column({ name: 'paid_at', type: 'datetime', nullable: true })
   paidAt: Date;

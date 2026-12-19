@@ -98,7 +98,15 @@ export default function OwnerDealRoomDetailPage() {
       );
       await fetchRoomDetail();
     } catch (err: any) {
-      showToast(err.message || 'Tải tệp thất bại');
+      if (err instanceof ApiError && err.statusCode === 402) {
+        setPaywall({
+          open: true,
+          message: err.message,
+          errorCode: err.errorCode || 'FILE_SIZE_LIMIT_EXCEEDED',
+        });
+      } else {
+        showToast(err.message || 'Tải tệp thất bại');
+      }
     } finally {
       setUploading(false);
     }

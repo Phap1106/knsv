@@ -1,4 +1,4 @@
-name: PactVault CI/CD — Quality, Build & Full-Stack MySQL E2E
+name: PactVault v7.0 CI/CD — Quality, Security Middleware, Build & MySQL 8.0 E2E
 
 on:
   push:
@@ -12,7 +12,7 @@ concurrency:
 
 jobs:
   quality-and-build:
-    name: Senior Quality Gate, Typecheck, Build & Unit Tests
+    name: Senior Quality Gate, Typecheck, Next.js Middleware Build & Unit Tests
     runs-on: ubuntu-latest
     steps:
       - name: Checkout repository
@@ -37,18 +37,20 @@ jobs:
       - name: Run Strict TypeScript Typecheck (Backend + Frontend)
         run: npm run check:types
 
-      - name: Build Production Backend & Next.js Frontend
+      - name: Build Production Backend & Next.js Frontend (with Server Middleware & Custom 404)
         env:
           NEXT_PUBLIC_API_URL: http://localhost:4000
         run: npm run build
 
-      - name: Run Deterministic Unit & Cryptography Checks
+      - name: Run Deterministic Unit, Cryptography & HttpOnly Anti-Tamper Checks (15/15)
         run: npm run test:unit
 
   e2e-mysql-integration:
-    name: Full-Stack Live MySQL 8.0 E2E Suites (317 Assertions • 22 Jobs)
+    name: Full-Stack Live MySQL 8.0 E2E & Concurrency Lock Suites (v7.0)
     needs: quality-and-build
     runs-on: ubuntu-latest
+    env:
+      CI_AUTOMATED_E2E_TOKEN: pactvault_ci_runner_token_2026_${{ github.run_id }}
     services:
       mysql:
         image: mysql:8.0
@@ -77,10 +79,12 @@ jobs:
           npm --prefix backend ci
           npm --prefix frontend ci
 
-      - name: Build Backend Production Bundle
-        run: npm run build:backend
+      - name: Build Backend & Frontend Production Bundles
+        env:
+          NEXT_PUBLIC_API_URL: http://localhost:4000
+        run: npm run build
 
-      - name: Start PactVault Backend Connected to Live MySQL 8.0
+      - name: Start PactVault Backend (:4000) & Next.js Server (:3000) Connected to Live MySQL 8.0
         env:
           PORT: '4000'
           FRONTEND_URL: http://localhost:3000
@@ -93,6 +97,13 @@ jobs:
           JWT_SECRET: ci_jwt_secret_key_pactvault_2026_32bytes_min
           ROOM_TOKEN_SECRET: ci_room_token_secret_key_pactvault_2026_32b
           VAULT_SIGNING_SECRET: ci_vault_hmac_secret_key_pactvault_2026_32b
+          ADMIN_EMAIL: admin@pactvault.vn
+          ADMIN_PASSWORD: CiAdmin@PactVault2026!
+          FREE_PLAN_MAX_ROOMS: '2'
+          FREE_PLAN_MAX_AI_CALLS: '5'
+          PRO_PLAN_PRICE_VND: '69000'
+          STUDIO_PLAN_PRICE_VND: '199000'
+          UPGRADE_ORDER_TTL_MINUTES: '15'
           AI_PROVIDER: openai-compatible
           AI_BASE_URL: http://localhost:20128/v1
           AI_MODEL: oc/deepseek-v4.1-flash-free
@@ -100,16 +111,27 @@ jobs:
           SEPAY_WEBHOOK_TOKEN: sepay_live_keochuan_2026
         run: |
           nohup node backend/dist/main.js > backend-ci.log 2>&1 &
+          nohup npm --prefix frontend run start > frontend-ci.log 2>&1 &
           for i in $(seq 1 30); do
-            if curl -fsS http://localhost:4000/api/health >/dev/null; then
-              echo "Backend is healthy!"
+            if curl -fsS http://localhost:4000/api/health >/dev/null && curl -fsS http://localhost:3000 >/dev/null; then
+              echo "Backend (:4000) & Frontend (:3000) are healthy!"
               break
             fi
             sleep 1
           done
           curl -fsS http://localhost:4000/api/health
 
-      - name: Run Core Bilateral Security & Watermark Vault E2E (v3.0 — 42 Assertions)
+      - name: Verify Next.js Server Middleware Route Protection & Custom 404 Smoke Check
+        run: |
+          DASH_CODE=$(curl -s -o /dev/null -w "%{http_code}" http://localhost:3000/dashboard)
+          ADMIN_CODE=$(curl -s -o /dev/null -w "%{http_code}" http://localhost:3000/admin)
+          NOTFOUND_CODE=$(curl -s -o /dev/null -w "%{http_code}" http://localhost:3000/non-existent-route-404)
+          echo "Middleware status codes -> /dashboard: $DASH_CODE, /admin: $ADMIN_CODE, /404: $NOTFOUND_CODE"
+          test "$DASH_CODE" = "307"
+          test "$ADMIN_CODE" = "307"
+          test "$NOTFOUND_CODE" = "404"
+
+      - name: Run Core Bilateral Security & Watermark Vault E2E (v3.0)
         env:
           MYSQL_HOST: 127.0.0.1
           MYSQL_PORT: '3306'
@@ -119,16 +141,30 @@ jobs:
           SEPAY_WEBHOOK_TOKEN: sepay_live_keochuan_2026
         run: npm run test:e2e:v3
 
-      - name: Run @bot Task Queue, Contract v2 & 4-Layer Trust Shield E2E (v4.0 — 24 Assertions)
+      - name: Run @bot Task Queue, Contract v2 & 4-Layer Trust Shield E2E (v4.0)
         env:
           SEPAY_WEBHOOK_TOKEN: sepay_live_keochuan_2026
         run: npm run test:e2e:v4
 
-      - name: Run 22-Job Vietnamese Colloquial AI & Return-Visit Concierge E2E (v5.0 — 251 Assertions)
+      - name: Run 22-Job Vietnamese Colloquial AI & Return-Visit Concierge E2E (v5.0)
         env:
           SEPAY_WEBHOOK_TOKEN: sepay_live_keochuan_2026
         run: npm run test:e2e:v5
 
-      - name: Dump Backend Logs on Failure
+      - name: Run Pessimistic Row-Locking & Concurrency Fault-Resilience E2E (v6.0)
+        env:
+          MYSQL_HOST: 127.0.0.1
+          MYSQL_PORT: '3306'
+          MYSQL_USER: root
+          MYSQL_PASSWORD: root_ci_password
+          MYSQL_DATABASE: keochuan_ai
+          SEPAY_WEBHOOK_TOKEN: sepay_live_keochuan_2026
+        run: npm run test:e2e:v6
+
+      - name: Dump Service Logs on Failure
         if: failure()
-        run: cat backend-ci.log
+        run: |
+          echo "=== BACKEND LOGS ==="
+          cat backend-ci.log || true
+          echo "=== FRONTEND LOGS ==="
+          cat frontend-ci.log || true

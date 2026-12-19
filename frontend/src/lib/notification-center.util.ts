@@ -3,6 +3,7 @@
 import { apiFetch } from './http';
 import {
   BotWebPopupPayload,
+  isBotWebNotifyAcceptedLocal,
   playBotNotificationBellChime,
   setBotSoundEnabledLocal,
   setBotWebNotifyAcceptedLocal,
@@ -53,14 +54,20 @@ function emitFeedUpdated() {
   window.dispatchEvent(new Event(FEED_UPDATED_EVENT));
 }
 
+export const CLEAR_TOASTS_EVENT = 'pv-clear-all-toasts';
+
 export function getNotificationFeedSnapshot(): {
   items: BotWebPopupPayload[];
   unreadCount: number;
 } {
+  if (!isBotWebNotifyAcceptedLocal()) {
+    return { items: [], unreadCount: 0 };
+  }
   return { items: feedItems, unreadCount: unreadTotal };
 }
 
 export function addIncomingNotificationToFeed(item: BotWebPopupPayload) {
+  if (!isBotWebNotifyAcceptedLocal()) return;
   const exists = feedItems.some((x) => x.id === item.id);
   if (exists) return;
   const normalized: BotWebPopupPayload = {
@@ -212,15 +219,28 @@ export function requestAndEnableDeviceNotifications(options?: {
 export function disableDeviceNotifications() {
   if (typeof window === 'undefined') return;
   setBotWebNotifyAcceptedLocal(false);
+  feedItems = [];
+  unreadTotal = 0;
+  lastSyncedSignature = '';
   lastBoundSubSignature = '';
+  window.dispatchEvent(new Event(CLEAR_TOASTS_EVENT));
   emitFeedUpdated();
 }
 
 /**
- * Đồng bộ danh sách thông báo chưa đọc đúng 1 lần khi mở phiên (chống gọi chồng lặp gây lag).
+ * Đồng bộ danh sách thông báo chưa đọc đúng 1 lần khi mở phiên (chỉ chạy khi người dùng ĐÃ BẬT thông báo).
  */
 export async function syncUnreadNotificationsOnceForSession(force = false) {
   if (typeof window === 'undefined') return;
+  if (!isBotWebNotifyAcceptedLocal()) {
+    if (feedItems.length > 0 || unreadTotal > 0) {
+      feedItems = [];
+      unreadTotal = 0;
+      lastSyncedSignature = '';
+      emitFeedUpdated();
+    }
+    return;
+  }
   const summary = getActiveCookieSessionSummary();
   if (!summary.hasAnyActiveSession) {
     if (feedItems.length > 0 || unreadTotal > 0) {
